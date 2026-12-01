@@ -1295,6 +1295,13 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 /* four logos: one row where the page is wide enough (a touch smaller so all four fit), otherwise two and two, never three and one */
 .benefit-presenters__row--4{max-width:640px;margin-inline:auto}
 @media (min-width:1100px){.benefit-presenters__row--4{max-width:none;flex-wrap:nowrap;column-gap:48px}.benefit-presenters__row--4 .benefit-presenter img{max-width:190px;max-height:48px}.benefit-presenters__row--4 .benefit-presenter--wide img{max-width:250px}}
+/* Gold sponsor: a full-width black tile above the row, so a white-on-black logo sits on its own ground and reads larger than the logos below */
+.benefit-gold{background:#000;border-radius:var(--r);padding:clamp(22px,3.4vw,34px) 20px;margin:0 0 clamp(24px,3.4vw,40px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.benefit-gold__label{font-family:var(--font-mono);font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);margin:0;max-width:none}
+.benefit-gold__link{display:block;transition:opacity .2s}
+.benefit-gold__link:hover{opacity:.8}
+.benefit-gold__logo{display:block;width:260px;max-width:100%;height:auto}
+@media (max-width:600px){.benefit-gold__logo{width:200px}}
 .benefit-night{padding-top:clamp(20px,3vw,40px)}
 .benefit-night__num{font-family:var(--font-mono);font-weight:700;font-size:34px;line-height:1;color:var(--blue);margin-bottom:12px}
 .benefit-night__card .card__title{font-size:1.2rem;line-height:1.15}

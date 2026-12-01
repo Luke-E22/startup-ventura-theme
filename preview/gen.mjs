@@ -663,7 +663,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=76">
+<link rel="stylesheet" href="${A}/css/main.css?v=77">
 ${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
 ${analyticsBody()}
@@ -2241,6 +2241,11 @@ const benefitPresenters = [
   ['Marsh Agency', 'marsh-agency.webp', 720, 69, 'https://www.marshmma.com/', 'wide'],
   ['VensureHR', 'vensurehr.webp', 688, 129, 'https://www.vensure.com/'],
 ];
+// Gold sponsors of the benefit get a featured black tile above the other logos: [name, file in img/sponsors, intrinsic width, height, site or ''].
+// The PNG path is also loaded by the December newsletter, so keep that file name.
+const benefitGold = [
+  ['Nu-Line Partners Inc.', 'nu-line-partners.png', 565, 219, ''],
+];
 const benefitNight = [
   ['01', 'Mentor applications open', 'Help coach the founders in our first cohort.'],
   ['02', 'Partnership announcements', 'Meet the organizations building with us.'],
@@ -2277,7 +2282,7 @@ page('benefit.html', {
   <div class="benefit-detail"><p class="eyebrow">Where</p><h2 class="benefit-detail__title">Transmission Brewing Rooftop</h2><p>${BENEFIT_ADDRESS}</p><p class="benefit-detail__links"><a href="${benefitMaps}" target="_blank" rel="noopener">Get directions</a></p></div>
   <div class="benefit-detail"><p class="eyebrow">Included</p><h2 class="benefit-detail__title">Food and open bar</h2><p>Included with every ticket &middot; 21+ for the bar</p></div>
 </div></div></section>
-<section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Brought to you by</p><ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
+<section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Brought to you by</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
 <section class="section benefit-night"><div class="wrap">${head('On the night', 'On the rooftop that night')}<div class="card-grid card-grid--4">${benefitNight.map(([n, t, d]) => `<div class="card benefit-night__card"><div class="card__body"><p class="benefit-night__num" aria-hidden="true">${n}</p><h3 class="card__title">${t}</h3><p class="card__text">${d}</p></div></div>`).join('')}</div></div></section>
 <section class="section section--pale" id="sponsor"><div class="wrap">${headC('Sponsor the night', 'Put your company on the rooftop', 'Three ways to back the benefit. Every level includes your logo on startupventura.com for a year and recognition at the event.')}<div class="tier-grid tier-grid--3">${benefitSponsors.map(([n, a, top, bs]) => `<article class="tier${top ? ' tier--legacy' : ''}">${top ? '<span class="tier__ribbon">Top sponsor</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map((b) => `<li>${b}</li>`).join('')}</ul><div class="tier__cta"><a class="btn btn--give btn--full" href="mailto:${BENEFIT.email}?subject=${encodeURIComponent(`${n} sponsorship: Annual Benefit`)}" data-cta="benefit-sponsor" data-cta-location="tier-${n.toLowerCase()}">Sponsor by email</a></div></article>`).join('')}</div><p class="center benefit-sponsor-note">Want the sponsorship form? Email <a href="mailto:${BENEFIT.email}">${BENEFIT.email}</a>.</p></div></section>
 <section class="section" id="rsvp"><div class="wrap benefit-rsvp">
