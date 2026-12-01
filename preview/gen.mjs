@@ -2244,7 +2244,7 @@ const benefitPresenters = [
 // Gold sponsors of the benefit get a featured black tile above the other logos: [name, file in img/sponsors, intrinsic width, height, site or ''].
 // The PNG path is also loaded by the December newsletter, so keep that file name.
 const benefitGold = [
-  ['Nu-Line Partners Inc.', 'nu-line-partners.png', 565, 219, ''],
+  ['Nu-Line Partners Inc.', 'nu-line-partners.png', 565, 219, 'https://www.nu-linepartnersinc.com/'],
 ];
 const benefitNight = [
   ['01', 'Mentor applications open', 'Help coach the founders in our first cohort.'],
