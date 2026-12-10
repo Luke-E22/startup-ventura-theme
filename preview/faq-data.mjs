@@ -14,7 +14,7 @@ export const FAQ_CATEGORIES = [
   ] },
   { id: 'applying', label: 'Applying', title: 'Applying', items: [
     ['Who can apply?', 'Early-stage founders based in or building in Ventura County, from idea stage to early revenue. Founders and co-founders may apply. You need to be able to attend the weekly in-person day in Ventura County and give the company 8 to 12 hours a week during the program.'],
-    ['When do applications open and close?', 'Applications for the Spring 2027 cohort open in January 2027 and close in late February 2027. Join the <a href="apply.html">first-access list</a> and we will send the link the day applications open.'],
+    ['When do applications open and close?', 'Applications for the Spring 2027 cohort open on January 11, 2027 and close in late February 2027. Join the <a href="apply.html">first-access list</a> and we will send the link the day applications open.'],
     ['I am not in Ventura County. Can I still apply?', 'Yes, if you commit to building here: base the company in the county and attend the weekly in-person day. Founders moving from out of the area or from outside the United States should read our <a href="soft-landing.html">soft-landing page</a> first.'],
     ['What do you look for?', 'Founders first, then the team. We look for commitment to building in Ventura County, clarity about the problem and the customer, how fast you have executed so far, and how you take feedback. We prefer two or more founders with complementary skills. Traction helps, but it is not required.'],
     ['What stage should my company be at?', 'Anywhere from an idea to early revenue. You do not need to be incorporated to apply, but accepted companies should be incorporated by kickoff. If you have already raised money, apply anyway; we review those case by case if the company is still early.'],
@@ -23,7 +23,7 @@ export const FAQ_CATEGORIES = [
     ['Which industries do you accept?', 'Any sector. Given Ventura County&rsquo;s strengths, we expect the first cohort to include biotech, defense, and AI and software companies, and we read every application on the strength of the founder.'],
     ['Do I need to attend the workshop series before applying?', 'No. The <a href="workshops.html">workshop series</a> is free, open to anyone, and separate from the accelerator. Attending has no bearing on your application.'],
     ['Does it cost anything to apply?', 'No.'],
-    ['How do I apply?', 'Through the application portal when it opens in January 2027. Until then, the <a href="apply.html">first-access list</a> is the way in: we send the link the day applications open.'],
+    ['How do I apply?', 'Through the application portal when it opens on January 11, 2027. Until then, the <a href="apply.html">first-access list</a> is the way in: we send the link the day applications open.'],
     ['I have two ideas. Which should I apply with?', 'The one you are most committed to building. One application per team.'],
   ] },
   { id: 'after-you-apply', label: 'After you apply', title: 'After you apply', items: [
@@ -50,7 +50,7 @@ export const FAQ_CATEGORIES = [
     ['What happens after Demo Day?', 'Your mentor relationships continue, you stay in the Startup Ventura founder community, and we keep making investor introductions.'],
   ] },
   { id: 'partners', label: 'Partners, mentors and donors', title: 'Partners, mentors and donors', items: [
-    ['How can I mentor?', 'Mentors commit to a cohort: speed dating sessions early on, office hours during the program, and matches with companies in your industry. Tell us about yourself on the <a href="mentor.html">mentor form</a>.'],
+    ['How can I mentor?', 'Mentors commit to a cohort: speed dating sessions early on, office hours during the program, and matches with companies in your industry. Mentor applications are open: start on the <a href="mentor.html">Mentor page</a>.'],
     ['How can my company get involved?', 'Host a session at your office, sponsor the cohort, mentor, or be a pilot customer for a cohort company. Start on the <a href="partner.html">Partner page</a> or email <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.'],
     ['How are cities and the County involved?', 'The City of Ventura approved funding for the program through its Economic Development department. We report five metrics annually: founders served by jurisdiction, companies launched in the county, jobs at graduation and 12 months, follow-on capital, and founders retained. See <a href="partner-cities-county.html">For Cities &amp; County</a>.'],
     ['Can investors attend Demo Day?', 'Yes, by invitation. Request one on the <a href="invest.html">Invest page</a> or email <a href="mailto:info@startupventura.com">info@startupventura.com</a>.'],

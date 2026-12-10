@@ -7,28 +7,14 @@ import fs from 'fs';
 import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
 
-// Home hero, Mentors tab. Off until mentor applications open and the photo is in.
-// To turn it on: run  node scripts/hero-mentor-images.mjs <photo>  (it saves the
-// photo as startup-ventura/assets/img/hero-mentor.jpg and builds the two WebP
-// sizes the hero loads), commit the three files, then set this to true.
-// The build stops here, before anything is written, if a file is missing.
-const HERO_MENTOR_TAB = false;
+// Home hero, Mentors slide. On since 2026-12-09: mentor applications opened at the Annual
+// Benefit and run in the member portal. Without a photo the slide uses the plain navy
+// backdrop, like the News slide. To give it a photo: run  node scripts/hero-mentor-images.mjs <photo>
+// (it saves startup-ventura/assets/img/hero-mentor.jpg and builds the two WebP sizes the
+// hero loads) and commit the three files; the slide picks them up on the next build.
+const HERO_MENTOR_TAB = true;
 const HERO_MENTOR_FILES = ['hero-mentor.jpg', 'hero-mentor-960.webp', 'hero-mentor-1600.webp'];
-if (HERO_MENTOR_TAB) {
-  const imgDir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'startup-ventura', 'assets', 'img');
-  const missing = HERO_MENTOR_FILES.filter((name) => !fs.existsSync(path.join(imgDir, name)));
-  if (missing.length) {
-    console.error([
-      'Build stopped: HERO_MENTOR_TAB is true in preview/gen.mjs, but the Mentors hero photo is not ready.',
-      `Missing from startup-ventura/assets/img: ${missing.join(', ')}`,
-      missing.includes('hero-mentor.jpg')
-        ? 'To fix: node scripts/hero-mentor-images.mjs <path to the photo>   (saves hero-mentor.jpg and builds both WebP sizes)'
-        : 'To fix: node scripts/hero-mentor-images.mjs   (rebuilds the WebP sizes from hero-mentor.jpg)',
-      'Or set HERO_MENTOR_TAB back to false.',
-    ].join('\n'));
-    process.exit(1);
-  }
-}
+const HERO_MENTOR_PHOTO = HERO_MENTOR_FILES.every((name) => fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'startup-ventura', 'assets', 'img', name)));
 
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), 'site');
 // Clean first so removed/renamed pages never linger as stale files (which
@@ -74,6 +60,11 @@ const waveDivider = `<div class="wave-divider" aria-hidden="true"><svg viewBox="
 const give = (loc, cls = '', note = '', label = 'Give') =>
   `<a class="btn btn--give${cls ? ' ' + cls : ''}" href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="${loc}">${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
 const apply = (label = 'Join the first-access list', cls = 'btn--outline', loc = '') => `<a class="btn ${cls}" href="apply.html" data-cta="apply"${loc ? ` data-cta-location="${loc}"` : ''}>${label}</a>`;
+// Member portal. Mentor applications run there (since 2026-12-09): the link opens the portal's
+// create-account tab and carries the visitor on to the mentor application once signed in.
+const PORTAL = 'https://app.startupventura.com';
+const PORTAL_MENTOR = `${PORTAL}/sign-in?tab=create&amp;next=/me/mentor`;
+const mentorApply = (loc, cls = 'btn--blue', label = 'Apply to mentor') => `<a class="btn ${cls}" href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="${loc}">${label}</a>`;
 const partnerBtn = (label = 'Partner with us', cls = 'btn--outline') => `<a class="btn ${cls}" href="partner.html" data-cta="partner">${label}</a>`;
 
 // ---------------------------------------------------------------------------
@@ -200,7 +191,9 @@ const SHOW_EVENTS_NAV = true; // flipped 2026-07-21: events tab live, page index
 // the footer "Get in touch" column and on every closing band.
 // While BENEFIT_LIVE the header shows a blue Benefit button where the Give link
 // sits (the Give link comes back by itself on the first build after the event);
-// the mobile menu lists Benefit above Give.
+// the mobile menu lists Benefit above Give. After the event (2026-12-09) the blue
+// button is "Mentor", to mentor.html, beside the Give link ("Become a mentor" would not fit
+// beside Give and Apply); the mobile menu lists "Become a mentor" above Give.
 const NAV = [
   { label: 'Program', href: 'program.html', children: [['12-Week Accelerator', 'accelerator.html'], ['Workshop Series', 'workshops.html'], ['Founder Resources', 'resources.html'], ...(MENTOR_WALL_LIVE ? [['Mentors', 'mentors.html']] : [])] },
   { label: 'FAQ', href: 'faq.html' },
@@ -291,7 +284,7 @@ const navList = (items = NAV, current = '') => `<ul class="sv-menu">${items.map(
 // once it is confirmed; until then the copy says late February.
 const STATUS_PHASE = 'first-access';
 const STATUS = {
-  'first-access': { href: 'apply.html', long: 'Applications for the Spring 2027 cohort open January 2027 &middot; Join the first-access list &rarr;', short: 'Applications open January 2027 &middot; First access &rarr;' },
+  'first-access': { href: 'apply.html', long: 'Applications for the Spring 2027 cohort open January 11, 2027 &middot; Join the first-access list &rarr;', short: 'Applications open January 11 &middot; First access &rarr;' },
   open: { href: 'apply.html', long: 'Applications open &middot; Close late February 2027 &middot; Apply &rarr;', short: 'Applications open &middot; Apply by late February &rarr;' },
   closed: { href: 'apply.html', long: 'Applications closed for Spring 2027 &middot; Get notified for the next cohort &rarr;', short: 'Applications closed &middot; Next cohort updates &rarr;' },
 }[STATUS_PHASE];
@@ -308,7 +301,7 @@ ${statusBar()}
     </a>
     <div class="nav-right">
       <div class="primary-nav primary-nav--right">${navList(NAV.slice(NAV_SPLIT), file)}</div>
-      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="header">Give</a>` : ''}${apply('Apply', 'btn--primary header-cta__apply')}
+      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="header">Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
         <button class="menu-toggle" type="button" aria-controls="sv-mobile-menu" aria-expanded="false"><span class="sr-only">Menu</span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
       </div>
     </div>
@@ -316,7 +309,7 @@ ${statusBar()}
 </header>
 <div class="mobile-menu" id="sv-mobile-menu">
   <button class="mobile-menu__close" type="button" aria-label="Close menu">&times;</button>
-  <nav aria-label="Mobile">${navList(MOBILE_NAV, file)}${BENEFIT_LIVE ? `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="mobile-menu">${BENEFIT_DAY_SHORT} Benefit</a></li></ul>` : ''}${SHOW_HEADER_GIVE ? `<ul class="sv-menu"><li class="menu-item"><a href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="mobile-menu">Give</a></li></ul>` : ''}</nav>
+  <nav aria-label="Mobile">${navList(MOBILE_NAV, file)}${BENEFIT_LIVE ? `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="mobile-menu">${BENEFIT_DAY_SHORT} Benefit</a></li></ul>` : `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="mobile-menu">Become a mentor</a></li></ul>`}${SHOW_HEADER_GIVE ? `<ul class="sv-menu"><li class="menu-item"><a href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="mobile-menu">Give</a></li></ul>` : ''}</nav>
   ${apply('Apply', 'btn--primary btn--lg btn--full')}
 </div>
 <main id="main" class="site-main">`;
@@ -527,7 +520,7 @@ const PAGE_MANIFEST = [];
 // Per-page meta descriptions, keyed by output filename (mirrors the WP theme's
 // sv_meta_description map). Used as the fallback when a page() call omits desc.
 const DESC = {
-  'index.html': 'A free 12-week accelerator for Ventura County founders, run by the 501(c)(3) nonprofit Startup Ventura. Spring 2027 applications open January 2027.',
+  'index.html': 'A free 12-week accelerator for Ventura County founders, run by the 501(c)(3) nonprofit Startup Ventura. Spring 2027 applications open January 11, 2027.',
   'give.html': "Donate to fund Startup Ventura's inaugural accelerator cohort, launching Spring 2027. Startup Ventura is a 501(c)(3), so your gift is tax-deductible.",
   'impact.html': "See Startup Ventura's traction and where your gift goes, from jobs to founder revenue, and model your own impact with the Ventura County cohort calculator.",
   'faq.html': 'Common questions about Startup Ventura, the 501(c)(3) startup accelerator in Ventura County: how the program works, how to apply, and ways to give or partner.',
@@ -600,11 +593,11 @@ const seoHead = ({ title, desc, canonical, ogType = 'website', ogImage, jsonld, 
 // pages that carry a trigger.
 // A card pointing at the page it is on is dropped (no self-links).
 const GET_INVOLVED = [
-  { href: 'apply.html', title: 'Apply as a Founder', desc: 'Applications open January 2027',
+  { href: 'apply.html', title: 'Apply as a Founder', desc: 'Applications open January 11, 2027',
     icon: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' },
   { href: 'give.html', title: 'Give', desc: 'Fund the Spring 2027 cohort. Gifts are tax-deductible.',
     icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>' },
-  { href: 'mentor.html', title: 'Volunteer or Mentor', desc: 'Share your time and expertise with local founders',
+  { href: 'mentor.html', title: 'Volunteer or Mentor', desc: 'Mentor applications are open',
     icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
   { href: 'invest.html', title: 'Invest in Founders', desc: 'Back the companies coming out of the accelerator',
     icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
@@ -663,7 +656,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=77">
+<link rel="stylesheet" href="${A}/css/main.css?v=78">
 ${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
 ${analyticsBody()}
@@ -713,12 +706,21 @@ const testimonials = [
   ['Rob Russel', 'Ventura County has an affordability problem that is also a brain drain problem. People grow up here, get educated here, and then have to leave because there are not enough opportunities to stay. Luke and the team are building something from the ground up by bringing together education, capital, entrepreneurs, and government to create the kind of community where founders can actually succeed, where local innovation drives local jobs and we stop losing our best people to other cities.'],
 ];
 const testimonialGrid = () => `<div class="testimonials">${testimonials.map(([who, q]) => `<figure class="testimonial"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">${q}</blockquote><figcaption class="testimonial__attr">${who}</figcaption></figure>`).join('')}</div>`;
+// Each partner: [name, logo in img/, site (optional: the logo links to it), look (optional)].
+// Look 'wide' gives a long one-line wordmark more room. Nu-Line's logo is white on black, so the
+// row uses a dark copy on a clear ground (partners/nu-line-partners-dark.png, made from the sponsors
+// PNG, which stays as it is for the benefit page and the newsletter). The 2026 Annual Benefit sponsors joined Supporting Partners on
+// 2026-12-09: their sponsorship includes a linked logo on the site for a year.
 const partnerGroups = [
   ['Supporting Partners', [
     ['City of Ventura', 'partners/city-of-ventura.png'],
-    ['Ventura County Credit Union', 'partners/ventura-county-credit-union-2x.png'],
+    ['Ventura County Credit Union', 'partners/ventura-county-credit-union-2x.png', 'https://www.vccuonline.net/'],
     ['Ventura Chamber of Commerce', 'partners/ventura-chamber-2x.webp'],
     ['The Charitable Foundation', 'partners/charitable-foundation.png'],
+    ['Nu-Line Partners Inc.', 'partners/nu-line-partners-dark.png', 'https://www.nu-linepartnersinc.com/'],
+    ['Paylocity', 'sponsors/paylocity.webp', 'https://www.paylocity.com/'],
+    ['Marsh Agency', 'sponsors/marsh-agency.webp', 'https://www.marshmma.com/', 'wide'],
+    ['VensureHR', 'sponsors/vensurehr.webp', 'https://www.vensure.com/'],
   ]],
   ['Educational Partners', [
     ['Ventura County Community College District', 'partners/ventura-community-college-2x.png'],
@@ -740,7 +742,7 @@ const partnerGroups = [
     ['gener8tor', 'partners/gener8tor.png'],
   ]],
 ];
-const partnerRow = () => partnerGroups.map(([label, items]) => `<div class="partner-group"><p class="eyebrow partner-group__label">${label}</p><div class="partner-row">${items.map(([n, logo]) => logo ? `<div class="partner"><img src="${A}/img/${logo}" height="64" loading="lazy" decoding="async" alt="${n}"></div>` : `<div class="partner partner--text">${n}</div>`).join('')}</div></div>`).join('');
+const partnerRow = () => partnerGroups.map(([label, items]) => `<div class="partner-group"><p class="eyebrow partner-group__label">${label}</p><div class="partner-row">${items.map(([n, logo, url, look]) => { if (!logo) return `<div class="partner partner--text">${n}</div>`; const img = `<img src="${A}/img/${logo}" height="64" loading="lazy" decoding="async" alt="${n}">`; return `<div class="partner${look ? ` partner--${look}` : ''}">${url ? `<a href="${url}" target="_blank" rel="noopener" data-cta="partner-logo" data-cta-location="partners">${img}</a>` : img}</div>`; }).join('')}</div></div>`).join('');
 
 // Proof points for government and funder readers: companies this county has
 // already produced, each with a visible source. Replaces the former uncited
@@ -858,12 +860,13 @@ const newsPosts = [
     alt: BENEFIT.alt,
     excerpt: 'The Startup Ventura Annual Benefit is Wednesday, December 9, from 6 to 9 PM on the Transmission Brewing rooftop in Ventura, with food, an open bar, and news about the Spring 2027 cohort.',
     paras: [
+      '<em>Update: the benefit took place on December 9 and ticket sales have closed. Thank you to everyone who came. <a href="benefit.html">See the sponsors who backed the night</a>.</em>',
       'Rooftop. Founders. Executives. Big news.',
       `Startup Ventura will host its Annual Benefit on Wednesday, December 9, 2026, from 6 to 9 PM on the rooftop at Transmission Brewing, ${BENEFIT.street} in ${BENEFIT.city}. Founders, executives, mentors and partners from across Ventura County are invited.`,
       'This is the night we share what comes next. Mentor applications open for anyone who wants to help coach the founders in our first cohort. We will announce new partnerships and introduce the organizations building with us. We will also share what the inaugural Spring 2027 cohort looks like and what happens after it.',
-      'Tickets are on sale now. Every ticket includes food and an open bar, with the bar open to guests 21 and over. Bring your team. Bring a founder.',
+      'Every ticket includes food and an open bar, with the bar open to guests 21 and over. Bring your team. Bring a founder.',
       'Companies that want to put their name on the rooftop can sponsor the night at the Diamond, Gold or Silver level. Every level includes recognition at the event and your logo on startupventura.com for a year.',
-      `<a href="benefit.html#rsvp">Get your tickets</a> and <a href="benefit.html#sponsor">see the sponsor levels</a> on the event page. Questions go to <a href="mailto:${BENEFIT.email}">${BENEFIT.email}</a> or ${BENEFIT.phone}.`,
+      `Questions go to <a href="mailto:${BENEFIT.email}">${BENEFIT.email}</a> or ${BENEFIT.phone}.`,
     ],
   },
   {
@@ -1122,8 +1125,8 @@ const mentorStrip = () => `<section class="section"><div class="wrap">${headC('W
 /* ---------------- pages ---------------- */
 
 // HOME HERO: a carousel. Slides in order: the Annual Benefit while BENEFIT_LIVE,
-// Founders (always there), the latest news post, and Mentors behind HERO_MENTOR_TAB
-// (top of this file). Each slide is a background (.hero-bg: photo, scrim, shade)
+// Founders (always there), Mentors behind HERO_MENTOR_TAB (top of this file) and
+// the latest news posts. Each slide is a background (.hero-bg: photo, scrim, shade)
 // and a panel of copy; main.js section 19 slides both sideways together, runs the
 // labelled tab list, the arrows and the pause button, and advances by itself.
 // The first slide is the page as it loads: its photo is the eager, preloaded one
@@ -1154,14 +1157,14 @@ const HERO_SLIDES = [
     copy: (first) => `<p class="eyebrow">${BENEFIT.name}</p><div class="hero-h-wrap">${benefitHeadline(first ? 'h1' : 'h2', '', 'display hero-h').replace(/<\/span> <span/g, ' </span><span')}${benefitSticker('hero-sticker')}</div><p class="sub">${heroPieces([`${BENEFIT_DAY} &middot;`, `${BENEFIT_HOURS} &middot;`, BENEFIT_PLACE])}</p><div class="cta-row">${benefitRsvp('home-hero-benefit')}<a class="btn btn--ghost" href="benefit.html" data-cta="benefit-details" data-cta-location="home-hero-benefit">Event details</a></div>` }] : []),
   { key: 'founders', label: 'Founders', preload: HERO_FOUNDERS_SET,
     photo: (first) => first ? pic(`${A}/img/hero.jpg`, { cls: 'hero-bg-img', w: 1600, h: 1060, alt: 'Ventura, California', sizes: '100vw', eager: true }) : heroLazy('founders', `${A}/img/hero-960.webp`, HERO_FOUNDERS_SET),
-    copy: (first) => `<p class="eyebrow">Spring 2027 cohort &middot; Applications open January 2027</p>${first ? '<h1 class="display">Great founders grow up <span class="coral">here.</span></h1><p class="sub">A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.</p>' : `<h2 class="display hero-h">${heroPieces(['Great', 'founders', 'grow', 'up', '<span class="coral">here.</span>'])}</h2><p class="sub">${heroWords('A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.')}</p>`}<div class="cta-row">${apply('Join the first-access list', 'btn--primary', 'home-hero-founders')}<a class="btn btn--ghost" href="contact.html" data-gi-open data-cta="get-involved" data-cta-location="home-hero-founders">Get involved</a></div>` },
+    copy: (first) => `<p class="eyebrow">Spring 2027 cohort &middot; Applications open January 11</p>${first ? '<h1 class="display">Great founders grow up <span class="coral">here.</span></h1><p class="sub">A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.</p>' : `<h2 class="display hero-h">${heroPieces(['Great', 'founders', 'grow', 'up', '<span class="coral">here.</span>'])}</h2><p class="sub">${heroWords('A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.')}</p>`}<div class="cta-row">${apply('Join the first-access list', 'btn--primary', 'home-hero-founders')}<a class="btn btn--ghost" href="contact.html" data-gi-open data-cta="get-involved" data-cta-location="home-hero-founders">Get involved</a></div>` },
+  ...(HERO_MENTOR_TAB ? [{ key: 'mentors', label: 'Mentors', shade: HERO_MENTOR_PHOTO, plain: !HERO_MENTOR_PHOTO,
+    photo: () => HERO_MENTOR_PHOTO ? heroLazy('mentors', `${A}/img/hero-mentor-960.webp`, `${A}/img/hero-mentor-960.webp 960w, ${A}/img/hero-mentor-1600.webp 1600w`) : '',
+    copy: () => `<p class="eyebrow">Mentor applications are open</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('Coach the founders in our first cohort. You set the time, and an hour counts.')}</p><div class="cta-row">${mentorApply('home-hero-mentors')}<a class="btn btn--ghost" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">What mentors do</a></div>` }] : []),
   { key: 'news', label: 'News', plain: true,
     // No photo: a navy backdrop, with the fan of posts beside the copy (under it on narrow screens).
     photo: () => '',
     copy: () => `<p class="eyebrow">Latest news</p><h2 class="display hero-h">${heroWords('The latest from Startup Ventura.')}</h2><p class="sub">${heroWords('Announcements and press coverage.')}</p><div class="cta-row"><a class="btn btn--blue" href="news.html" data-cta="news" data-cta-location="home-hero-news">All news</a></div>${heroNewsFan()}` },
-  ...(HERO_MENTOR_TAB ? [{ key: 'mentors', label: 'Mentors', shade: true,
-    photo: () => heroLazy('mentors', `${A}/img/hero-mentor-960.webp`, `${A}/img/hero-mentor-960.webp 960w, ${A}/img/hero-mentor-1600.webp 1600w`),
-    copy: () => `<p class="eyebrow">Mentor a founder</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('An hour of your experience can change a company&rsquo;s trajectory.')}</p><div class="cta-row"><a class="btn btn--blue" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">Become a mentor</a>${MENTOR_WALL_LIVE ? '<a class="btn btn--ghost" href="mentors.html" data-cta="mentors" data-cta-location="home-hero-mentors">Meet the mentors</a>' : ''}</div>` }] : []),
 ];
 const HERO_PRELOAD = HERO_SLIDES[0].preload;
 const heroIcon = (d) => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -1195,7 +1198,7 @@ page('index.html', {
   ${MENTOR_WALL_LIVE ? mentorStrip() : `<section class="section"><div class="wrap"><header class="section-head section-head--center"><p class="eyebrow">Who we are</p>${waveRule}<h2 class="section-head__title display">A board that has built and scaled companies.</h2></header>${boardGrid()}<div class="center" style="margin-top:32px"><a class="btn btn--outline" href="about.html">Meet the full board</a></div></div></section>`}
   ${waveDivider}
   <section class="section section--pale"><div class="wrap">${head('Why Ventura County', 'Great talent grows up here. Too much of it leaves.')}<p class="lede">People grow up and study here, then leave over housing costs and a lack of opportunity. High-growth companies create the jobs that let them stay.</p><div style="margin-top:32px">${proofStrip()}</div><p class="eyebrow" style="margin-top:36px">The need</p><div style="margin-top:14px">${needStrip()}</div><div style="margin-top:28px"><a class="card__link" href="why-ventura-county.html" style="font-size:1.05rem">Read the full case</a> &nbsp;&middot;&nbsp; <a class="card__link" href="ecosystem.html" style="font-size:1.05rem">Explore the ecosystem guide</a></div></div></section>
-  ${ctaBand('Apply with your idea.', 'founder', 'Applications for the Spring 2027 cohort open January 2027.')}`,
+  ${ctaBand('Apply with your idea.', 'founder', 'Applications for the Spring 2027 cohort open January 11, 2027.')}`,
 });
 
 // PROGRAM
@@ -1214,13 +1217,13 @@ page('program.html', {
 page('accelerator.html', {
   title: '12-Week Accelerator', crumbsTrail: [['Home', 'index.html'], ['The Program', 'program.html'], ['12-Week Accelerator', '']],
   body: pageHead('12-Week Accelerator', 'A 12-week accelerator for Ventura County founders.', 'A 12-week accelerator program designed with national accelerator brands like Plug and Play, delivered by Startup Ventura and free for accepted founders: no tuition, no fees, and no equity taken. Backed by donors, community partners, and the City of Ventura. Inaugural cohort: Spring 2027.') +
-    `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts"><div class="facts__item"><dt class="facts__k">Format</dt><dd class="facts__v">Hybrid: one in-person day a week in Ventura County, the rest remote.</dd></div><div class="facts__item"><dt class="facts__k">Cost</dt><dd class="facts__v">None. No tuition, no fees, no equity.</dd></div><div class="facts__item"><dt class="facts__k">Cohort</dt><dd class="facts__v">5 to 10 companies, Spring 2027.</dd></div><div class="facts__item"><dt class="facts__k">Time</dt><dd class="facts__v">8 to 12 hours a week.</dd></div><div class="facts__item"><dt class="facts__k">Applications</dt><dd class="facts__v">Open January 2027, close late February 2027. <a href="apply.html">Join the first-access list</a>.</dd></div></dl><div class="center" style="margin-top:28px"><a class="btn btn--blue btn--lg" href="apply.html" data-cta="apply">Join the first-access list</a></div></div></section>
+    `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts"><div class="facts__item"><dt class="facts__k">Format</dt><dd class="facts__v">Hybrid: one in-person day a week in Ventura County, the rest remote.</dd></div><div class="facts__item"><dt class="facts__k">Cost</dt><dd class="facts__v">None. No tuition, no fees, no equity.</dd></div><div class="facts__item"><dt class="facts__k">Cohort</dt><dd class="facts__v">5 to 10 companies, Spring 2027.</dd></div><div class="facts__item"><dt class="facts__k">Time</dt><dd class="facts__v">8 to 12 hours a week.</dd></div><div class="facts__item"><dt class="facts__k">Applications</dt><dd class="facts__v">Open January 11, 2027, close late February 2027. <a href="apply.html">Join the first-access list</a>.</dd></div></dl><div class="center" style="margin-top:28px"><a class="btn btn--blue btn--lg" href="apply.html" data-cta="apply">Join the first-access list</a></div></div></section>
     <section class="section section--pale grain"><div class="wrap">${head('Who can apply', 'Founders building here.')}<div class="entry-content" style="margin-top:0;max-width:72ch"><p>Early-stage founders based in or building in Ventura County, from idea stage to early revenue. Apply as the founder or a co-founder. You need to be able to attend the weekly in-person day in Ventura County and give the company 8 to 12 hours a week during the program.</p><p>Founders from outside the area can apply if they commit to building here: base the company in the county and attend the in-person day. Founders moving from out of the area or from outside the United States should read the <a href="soft-landing.html">soft-landing page</a> first. You do not need to be incorporated to apply, but accepted companies should be incorporated by kickoff.</p><p>We expect the inaugural cohort to come from industries where Ventura County already has a foothold, including biotech, defense, and AI and software, and we read every application on the strength of the founder.</p></div></div></section>
     <section class="section"><div class="wrap">${head('What you get', 'Twelve weeks of mentors, investors and a Demo Day.')}<div class="card-grid card-grid--4"><div class="card"><div class="card__body"><h3 class="card__title">${MENTOR_WALL_LIVE ? '<a href="mentors.html">Mentorship</a>' : 'Mentorship'}</h3><p class="card__text">Operators who have built and scaled companies. Mentor speed dating early in the program, open office hours throughout, and industry-specific mentors matched to your company.</p></div></div><div class="card"><div class="card__body"><h3 class="card__title">Capital connections</h3><p class="card__text">Warm introductions to investors throughout the 12 weeks. We do not invest; we introduce you to investors who do.</p></div></div><div class="card"><div class="card__body"><h3 class="card__title">Weekly Lunch &amp; Learns</h3><p class="card__text">Working sessions with operators on the problems in front of you this week.</p></div></div><div class="card"><div class="card__body"><h3 class="card__title">A Demo Day</h3><p class="card__text">A stage in front of invited investors, partners, and the community.</p></div></div></div></div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('Program design', 'Built with national accelerator brands.')}<div class="entry-content" style="margin-top:0"><p>The 12-week program is designed with national accelerator brands like Plug and Play, adapted for Ventura County founders and delivered here by Startup Ventura.</p><p>Plug and Play operates 60+ locations across five continents, works with 550+ Fortune 1000 corporate partners, and accelerates 2,500+ startups a year (Plug and Play announcements, January 29 and March 26, 2026).</p></div></div></section>
     <section class="section"><div class="wrap">${head('How we select', 'We pick founders, not decks.')}<p class="lede measure">A great founder with an early idea beats a polished deck and a mediocre team.</p><div class="steps"><div class="step"><div class="step__num">01</div><div class="step__content"><h3 class="step__title">Application</h3><p class="step__body">We weight the founder over the idea.</p></div></div><div class="step"><div class="step__num">02</div><div class="step__content"><h3 class="step__title">Screening Call</h3><p class="step__body">We listen for clarity, drive, and commitment.</p></div></div><div class="step"><div class="step__num">03</div><div class="step__content"><h3 class="step__title">Founder Deep-Dive</h3><p class="step__body">The core interview, where founder quality shows.</p></div></div></div><div class="entry-content" style="margin-top:28px;max-width:72ch"><p>We look for commitment to building in Ventura County, clarity about the problem and the customer, how fast you have executed so far, and how you take feedback. We prefer two or more founders with complementary skills. Traction helps, but it is not required.</p><p>Every applicant hears back. Decisions take four to six weeks from a complete application.</p></div></div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('After Demo Day', 'After Demo Day, the introductions continue.')}<div class="entry-content" style="margin-top:0"><p>Demo Day closes the 12 weeks: founders present in Ventura, roughly June or July 2027, to invited investors, partners, and City and County guests. We set the exact date with the program calendar. Presenting is part of the program; whether and when you raise is your call.</p><p>After Demo Day, your mentor relationships continue, you stay in the Startup Ventura founder community, and we keep making investor introductions.</p></div></div></section>
-    <section class="section" id="applications"><div class="wrap wrap--narrow">${head('Applications', 'Applications open January 2027.', 'Join the first-access list and you will hear the moment the window opens. Until then, come to the free workshop series and read the Founder Resources guides. The series is open to anyone and has no bearing on selection.')}<div class="btn-row" style="margin-top:8px;justify-content:flex-start"><a class="btn btn--blue btn--lg" href="apply.html" data-cta="apply">Join the first-access list</a><a class="btn btn--outline btn--lg" href="workshops.html">See the workshops</a></div></div></section>` +
+    <section class="section" id="applications"><div class="wrap wrap--narrow">${head('Applications', 'Applications open January 11, 2027.', 'Join the first-access list and you will hear the moment the window opens. Until then, come to the free workshop series and read the Founder Resources guides. The series is open to anyone and has no bearing on selection.')}<div class="btn-row" style="margin-top:8px;justify-content:flex-start"><a class="btn btn--blue btn--lg" href="apply.html" data-cta="apply">Join the first-access list</a><a class="btn btn--outline btn--lg" href="workshops.html">See the workshops</a></div></div></section>` +
     ctaBand('Build it here. Join the first-access list.', 'founder'),
 });
 
@@ -1774,7 +1777,7 @@ page('terms.html', {
 page('press.html', {
   title: 'Press & Media Kit', crumbsTrail: [['Home', 'index.html'], ['Press', '']],
   body: pageHead('Press', 'Press &amp; media kit', 'Facts, logos and contacts for covering Startup Ventura. For interviews or more information, contact us any time.', true) +
-    `<section class="section"><div class="wrap wrap--narrow"><div class="entry-content"><h2>About Startup Ventura</h2><p>Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. We back local founders with the mentorship, capital connections, and community to build high-growth companies, and to keep that talent and those jobs in Ventura County. We are raising funds for the inaugural Spring 2027 cohort.</p><h2>Quick facts</h2><ul><li>501(c)(3) public charity, founded 2025. EIN 39-2204612.</li><li>Candid Platinum Seal of Transparency, 2026.</li><li>Ventura County, California.</li><li>Chairman and Executive Director: Luke Erickson.</li><li>Program: a 12-week accelerator designed with national accelerator brands like Plug and Play. No tuition, no fees, no equity.</li><li>Inaugural cohort: Spring 2027. Five to ten companies.</li><li>Format: hybrid, one in-person day a week in Ventura County, the rest remote. Applications open January 2027 and close late February 2027.</li><li>Also: a free founder workshop series and a Demo Day.</li><li>Public funding: City of Ventura, Economic Development.</li><li>Board: Luke Erickson; Brent Stig-Kraus; Brian Gonzalez; Sean Herwaldt.</li><li>Mission: &ldquo;We help founders start and grow companies that stay in Ventura County.&rdquo;</li></ul><h2>Coverage</h2><ul><li><a href="news-pacific-coast-business-times.html">Pacific Coast Business Times</a>, &ldquo;Ventura pushes the accelerator pedal,&rdquo; October 2, 2026.</li><li><a href="news-our-ventura-tv.html">Our Ventura TV, Channel 6</a>, September 30, 2026.</li><li><a href="news-conejo-valley-visionaries.html">Conejo Valley Visionaries podcast</a>, October 15, 2026.</li><li><a href="news-the-hustle.html">The Hustle podcast</a>, September 25, 2026.</li><li><a href="news-launch-press.html">Launch announcement</a> carried by Yahoo Finance, Business Insider, and the Associated Press, August 31, 2026.</li></ul><h2>Downloads</h2><p><a href="${A}/img/logo.png" download>Logo (color)</a><br><a href="${A}/img/logo-white.png" download>Logo (white)</a><br><a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>One-page brief for cities and the County (PDF)</a><br><a href="feed.xml" type="application/rss+xml">News feed (RSS), for your site or feed reader</a></p><h2>Leadership</h2><p>Led by operators behind companies like Curri and SevenRooms. Read more on our <a href="about.html">About page</a>.</p><h2>Press contact</h2><p>Email <a href="mailto:info@startupventura.com">info@startupventura.com</a>, or use our <a href="contact.html">contact form</a> and choose "Press."</p></div></div></section>`,
+    `<section class="section"><div class="wrap wrap--narrow"><div class="entry-content"><h2>About Startup Ventura</h2><p>Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. We back local founders with the mentorship, capital connections, and community to build high-growth companies, and to keep that talent and those jobs in Ventura County. We are raising funds for the inaugural Spring 2027 cohort.</p><h2>Quick facts</h2><ul><li>501(c)(3) public charity, founded 2025. EIN 39-2204612.</li><li>Candid Platinum Seal of Transparency, 2026.</li><li>Ventura County, California.</li><li>Chairman and Executive Director: Luke Erickson.</li><li>Program: a 12-week accelerator designed with national accelerator brands like Plug and Play. No tuition, no fees, no equity.</li><li>Inaugural cohort: Spring 2027. Five to ten companies.</li><li>Format: hybrid, one in-person day a week in Ventura County, the rest remote. Applications open January 11, 2027 and close late February 2027.</li><li>Also: a free founder workshop series and a Demo Day.</li><li>Public funding: City of Ventura, Economic Development.</li><li>Board: Luke Erickson; Brent Stig-Kraus; Brian Gonzalez; Sean Herwaldt.</li><li>Mission: &ldquo;We help founders start and grow companies that stay in Ventura County.&rdquo;</li></ul><h2>Coverage</h2><ul><li><a href="news-pacific-coast-business-times.html">Pacific Coast Business Times</a>, &ldquo;Ventura pushes the accelerator pedal,&rdquo; October 2, 2026.</li><li><a href="news-our-ventura-tv.html">Our Ventura TV, Channel 6</a>, September 30, 2026.</li><li><a href="news-conejo-valley-visionaries.html">Conejo Valley Visionaries podcast</a>, October 15, 2026.</li><li><a href="news-the-hustle.html">The Hustle podcast</a>, September 25, 2026.</li><li><a href="news-launch-press.html">Launch announcement</a> carried by Yahoo Finance, Business Insider, and the Associated Press, August 31, 2026.</li></ul><h2>Downloads</h2><p><a href="${A}/img/logo.png" download>Logo (color)</a><br><a href="${A}/img/logo-white.png" download>Logo (white)</a><br><a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>One-page brief for cities and the County (PDF)</a><br><a href="feed.xml" type="application/rss+xml">News feed (RSS), for your site or feed reader</a></p><h2>Leadership</h2><p>Led by operators behind companies like Curri and SevenRooms. Read more on our <a href="about.html">About page</a>.</p><h2>Press contact</h2><p>Email <a href="mailto:info@startupventura.com">info@startupventura.com</a>, or use our <a href="contact.html">contact form</a> and choose "Press."</p></div></div></section>`,
 });
 
 // CAREERS — open roles with expandable descriptions + an application form,
@@ -1994,19 +1997,19 @@ const faqPick = (...qs) => qs.map((q) => {
 }).join('');
 const applyTimeline = [
   ['Today', 'Join the first-access list below. The free <a href="workshops.html">workshop series</a> and <a href="resources.html">Founder Resources</a> stay open to anyone.'],
-  ['January 2027', 'Applications open. We email the link to everyone on the list that day.'],
+  ['January 11, 2027', 'Applications open. We email the link to everyone on the list that day.'],
   ['Late February 2027', 'Applications close. One application per team.'],
   ['After you apply', 'A screening call, then a founder deep-dive. Decisions take four to six weeks from a complete application.'],
   ['Spring 2027', 'The 12 weeks begin and end with Demo Day in Ventura, roughly June or July 2027.'],
 ];
 page('apply.html', {
-  title: 'Apply: Applications Open January 2027', crumbsTrail: [['Home', 'index.html'], ['The Program', 'program.html'], ['Apply', '']],
-  desc: 'Apply to Startup Ventura\'s free Spring 2027 accelerator. Applications open January 2027 and close late February. No tuition, no fees, no equity.',
+  title: 'Apply: Applications Open January 11, 2027', crumbsTrail: [['Home', 'index.html'], ['The Program', 'program.html'], ['Apply', '']],
+  desc: 'Apply to Startup Ventura\'s free Spring 2027 accelerator. Applications open January 11, 2027 and close late February. No tuition, no fees, no equity.',
   canonical: `${SITE}/apply`,
-  body: pageHead('Founders &middot; Spring 2027 cohort', 'Applications open January 2027.', 'The window closes late February 2027. Join the first-access list and we will email you the application link the day applications open. That is all the list does: it is not an application and it has no bearing on selection. The 12-week accelerator is free: no tuition, no fees, no equity.') +
+  body: pageHead('Founders &middot; Spring 2027 cohort', 'Applications open January 11, 2027.', 'The window closes late February 2027. Join the first-access list and we will email you the application link the day applications open. That is all the list does: it is not an application and it has no bearing on selection. The 12-week accelerator is free: no tuition, no fees, no equity.') +
     `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts">${applyTimeline.map(([k, v]) => `<div class="facts__item"><dt class="facts__k">${k}</dt><dd class="facts__v">${v}</dd></div>`).join('')}</dl><div class="center" style="margin-top:28px"><a class="btn btn--blue btn--lg" href="#first-access">Join the first-access list</a></div></div></section>
     <section class="section section--pale" id="first-access"><div class="wrap"><div class="contact-layout">
-    <div>${head('First-access list', 'Get the link the day applications open.', 'Tell us what you are building. In January 2027 we email you the application link.')}<div style="margin-top:28px">${form('apply', 'Join the first-access list', false, true, { twoCol: true, interest: ['Idea stage', 'Building, pre-revenue', 'Revenue, growing', 'Not sure yet'], interestLabel: 'What stage are you at?', msgLabel: 'What are you building? A sentence or two is perfect.', linkLabel: 'Company or LinkedIn link', redirect: '/thanks-apply' })}</div></div>
+    <div>${head('First-access list', 'Get the link the day applications open.', 'Tell us what you are building. On January 11, 2027 we email you the application link.')}<div style="margin-top:28px">${form('apply', 'Join the first-access list', false, true, { twoCol: true, interest: ['Idea stage', 'Building, pre-revenue', 'Revenue, growing', 'Not sure yet'], interestLabel: 'What stage are you at?', msgLabel: 'What are you building? A sentence or two is perfect.', linkLabel: 'Company or LinkedIn link', redirect: '/thanks-apply' })}</div></div>
     <aside class="contact-aside">
       <div class="contact-card"><h3>What you are applying to</h3><p>A 12-week accelerator for Ventura County founders, Spring 2027, designed with national accelerator brands like Plug and Play. Mentorship from operators who have built and scaled companies, weekly Lunch &amp; Learns, warm introductions to investors, and a Demo Day in front of invited investors. 5 to 10 companies per cohort. We do not invest; we introduce you to investors who do.</p></div>
       <div class="contact-aside__block"><h3>What it asks of you</h3><p>Hybrid: one in-person day a week in Ventura County, the rest remote. Plan on 8 to 12 hours a week for the 12 weeks. Show up for office hours and mentor meetings, and present at Demo Day.</p></div>
@@ -2044,10 +2047,11 @@ page('mentor.html', {
   canonical: `${SITE}/mentor`,
   body: `<section class="section giving mentor"><div class="wrap"><div class="giving-layout mentor-layout">
     <div class="giving-intro mentor-intro"><p class="eyebrow">Mentor</p>${waveRule}<h1 class="display giving__title">Mentor founders building in Ventura County.</h1>
-      <p class="lede">Startup Ventura is a 501(c)(3) nonprofit accelerator. The first cohort starts in Spring 2027. Tell us what you know and we will be in touch.</p>
+      <p class="lede">Startup Ventura is a 501(c)(3) nonprofit accelerator. The first cohort starts in Spring 2027, and mentor applications are open.</p>
+      <div class="mentor-apply"><p class="eyebrow mentor-apply__label">Mentor applications are open</p>${mentorApply('mentor-page', 'btn--blue btn--lg')}<p class="mentor-apply__note">You create a member portal account, then fill in the mentor application there.</p></div>
     </div>
     <div class="giving-side mentor-side">
-      <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' } })}</div>
+      <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2><p class="giving-card__lede">Not ready to apply? Tell us what you know and we will be in touch.</p>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' } })}</div>
     </div>
     <div class="mentor-what"><h2 class="mentor-what__title">What mentors do</h2>
       <ul class="giving-points"><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get Demo Day ready.</li><li>Take one founder under your wing.</li></ul>
@@ -2214,26 +2218,12 @@ page('events.html', {
     ctaBand('Help keep these events free.', 'none'),
 });
 
-// ANNUAL BENEFIT — event page at /benefit (added 2026-11-12). Registration runs
-// through the Zeffy ticketing campaign: the inline embed sits in #rsvp (the only
-// place zeffy-embed.js loads), and the hero button scrolls to it, so the page
-// never shows two Zeffy forms. Copy is fixed by the brief; facts come from BENEFIT.
-// LAZY 2026-11-26 (perf): zeffy-embed.js used to load with the page. It builds the
-// ticket form at once, and that form pulled about 22 MB and 430 requests (Stripe,
-// hCaptcha, Google Pay, Maps, Zeffy's own bot check on a 5 second repeat) onto every
-// visit, including people who never scrolled to tickets. The script now loads when
-// the ticket section comes within about two screens of view, or sooner on a press,
-// hover or focus of any link to #rsvp, or at once when the page opens on #rsvp.
-// The script starts itself when added late (it checks document.readyState). If it
-// fails to load, the plain iframe fallback is shown, as before.
-const ZEFFY_EMBED_LAZY = `<script>(function(){var done=false;function load(){if(done){return;}done=true;var s=document.createElement('script');s.src='https://www.zeffy.com/embed/v2/zeffy-embed.js';s.onerror=function(){document.querySelectorAll('[data-zeffy-embed-fallback]').forEach(function(el){el.style.display='block';el.querySelectorAll('iframe[data-zeffy-embed-src]').forEach(function(f){f.src=f.getAttribute('data-zeffy-embed-src');});});};document.body.appendChild(s);}var sec=document.getElementById('rsvp');if(!sec||!('IntersectionObserver' in window)||location.hash==='#rsvp'){load();return;}var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();load();}}},{rootMargin:'1600px 0px'});io.observe(sec);document.querySelectorAll('a[href$="#rsvp"]').forEach(function(a){['pointerdown','mouseenter','focus','click'].forEach(function(t){a.addEventListener(t,load,{passive:true});});});window.addEventListener('hashchange',function(){if(location.hash==='#rsvp'){load();}});})();</script>`;
-const benefitMaps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Transmission Brewing, ${BENEFIT_ADDRESS}`)}`;
-const BENEFIT_DESC = 'Join Startup Ventura on the Transmission Brewing rooftop in Ventura, Wednesday, December 9, 6 to 9 PM. Tickets are on sale now, with food and an open bar included.';
-const benefitSponsors = [
-  ['Diamond', '$5,000', true, ['Prominent recognition and a speaking moment from the stage', 'Premier logo placement on event signage', 'Your logo on all benefit promotional materials', '2 mentor spots with the Spring 2027 cohort founders', '4 social media posts with your company tagged', 'Your logo on startupventura.com for 1 year, linked to your site', 'Unlimited reserved seating for your guests']],
-  ['Gold', '$2,500', false, ['Recognition at the benefit', 'Your logo on benefit promotional materials', '2 social media posts with your company tagged', 'Your logo on startupventura.com for 1 year, linked to your site', 'Reserved seating for 10', 'Invite as many guests as you like']],
-  ['Silver', '$1,500', false, ['Recognition at the benefit', 'Your logo on benefit promotional materials', '1 social media post with your company tagged', 'Your logo on startupventura.com for 1 year, linked to your site', 'Reserved seating for 5', 'Invite as many guests as you like']],
-];
+// ANNUAL BENEFIT, /benefit (added 2026-11-12). The event took place on 2026-12-09. Since
+// then the page is a thank-you: the rooftop photo, the sponsors, and what comes next (mentor
+// applications, founder applications). Ticketing (the Zeffy embed), the sponsor levels, the
+// calendar and directions links and the Event schema left the page that day; they are in git
+// history at e045145 for the next benefit. The header button, home hero slide and pop-up
+// further up are still in this file behind BENEFIT_LIVE, which is now false for good.
 // "Brought to you by" on the event page: [name, file in img/sponsors, intrinsic width, height, site, 'wide' for a long one-line wordmark].
 const benefitPresenters = [
   ['Ventura County Credit Union', 'ventura-county-credit-union.png', 526, 130, 'https://www.vccuonline.net/'],
@@ -2246,59 +2236,21 @@ const benefitPresenters = [
 const benefitGold = [
   ['Nu-Line Partners Inc.', 'nu-line-partners.png', 565, 219, 'https://www.nu-linepartnersinc.com/'],
 ];
-const benefitNight = [
-  ['01', 'Mentor applications open', 'Help coach the founders in our first cohort.'],
-  ['02', 'Partnership announcements', 'Meet the organizations building with us.'],
-  ['03', 'Spring 2027 cohort information', 'What the inaugural cohort looks like and what comes next.'],
-  ['04', 'And more', 'Good people, good beer and a few surprises.'],
-];
-const benefitEventSchema = {
-  '@context': 'https://schema.org', '@type': 'Event',
-  name: BENEFIT.name, description: BENEFIT_DESC, url: benefitUrl,
-  startDate: BENEFIT.start, endDate: BENEFIT.end,
-  eventStatus: 'https://schema.org/EventScheduled',
-  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-  isAccessibleForFree: false,
-  image: [`${SITE}/assets/img/og/benefit-square.png`, `${SITE}/assets/img/event/benefit-rooftop-1600.jpg`],
-  location: { '@type': 'Place', name: BENEFIT.venue, address: { '@type': 'PostalAddress', streetAddress: BENEFIT.street, addressLocality: BENEFIT.city, addressRegion: BENEFIT.region, postalCode: BENEFIT.zip, addressCountry: 'US' } },
-  organizer: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Startup Ventura', url: `${SITE}/` },
-  offers: { '@type': 'Offer', availability: 'https://schema.org/InStock', url: BENEFIT.zeffyPage, validFrom: '2026-11-12T00:00:00-08:00' },
-};
 page('benefit.html', {
   titleExact: 'Startup Ventura Annual Benefit | Dec 9, 2026',
-  desc: BENEFIT_DESC,
+  desc: 'The Startup Ventura Annual Benefit took place on Wednesday, December 9, 2026, on the Transmission Brewing rooftop in Ventura. Thank you to the sponsors and guests who came.',
   canonical: benefitUrl,
   ogImage: `${SITE}/assets/img/og/benefit-square.png`,
-  jsonld: benefitEventSchema,
   body: `<section class="benefit-hero">
-  <div class="benefit-hero__photo">${benefitPhoto({ cls: 'benefit-hero__img', eager: true })}<div class="wrap benefit-hero__pillrow"><p class="benefit-pill">You are invited</p></div></div>
+  <div class="benefit-hero__photo">${benefitPhoto({ cls: 'benefit-hero__img', eager: true })}<div class="wrap benefit-hero__pillrow"><p class="benefit-pill">Thank you</p></div></div>
   <div class="wrap benefit-hero__row">
-    <div class="benefit-card benefit-hero__card">${benefitSticker('benefit-hero__sticker')}<p class="eyebrow">Startup Ventura Annual Benefit</p>${benefitHeadline('h1')}<p class="benefit-when"><span class="benefit-when__date">${BENEFIT_DAY_SHORT}</span><span class="benefit-when__meta"><span>${BENEFIT_DAY.split(',')[0]}</span><span>${BENEFIT_HOURS}</span></span></p>${waveRule}<p class="benefit-card__line">A night on the rooftop with Ventura County&rsquo;s founders, mentors and partners. Tickets and sponsorships fund the inaugural Spring 2027 cohort.</p><div class="benefit-card__actions"><a class="btn btn--blue btn--rsvp btn--lg" href="#rsvp" data-cta="benefit-rsvp" data-cta-location="benefit-hero">Get tickets</a><a class="btn btn--ghost btn--lg" href="#sponsor" data-cta="benefit-sponsor" data-cta-location="benefit-hero">See sponsor levels</a></div></div>
+    <div class="benefit-card benefit-hero__card"><p class="eyebrow">Startup Ventura Annual Benefit</p>${benefitHeadline('h1')}<p class="benefit-when"><span class="benefit-when__date">${BENEFIT_DAY_SHORT}</span><span class="benefit-when__meta"><span>${BENEFIT_DAY.split(',')[0]}</span><span>2026</span></span></p>${waveRule}<p class="benefit-card__line">Thank you to everyone who joined us on the rooftop, and to the sponsors who backed the night. Tickets and sponsorships fund the inaugural Spring 2027 cohort.</p><div class="benefit-card__actions">${mentorApply('benefit-hero', 'btn--blue btn--lg')}${apply('Join the founder first-access list', 'btn--ghost btn--lg', 'benefit-hero')}</div></div>
     ${benefitDate('page')}
   </div>
 </section>
-<section class="section section--tight benefit-details"><div class="wrap"><div class="benefit-detail-grid">
-  <div class="benefit-detail"><p class="eyebrow">When</p><h2 class="benefit-detail__title">Wednesday, December 9</h2><p>6 to 9 PM</p><p class="benefit-detail__links">Add to calendar: <a href="${benefitGcal()}" target="_blank" rel="noopener">Google Calendar</a> &middot; <a href="${BENEFIT_ICS}">Apple / Outlook (.ics)</a></p></div>
-  <div class="benefit-detail"><p class="eyebrow">Where</p><h2 class="benefit-detail__title">Transmission Brewing Rooftop</h2><p>${BENEFIT_ADDRESS}</p><p class="benefit-detail__links"><a href="${benefitMaps}" target="_blank" rel="noopener">Get directions</a></p></div>
-  <div class="benefit-detail"><p class="eyebrow">Included</p><h2 class="benefit-detail__title">Food and open bar</h2><p>Included with every ticket &middot; 21+ for the bar</p></div>
-</div></div></section>
-<section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Brought to you by</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
-<section class="section benefit-night"><div class="wrap">${head('On the night', 'On the rooftop that night')}<div class="card-grid card-grid--4">${benefitNight.map(([n, t, d]) => `<div class="card benefit-night__card"><div class="card__body"><p class="benefit-night__num" aria-hidden="true">${n}</p><h3 class="card__title">${t}</h3><p class="card__text">${d}</p></div></div>`).join('')}</div></div></section>
-<section class="section section--pale" id="sponsor"><div class="wrap">${headC('Sponsor the night', 'Put your company on the rooftop', 'Three ways to back the benefit. Every level includes your logo on startupventura.com for a year and recognition at the event.')}<div class="tier-grid tier-grid--3">${benefitSponsors.map(([n, a, top, bs]) => `<article class="tier${top ? ' tier--legacy' : ''}">${top ? '<span class="tier__ribbon">Top sponsor</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map((b) => `<li>${b}</li>`).join('')}</ul><div class="tier__cta"><a class="btn btn--give btn--full" href="mailto:${BENEFIT.email}?subject=${encodeURIComponent(`${n} sponsorship: Annual Benefit`)}" data-cta="benefit-sponsor" data-cta-location="tier-${n.toLowerCase()}">Sponsor by email</a></div></article>`).join('')}</div><p class="center benefit-sponsor-note">Want the sponsorship form? Email <a href="mailto:${BENEFIT.email}">${BENEFIT.email}</a>.</p></div></section>
-<section class="section" id="rsvp"><div class="wrap benefit-rsvp">
-  <div class="benefit-rsvp__copy">${head('Tickets', 'Get your tickets', 'Bring your team. Bring a founder.')}<ul class="benefit-rsvp__facts"><li><strong>Wednesday, December 9</strong> &middot; 6 to 9 PM</li><li><strong>Transmission Brewing Rooftop</strong> &middot; ${BENEFIT.street}, ${BENEFIT.city}</li><li><strong>Food and open bar included</strong> &middot; 21+ for the bar</li></ul><p class="benefit-rsvp__contact">Questions? <a href="mailto:${BENEFIT.email}">${BENEFIT.email}</a> &middot; <a href="tel:+1${BENEFIT.phone.replace(/\D/g, '')}">${BENEFIT.phone}</a></p></div>
-  <div class="benefit-rsvp__card">
-<div>
-  <div data-zeffy-embed data-form-url="${BENEFIT.zeffyEmbedPath}"></div>
-  <div data-zeffy-embed-fallback style="display:none;">
-    <div style="position:relative;overflow:hidden;height:450px;width:100%;padding-top:450px;"><iframe title='Donation form powered by Zeffy' style='position: absolute; border: 0; top:0;left:0;bottom:0;right:0;width:100%;height:100%' data-zeffy-embed-src='https://www.zeffy.com${BENEFIT.zeffyEmbedPath}' allowpaymentrequest allowTransparency="true"></iframe></div>
-  </div>
-  ${ZEFFY_EMBED_LAZY}
-</div>
-<noscript><p><a href="${BENEFIT.zeffyPage}">Buy tickets on Zeffy</a></p></noscript>
-  </div>
-</div></section>` +
-    ctaBand('Back the Spring 2027 cohort anyway.', 'partner', 'Funds the inaugural Spring 2027 cohort.', 'Not able to come?'),
+<section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Thank you to our sponsors</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
+<section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(PORTAL_MENTOR, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. You set the time, and an hour counts.', 'Apply to mentor')}${card('apply.html', 'Founders', 'Applications open January 11, 2027', 'Join the first-access list and we email you the application link that day.', 'Join the first-access list')}</div></div></section>` +
+    ctaBand('Back the Spring 2027 cohort.', 'partner', 'Funds the inaugural Spring 2027 cohort.'),
 });
 
 // THANK YOU — post-donation page. Zeffy's custom redirect (set via Zeffy
@@ -2430,7 +2382,7 @@ funnelThanks('thanks-apply.html', {
   title: 'You Are on the List', eyebrow: 'First Access', event: 'founder_lead',
   desc: 'You are on the first-access list for Startup Ventura\'s Spring 2027 accelerator cohort.',
   h1: 'You are on the list.',
-  lede: 'Applications for the Spring 2027 cohort open January 2027 and close late February 2027. We will email you the application link the day they open. That is all the list does. Until then: keep building.',
+  lede: 'Applications for the Spring 2027 cohort open January 11, 2027 and close late February 2027. We will email you the application link the day they open. That is all the list does. Until then: keep building.',
   primary: ['See the program', 'accelerator.html'], secondary: ['Read the FAQ', 'faq.html#applying'],
 });
 funnelThanks('thanks-mentor.html', {
@@ -2700,7 +2652,7 @@ Startup Ventura was founded in 2025 by Luke Erickson, who serves as Executive Di
 - Founded: 2025 by Luke Erickson (Executive Director)
 - Program: a free 12-week accelerator designed with national accelerator brands like Plug and Play. Plus a free workshop series that is separate from the accelerator; mentorship, capital connections, and a Demo Day with invited investors
 - Format: hybrid, one in-person day a week in Ventura County and the rest remote; 8 to 12 hours a week; cohort of 5 to 10 companies; sessions rotate across the county at partner venues
-- Inaugural cohort: Spring 2027; applications open January 2027 and close late February 2027; decisions in 4 to 6 weeks; Demo Day at the end of the 12 weeks, roughly June or July 2027, in Ventura. Funding approved by the City of Ventura through its Economic Development department
+- Inaugural cohort: Spring 2027; applications open January 11, 2027 and close late February 2027; decisions in 4 to 6 weeks; Demo Day at the end of the 12 weeks, roughly June or July 2027, in Ventura. Funding approved by the City of Ventura through its Economic Development department
 - Selection: founder first, team weighted (commitment to building in Ventura County, clarity on the problem and customer, speed of execution, coachability); two or more founders with complementary skills preferred; traction a plus, not required; out-of-area founders accepted if they base the company in the county
 - Funding for founders: Startup Ventura does not invest or take equity; it introduces founders to investors and hosts Demo Day
 - Contact: info@startupventura.com
@@ -2714,6 +2666,7 @@ Startup Ventura was founded in 2025 by Luke Erickson, who serves as Executive Di
 - [Impact](${SITE}/impact): traction and where donations go
 - [Give](${SITE}/give): donate to fund the cohort (tax-deductible)
 - [Partner](${SITE}/partner): sponsorship and public/foundation partnership
+- [Mentor](${SITE}/mentor): mentor applications are open; apply in the member portal at ${PORTAL}
 - [About](${SITE}/about): board, team, and story
 - [Careers](${SITE}/careers): open roles and how to apply
 - [FAQ](${SITE}/faq): common questions answered
