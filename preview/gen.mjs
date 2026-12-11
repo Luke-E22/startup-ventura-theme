@@ -656,7 +656,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=80">
+<link rel="stylesheet" href="${A}/css/main.css?v=81">
 ${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
 ${analyticsBody()}
@@ -707,17 +707,18 @@ const testimonials = [
 ];
 const testimonialGrid = () => `<div class="testimonials">${testimonials.map(([who, q]) => `<figure class="testimonial"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">${q}</blockquote><figcaption class="testimonial__attr">${who}</figcaption></figure>`).join('')}</div>`;
 // Each partner: [name, logo in img/, site (optional: the logo links to it), look (optional)].
-// Look 'wide' gives a long one-line wordmark more room. Nu-Line's logo is white on black, so the
+// Look 'wide' gives a long one-line wordmark more room. Look 'large' (Nu-Line and VCCU, per Luke
+// 2026-12-11) shows the logo about one and a half times the size, in a row of its own above the rest. Nu-Line's logo is white on black, so the
 // row uses a dark copy on a clear ground (partners/nu-line-partners-dark.png, made from the sponsors
 // PNG, which stays as it is for the benefit page and the newsletter). The 2026 Annual Benefit sponsors joined Supporting Partners on
 // 2026-12-09: their sponsorship includes a linked logo on the site for a year.
 const partnerGroups = [
   ['Supporting Partners', [
+    ['Nu-Line Partners Inc.', 'partners/nu-line-partners-dark.png', 'https://www.nu-linepartnersinc.com/', 'large'],
+    ['Ventura County Credit Union', 'sponsors/ventura-county-credit-union.png', 'https://www.vccuonline.net/', 'large'],
     ['City of Ventura', 'partners/city-of-ventura.png'],
-    ['Ventura County Credit Union', 'partners/ventura-county-credit-union-2x.png', 'https://www.vccuonline.net/'],
     ['Ventura Chamber of Commerce', 'partners/ventura-chamber-2x.webp'],
     ['The Charitable Foundation', 'partners/charitable-foundation.png'],
-    ['Nu-Line Partners Inc.', 'partners/nu-line-partners-dark.png', 'https://www.nu-linepartnersinc.com/'],
     ['Paylocity', 'sponsors/paylocity.webp', 'https://www.paylocity.com/'],
     ['Marsh Agency', 'sponsors/marsh-agency.webp', 'https://www.marshmma.com/', 'wide'],
     ['VensureHR', 'sponsors/vensurehr.webp', 'https://www.vensure.com/'],
@@ -742,7 +743,8 @@ const partnerGroups = [
     ['gener8tor', 'partners/gener8tor.png'],
   ]],
 ];
-const partnerRow = () => partnerGroups.map(([label, items]) => `<div class="partner-group"><p class="eyebrow partner-group__label">${label}</p><div class="partner-row">${items.map(([n, logo, url, look]) => { if (!logo) return `<div class="partner partner--text">${n}</div>`; const img = `<img src="${A}/img/${logo}" height="64" loading="lazy" decoding="async" alt="${n}">`; return `<div class="partner${look ? ` partner--${look}` : ''}">${url ? `<a href="${url}" target="_blank" rel="noopener" data-cta="partner-logo" data-cta-location="partners">${img}</a>` : img}</div>`; }).join('')}</div></div>`).join('');
+const partnerLogo = ([n, logo, url, look]) => { if (!logo) return `<div class="partner partner--text">${n}</div>`; const img = `<img src="${A}/img/${logo}" height="${look === 'large' ? 100 : 64}" loading="lazy" decoding="async" alt="${n}">`; return `<div class="partner${look ? ` partner--${look}` : ''}">${url ? `<a href="${url}" target="_blank" rel="noopener" data-cta="partner-logo" data-cta-location="partners">${img}</a>` : img}</div>`; };
+const partnerRow = () => partnerGroups.map(([label, items]) => { const lead = items.filter((i) => i[3] === 'large'); const rest = items.filter((i) => i[3] !== 'large'); return `<div class="partner-group"><p class="eyebrow partner-group__label">${label}</p>${lead.length ? `<div class="partner-row partner-row--lead">${lead.map(partnerLogo).join('')}</div>` : ''}<div class="partner-row">${rest.map(partnerLogo).join('')}</div></div>`; }).join('');
 
 // Proof points for government and funder readers: companies this county has
 // already produced, each with a visible source. Replaces the former uncited

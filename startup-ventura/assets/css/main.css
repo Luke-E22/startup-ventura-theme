@@ -677,6 +677,11 @@ picture{display:contents}
 .partner a{display:block}
 /* A long one-line wordmark (Marsh) gets a wider box so it reads at the size of the others */
 .partner--wide{flex-basis:220px;max-width:220px}
+/* Larger logos (Nu-Line, VCCU) lead the group in a row of their own */
+.partner-row--lead{margin-bottom:clamp(22px,3.4vw,36px)}
+.partner--large{flex-basis:280px;max-width:280px}
+.partner--large img{height:100px}
+@media (max-width:420px){.partner--large{flex-basis:240px;max-width:240px}.partner--large img{height:86px}}
 /* Text wordmark for a partner whose logo file has not landed yet. */
 .partner--text{font-family:var(--font-display);font-weight:800;font-size:clamp(20px,2vw,24px);letter-spacing:-.01em;color:var(--navy);display:flex;align-items:center;justify-content:center;height:64px;text-align:center;opacity:.8}
 .partner-list{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
