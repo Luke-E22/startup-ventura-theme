@@ -1203,3 +1203,92 @@
 	};
 	if (document.readyState === 'complete') { afterLoad(); } else { window.addEventListener('load', afterLoad); }
 })();
+
+/* ---------------------------------------------------------------------
+ * 20. Photo reel (the Annual Benefit highlights on the home page and /benefit).
+ * gen.mjs prints the photos stacked in one frame, the first with its src and the
+ * rest with data-src only. This fades from one to the next every 4.5 seconds,
+ * fills the bars along the top, and runs the pause, previous and next buttons
+ * (and a sideways swipe). It fetches each photo just before its turn. It plays
+ * only while the frame is on screen and the tab is visible, and it does not
+ * advance by itself for a visitor who asked for reduced motion or pressed pause.
+ * Without JavaScript the first photo shows and the buttons stay hidden.
+ * ------------------------------------------------------------------- */
+(function reel() {
+	var roots = [].slice.call(document.querySelectorAll('[data-reel]'));
+	if (!roots.length) { return; }
+	var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+	roots.forEach(function (root) {
+		var slides = [].slice.call(root.querySelectorAll('.reel__slide'));
+		var bars = [].slice.call(root.querySelectorAll('.reel__bars span'));
+		var controls = root.querySelector('.reel__controls');
+		var pauseBtn = root.querySelector('[data-reel-pause]');
+		var status = root.querySelector('[data-reel-status]');
+		if (slides.length < 2 || !controls || !pauseBtn) { return; }
+		var HOLD_MS = 4500, at = 0, timer = null, userPaused = false, inView = false;
+
+		function still() { return !!(motionQuery && motionQuery.matches); }
+		function playing() { return !userPaused && inView && !document.hidden && !still(); }
+		function load(n) {
+			var img = slides[n].querySelector('img[data-src]');
+			if (!img) { return; }
+			img.srcset = img.getAttribute('data-srcset') || '';
+			img.src = img.getAttribute('data-src');
+			img.removeAttribute('data-src');
+			img.removeAttribute('data-srcset');
+		}
+		function paint() {
+			slides.forEach(function (s, n) { s.classList.toggle('is-active', n === at); });
+			bars.forEach(function (b, n) { b.classList.toggle('is-done', n < at); b.classList.toggle('is-on', n === at); });
+		}
+		function schedule() {
+			clearTimeout(timer); timer = null;
+			var on = playing();
+			root.classList.toggle('is-playing', on);
+			root.classList.toggle('is-paused', userPaused || still());
+			pauseBtn.setAttribute('aria-label', userPaused || still() ? 'Play the photos' : 'Pause the photos');
+			if (inView) { load((at + 1) % slides.length); }
+			if (on) { timer = setTimeout(function () { go(at + 1, false); }, HOLD_MS); }
+		}
+		function go(n, byHand) {
+			at = (n + slides.length) % slides.length;
+			load(at);
+			// Take the playing class off for a frame so the bar and the slow zoom start over.
+			root.classList.remove('is-playing');
+			paint();
+			void root.offsetWidth;
+			if (byHand && status) { status.textContent = 'Photo ' + (at + 1) + ' of ' + slides.length; }
+			schedule();
+		}
+
+		pauseBtn.addEventListener('click', function () {
+			// For a reduced-motion visitor the button steps forward one photo (nothing plays by itself).
+			if (still()) { go(at + 1, true); return; }
+			userPaused = !userPaused; schedule();
+		});
+		[].forEach.call(root.querySelectorAll('[data-reel-step]'), function (b) {
+			b.addEventListener('click', function () { go(at + (+b.getAttribute('data-reel-step')), true); });
+		});
+		var startX = null;
+		root.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+		root.addEventListener('touchend', function (e) {
+			if (startX === null) { return; }
+			var dx = e.changedTouches[0].clientX - startX; startX = null;
+			if (Math.abs(dx) > 40) { go(at + (dx < 0 ? 1 : -1), true); }
+		}, { passive: true });
+
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (entries) {
+				inView = entries[entries.length - 1].isIntersecting; schedule();
+			}, { threshold: 0.35 }).observe(root);
+		} else { inView = true; }
+		document.addEventListener('visibilitychange', schedule);
+		if (motionQuery) {
+			if (motionQuery.addEventListener) { motionQuery.addEventListener('change', schedule); }
+			else if (motionQuery.addListener) { motionQuery.addListener(schedule); }
+		}
+		controls.hidden = false;
+		root.classList.add('is-ready');
+		paint(); schedule();
+	});
+})();

@@ -1145,6 +1145,51 @@ picture{display:contents}
 @media (min-width:941px) and (max-width:1060px){.site-header__inner{padding-inline:24px}}
 @media (min-width:941px) and (max-width:1000px){.nav-right{gap:14px}.primary-nav > ul{gap:3px}.primary-nav a,.primary-nav .menu-item > .nav-toggle{padding:10px 7px}.site-brand{margin-inline:8px}.header-cta__benefit,.header-cta__mentor{padding:9px 11px}.header-cta .btn--primary{padding:9px 13px}}
 
+/* ---------- Photo reel: Annual Benefit 2026 highlights (home, /benefit; main.js section 20) ---------- */
+.reel-band{background:var(--navy-deep);color:#fff}
+.reel-band__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.reel-band .eyebrow{color:var(--coral-light)}
+.reel-band__title{margin:14px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;color:#fff}
+.reel-band__text{margin:16px 0 0;max-width:44ch;font-size:clamp(16px,1.4vw,18px);line-height:1.55;color:rgba(255,255,255,.86)}
+.reel-band__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.reel-band__note{margin:16px 0 0;max-width:none;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.03em;line-height:1.5;color:rgba(255,255,255,.66)}
+.reel{position:relative;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;background:#0F1A20;box-shadow:var(--shadow-lg);isolation:isolate}
+.reel__slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+.reel__slide.is-active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.reel__slide img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1);transition:transform 7s ease-out}
+.reel.is-playing .reel__slide.is-active img{transform:scale(1.07)}
+/* Shade at the top and bottom so the bars, the label and the buttons read on any photo */
+.reel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(15,26,32,.5),rgba(15,26,32,0) 22%,rgba(15,26,32,0) 68%,rgba(15,26,32,.66))}
+.reel__bars{position:absolute;z-index:3;top:12px;left:12px;right:12px;display:flex;gap:5px}
+.reel:not(.is-ready) .reel__bars{display:none}
+.reel__bars span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.34);overflow:hidden}
+.reel__bars i{display:block;width:0;height:100%;background:#fff}
+.reel__bars .is-done i,.reel__bars .is-on i{width:100%}
+.reel.is-playing .reel__bars .is-on i{animation:reel-bar 4.5s linear both}
+@keyframes reel-bar{from{width:0}to{width:100%}}
+.reel__tag{position:absolute;z-index:3;left:16px;bottom:22px;margin:0;max-width:none;font:700 11.5px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.reel__controls{position:absolute;z-index:3;right:10px;bottom:10px;display:flex;gap:6px}
+.reel__controls[hidden]{display:none}
+.reel__btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(15,26,32,.5);color:#fff;cursor:pointer;transition:background .18s,border-color .18s}
+.reel__btn:hover{background:rgba(15,26,32,.8);border-color:#fff}
+.reel__btn:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.reel__btn span{display:grid}
+.reel__btn .reel__play,.reel.is-paused .reel__btn .reel__pause{display:none}
+.reel.is-paused .reel__btn .reel__play{display:grid}
+@media (max-width:900px){
+  .reel-band__grid{grid-template-columns:1fr;gap:26px}
+  .reel-band__text{max-width:none}
+}
+@media (max-width:520px){
+  .reel__tag{display:none}
+  .reel-band__actions .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .reel__slide,.reel__slide.is-active{transition:none}
+  .reel__slide img{transition:none;transform:none!important}
+  .reel__bars .is-on i{animation:none!important}
+}
+
 /* ---------- status bar: one line above the header on every page ---------- */
 :root{--status-h:38px}
 .status-bar{position:relative;z-index:1001;background:var(--navy);color:#fff;min-height:var(--status-h);display:flex;align-items:center;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.03em;line-height:1.25;text-align:center}
