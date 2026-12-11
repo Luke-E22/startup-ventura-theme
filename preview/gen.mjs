@@ -656,7 +656,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=84">
+<link rel="stylesheet" href="${A}/css/main.css?v=85">
 ${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
 ${analyticsBody()}
@@ -752,17 +752,23 @@ const partnerRow = () => partnerGroups.map(([label, items]) => { const lead = it
 // companies): [name, logo in img/, city, look]. The logos came from Wikimedia Commons that day
 // (Curri's is the partner logo already here) and are shown as examples: the note under the row
 // says they do not imply sponsorship. Keep that note if the row changes.
+// [name, logo in img/, city, the file's width, height]. Every logo is drawn at the same area
+// (COMPANY_AREA square px, at most 64 px tall), so a long thin wordmark and a compact mark carry
+// about the same weight: width = sqrt(area x width / height). A sixth value scales one logo
+// up or down when its letters are much heavier or lighter than the rest.
 const COUNTY_COMPANIES = [
-  ['The Trade Desk', 'companies/the-trade-desk.png', 'Ventura', 'wide'],
-  ['Amgen', 'companies/amgen.png', 'Thousand Oaks'],
-  ['Haas Automation', 'companies/haas-automation.png', 'Oxnard'],
-  ['Teledyne Technologies', 'companies/teledyne.png', 'Thousand Oaks'],
-  ['Patagonia', 'companies/patagonia.png', 'Ventura'],
-  ['Semtech', 'companies/semtech.png', 'Camarillo'],
-  ['Curri', 'partners/curri.png', 'Ventura'],
-  ['Swarm Aero', 'companies/swarm-aero.png', 'Oxnard', 'wide'], // logo from swarm.aero, 2026-12-11
+  ['The Trade Desk', 'companies/the-trade-desk.png', 'Ventura', 480, 59],
+  ['Amgen', 'companies/amgen.png', 'Thousand Oaks', 480, 123],
+  ['Haas Automation', 'companies/haas-automation.png', 'Oxnard', 229, 200],
+  ['Teledyne Technologies', 'companies/teledyne.png', 'Thousand Oaks', 480, 112],
+  ['Patagonia', 'companies/patagonia.png', 'Ventura', 480, 89],
+  ['Semtech', 'companies/semtech.png', 'Camarillo', 480, 146],
+  ['Curri', 'companies/curri.png', 'Ventura', 199, 38, 0.8], // the partner logo with its empty margin trimmed off; a heavy wordmark, so drawn a little smaller
+  ['Swarm Aero', 'companies/swarm-aero.png', 'Oxnard', 480, 110], // logo from swarm.aero, 2026-12-11
 ];
-const companyRow = () => `<div class="company-row">${COUNTY_COMPANIES.map(([n, logo, city, look]) => `<figure class="company${look ? ` company--${look}` : ''}"><img src="${A}/img/${logo}" height="64" loading="lazy" decoding="async" alt="${n}"><figcaption>${city}</figcaption></figure>`).join('')}</div><p class="company-row__note">Founded or headquartered in Ventura County. Logos belong to their owners and do not imply sponsorship.</p>`;
+const COMPANY_AREA = 5400;
+const companyWidth = (w, h, scale = 1) => Math.round(Math.min(Math.sqrt(COMPANY_AREA * w / h), 64 * w / h) * scale);
+const companyRow = () => `<div class="company-row">${COUNTY_COMPANIES.map(([n, logo, city, w, h, scale]) => `<figure class="company" style="--w:${companyWidth(w, h, scale)}px"><img src="${A}/img/${logo}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${n}"><figcaption>${city}</figcaption></figure>`).join('')}</div><p class="company-row__note">Founded or headquartered in Ventura County. Logos belong to their owners and do not imply sponsorship.</p>`;
 
 // Proof points for government and funder readers: companies this county has
 // already produced, each with a visible source. Replaces the former uncited
