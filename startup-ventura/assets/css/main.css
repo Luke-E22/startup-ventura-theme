@@ -1150,6 +1150,69 @@ picture{display:contents}
 @media (min-width:941px) and (max-width:1060px){.site-header__inner{padding-inline:24px}}
 @media (min-width:941px) and (max-width:1000px){.nav-right{gap:14px}.primary-nav > ul{gap:3px}.primary-nav a,.primary-nav .menu-item > .nav-toggle{padding:10px 7px}.site-brand{margin-inline:8px}.header-cta__benefit,.header-cta__mentor{padding:9px 11px}.header-cta .btn--primary{padding:9px 13px}}
 
+/* ---------- Event photos across the site (2026-12-11 photo audit) ---------- */
+/* A framed photo with a caption */
+.photo-frame{margin:0}
+.photo-frame img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);box-shadow:var(--shadow-md)}
+.photo-frame figcaption,.photo-strip__caption{margin:10px 0 0;max-width:none;font:700 11px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.section--navy .photo-frame figcaption{color:#9fb6c6}
+/* Three photos in a row */
+.photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.photo-strip__item{margin:0}
+.photo-strip__item img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-sm)}
+.photo-strip__caption{text-align:center}
+.event-photos,.impact-photos{margin-top:clamp(28px,4vw,44px)}
+/* Text beside a photo */
+.photo-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+/* Page header with a photo: on the right, fading into the page */
+.section--head-photo{position:relative;overflow:hidden;margin-top:16px;padding-top:clamp(16px,3vw,36px)}
+.section--head-photo .page-head h1{max-width:none;font-size:clamp(32px,4.3vw,54px)}
+.page-head-photo{position:absolute;z-index:0;top:0;right:0;width:min(52%,820px);height:100%;max-height:600px;margin:0}
+/* Fades in from the left and out at the bottom (the two gradients are intersected) */
+.page-head-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,#000 78%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.page-head-photo figcaption{position:absolute;right:16px;top:14px;font:700 11px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.section--head-photo .page-head{max-width:min(54%,620px);padding-bottom:clamp(40px,6vw,72px)}
+.section--head-photo + .section{padding-top:clamp(44px,6vw,72px)}
+/* Dark version (Events): the photo runs full width under a navy gradient */
+.section--head-dark{background:var(--navy-deep);color:#fff}
+.section--head-dark .page-head-photo{width:100%;max-height:none}
+.section--head-dark .page-head-photo figcaption{top:auto;bottom:12px}
+.section--head-dark .page-head-photo img{-webkit-mask-image:none;mask-image:none}
+.section--head-dark .page-head-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,45,55,.95) 0,rgba(27,45,55,.84) 42%,rgba(27,45,55,.42) 100%)}
+.section--head-dark .page-head-photo figcaption{z-index:1}
+.section--head-dark h1,.section--head-dark .lede{color:#fff}
+.section--head-dark .lede{color:#cfe0ea}
+.section--head-dark .eyebrow{color:var(--coral-light)}
+@media (max-width:860px){
+  .section--head-photo{margin-top:10px;padding-top:0}
+  .page-head-photo{position:relative;width:100%;height:clamp(170px,46vw,300px)}
+  .page-head-photo{max-height:none}
+  .page-head-photo img{-webkit-mask-image:none;mask-image:none}
+  .page-head-photo figcaption{top:auto;bottom:10px}
+  .section--head-photo .page-head{max-width:none;padding-top:clamp(24px,5vw,36px);padding-bottom:clamp(20px,4vw,32px)}
+  .section--head-dark .page-head-photo{position:absolute;height:auto}
+  .section--head-dark .page-head-photo::after{background:linear-gradient(180deg,rgba(27,45,55,.78),rgba(27,45,55,.94))}
+  .section--head-dark .page-head-photo figcaption{display:none}
+  .section--head-dark .page-head{padding-top:clamp(40px,8vw,56px);padding-bottom:clamp(36px,7vw,52px)}
+  .photo-split{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .photo-strip{grid-template-columns:1fr 1fr;gap:10px}
+  .photo-strip__item:first-child{grid-column:1 / -1}
+}
+/* Closing band: the room, dimmed, behind the waves */
+.cta-band__photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.3}
+.cta-band--photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(27,45,55,.72) 0,rgba(27,45,55,.9) 100%)}
+.cta-band--photo .wave{z-index:1}
+/* Where the photos sit on single pages */
+.give-hero__photo{margin-bottom:22px}
+.mentor-what__photo{margin-top:24px;max-width:520px}
+.contact-aside .photo-frame{margin-bottom:20px}
+.thankyou__photo{max-width:520px;margin:34px auto 0}
+.thankyou__photo figcaption{text-align:center}
+.entry-gallery--wide img{aspect-ratio:3/2;border-radius:var(--r-sm)}
+@media (max-width:700px){.entry-gallery--wide{grid-template-columns:1fr 1fr}}
+
 /* ---------- Photo reel: Annual Benefit 2026 highlights (home, /benefit; main.js section 20) ---------- */
 .reel-band{background:var(--navy-deep);color:#fff}
 .reel-band__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
