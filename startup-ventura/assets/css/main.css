@@ -1011,6 +1011,7 @@ picture{display:contents}
    the destination color; the transparent crest reveals the section above */
 .cta-band::after,
 .mission-strip + .section::after,
+.mission-strip + .reel-band + .section::after,
 .section--navy + .section::after,
 .wave-divider + .section--pale::after{
   content:"";position:absolute;left:0;right:0;top:0;
@@ -1025,6 +1026,11 @@ picture{display:contents}
 .cta-band::after{--seam-color:var(--navy-deep);--seam-mask:var(--wave-mask-a)}
 /* dark -> light: the sky-pale section rises up into the navy mission strip (home) */
 .mission-strip + .section::after{--seam-color:var(--feather);--seam-mask:var(--wave-mask-b)}
+/* home, since the photo reel sits under the mission strip (2026-12-11): the reel's darker navy rises
+   into the mission strip (dark into dark, so the seam is the reel's own color), and the sky-pale
+   Program section rises into the reel in its place */
+.mission-strip + .reel-band::after{--seam-color:var(--navy-deep)}
+.mission-strip + .reel-band + .section::after{--seam-color:var(--feather);--seam-mask:var(--wave-mask-b)}
 /* dark -> light: the paper section rises up into the navy Give-page hero (give) */
 .section--navy + .section::after{--seam-color:var(--paper);--seam-mask:var(--wave-mask-b);transform:translateY(-99.5%) scaleX(-1)}
 /* hero -> mission: the hero's darker scrim base (#16242E) can show a subpixel
