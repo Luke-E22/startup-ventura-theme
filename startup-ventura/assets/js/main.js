@@ -1213,6 +1213,10 @@
  * only while the frame is on screen and the tab is visible, and it does not
  * advance by itself for a visitor who asked for reduced motion or pressed pause.
  * Without JavaScript the first photo shows and the buttons stay hidden.
+ * The "Watch the video" link (data-reel-video holds the player address) plays the
+ * video in the frame: the YouTube player is created on that press and removed by
+ * "Back to the photos", so nothing loads from YouTube until someone asks for it.
+ * Without JavaScript the link opens the video on YouTube.
  * ------------------------------------------------------------------- */
 (function reel() {
 	var roots = [].slice.call(document.querySelectorAll('[data-reel]'));
@@ -1225,10 +1229,13 @@
 		var pauseBtn = root.querySelector('[data-reel-pause]');
 		var status = root.querySelector('[data-reel-status]');
 		if (slides.length < 2 || !controls || !pauseBtn) { return; }
-		var HOLD_MS = 4500, at = 0, timer = null, userPaused = false, inView = false;
+		var watch = root.querySelector('[data-reel-video]');
+		var videoBox = root.querySelector('.reel__video');
+		var back = root.parentNode.querySelector('[data-reel-back]');
+		var HOLD_MS = 4500, at = 0, timer = null, userPaused = false, inView = false, videoOn = false;
 
 		function still() { return !!(motionQuery && motionQuery.matches); }
-		function playing() { return !userPaused && inView && !document.hidden && !still(); }
+		function playing() { return !videoOn && !userPaused && inView && !document.hidden && !still(); }
 		function load(n) {
 			var img = slides[n].querySelector('img[data-src]');
 			if (!img) { return; }
@@ -1269,6 +1276,29 @@
 		[].forEach.call(root.querySelectorAll('[data-reel-step]'), function (b) {
 			b.addEventListener('click', function () { go(at + (+b.getAttribute('data-reel-step')), true); });
 		});
+		if (watch && videoBox && back) {
+			watch.addEventListener('click', function (e) {
+				e.preventDefault();
+				var frame = document.createElement('iframe');
+				frame.src = watch.getAttribute('data-reel-video');
+				frame.title = watch.getAttribute('data-reel-video-title') || 'Video';
+				frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+				frame.allowFullscreen = true;
+				frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+				videoBox.appendChild(frame);
+				videoBox.hidden = false; back.hidden = false;
+				videoOn = true; root.classList.add('is-video');
+				schedule();
+				back.focus();
+			});
+			back.addEventListener('click', function () {
+				videoBox.innerHTML = '';
+				videoBox.hidden = true; back.hidden = true;
+				videoOn = false; root.classList.remove('is-video');
+				schedule();
+				watch.focus();
+			});
+		}
 		var startX = null;
 		root.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
 		root.addEventListener('touchend', function (e) {

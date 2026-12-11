@@ -656,7 +656,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=79">
+<link rel="stylesheet" href="${A}/css/main.css?v=80">
 ${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
 ${analyticsBody()}
@@ -667,7 +667,7 @@ ${newsletter}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) || !body.includes('data-gi-open') ? '' : giModal(file)}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=53"></script>${SEASON ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=54"></script>${SEASON ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -1138,16 +1138,23 @@ const BENEFIT_REEL = [
   ['benefit-2026-06', 'A speaker in a black jacket talks to the audience'],
   ['benefit-2026-07', 'A speaker in a white shirt holds the microphone'],
 ];
+// The benefit video (YouTube, 23 seconds, added 2026-12-11). The "Watch the video" button in the
+// reel is a plain link to YouTube; with JavaScript, main.js section 20 plays it in the frame
+// instead, from youtube-nocookie.com, and creates the player only on that press, so no page
+// loads anything from YouTube until someone asks for the video. Change the id and length here.
+const BENEFIT_VIDEO = { id: 'RGrrrQZvBgk', length: '0:23', title: 'Startup Ventura Annual Benefit 2026 video' };
 const reelIcon = (d) => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // loc: the page, for click tracking. sponsors: add the "See the sponsors" link to /benefit.
 const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section reel-band" aria-labelledby="reel-h"><div class="wrap reel-band__grid">
-  <div class="reel" data-reel role="group" aria-roledescription="carousel" aria-label="Photos from the 2026 Annual Benefit">
+  <div class="reel-band__media"><div class="reel" data-reel role="group" aria-roledescription="carousel" aria-label="Photos from the 2026 Annual Benefit">
     ${BENEFIT_REEL.map(([file, alt], i) => { const src = `${A}/img/event/${file}`; const set = `${src}-640.webp 640w, ${src}-1086.webp 1086w`; return `<figure class="reel__slide${i ? '' : ' is-active'}"><img ${i ? `data-src="${src}-1086.webp" data-srcset="${set}"` : `src="${src}-1086.webp" srcset="${set}"`} sizes="(max-width:900px) 92vw, 620px" width="1086" height="724" alt="${alt}" loading="lazy" decoding="async"></figure>`; }).join('')}
     <div class="reel__bars" aria-hidden="true">${BENEFIT_REEL.map((_, i) => `<span${i ? '' : ' class="is-on"'}><i></i></span>`).join('')}</div>
+    <a class="reel__watch" href="https://youtu.be/${BENEFIT_VIDEO.id}" target="_blank" rel="noopener" data-reel-video="https://www.youtube-nocookie.com/embed/${BENEFIT_VIDEO.id}?autoplay=1&amp;rel=0&amp;playsinline=1" data-reel-video-title="${BENEFIT_VIDEO.title}" data-cta="benefit-video" data-cta-location="${loc}-reel">${reelIcon('<path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/>')}<span>Watch the video</span><small>${BENEFIT_VIDEO.length}</small></a>
     <p class="reel__tag">Annual Benefit &middot; Dec 9, 2026</p>
     <div class="reel__controls" hidden><button class="reel__btn" type="button" aria-label="Pause the photos" data-reel-pause><span class="reel__pause">${reelIcon('<path d="M7 4.5v11M13 4.5v11"/>')}</span><span class="reel__play">${reelIcon('<path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/>')}</span></button><button class="reel__btn" type="button" aria-label="Previous photo" data-reel-step="-1">${reelIcon('<path d="M12.5 4l-6 6 6 6"/>')}</button><button class="reel__btn" type="button" aria-label="Next photo" data-reel-step="1">${reelIcon('<path d="M7.5 4l6 6-6 6"/>')}</button></div>
     <p class="sr-only" role="status" data-reel-status></p>
-  </div>
+    <div class="reel__video" hidden></div>
+  </div><button class="reel-back" type="button" data-reel-back hidden>${reelIcon('<path d="M12.5 4l-6 6 6 6"/>')}<span>Back to the photos</span></button></div>
   <div class="reel-band__copy"><p class="eyebrow">Annual Benefit 2026</p>${waveRule}<h2 class="reel-band__title" id="reel-h">The night on the rooftop.</h2><p class="reel-band__text">Founders, mentors and sponsors gathered at Transmission Brewing on December 9 to back the first cohort. The cohort starts in Spring 2027, and gifts fund it.</p><div class="reel-band__actions">${give(`${loc}-reel`, 'btn--lg')}${sponsors ? `<a class="btn btn--ghost btn--lg" href="benefit.html" data-cta="benefit-details" data-cta-location="${loc}-reel">See the sponsors</a>` : ''}</div><p class="reel-band__note">${BAND_NOTE_GIVE}</p></div>
 </div></section>`;
 
