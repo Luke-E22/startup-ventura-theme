@@ -760,6 +760,7 @@ const COUNTY_COMPANIES = [
   ['Patagonia', 'companies/patagonia.png', 'Ventura'],
   ['Semtech', 'companies/semtech.png', 'Camarillo'],
   ['Curri', 'partners/curri.png', 'Ventura'],
+  ['Swarm Aero', 'companies/swarm-aero.png', 'Oxnard', 'wide'], // logo from swarm.aero, 2026-12-11
 ];
 const companyRow = () => `<div class="company-row">${COUNTY_COMPANIES.map(([n, logo, city, look]) => `<figure class="company${look ? ` company--${look}` : ''}"><img src="${A}/img/${logo}" height="64" loading="lazy" decoding="async" alt="${n}"><figcaption>${city}</figcaption></figure>`).join('')}</div><p class="company-row__note">Founded or headquartered in Ventura County. Logos belong to their owners and do not imply sponsorship.</p>`;
 
