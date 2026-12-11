@@ -1156,6 +1156,16 @@ picture{display:contents}
 @media (min-width:941px) and (max-width:1060px){.site-header__inner{padding-inline:24px}}
 @media (min-width:941px) and (max-width:1000px){.nav-right{gap:14px}.primary-nav > ul{gap:3px}.primary-nav a,.primary-nav .menu-item > .nav-toggle{padding:10px 7px}.site-brand{margin-inline:8px}.header-cta__benefit,.header-cta__mentor{padding:9px 11px}.header-cta .btn--primary{padding:9px 13px}}
 
+/* ---------- Ventura County companies: a row of logos with the city under each ---------- */
+.company-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:clamp(22px,3.6vw,44px) clamp(26px,4.4vw,56px);margin-top:clamp(26px,3.6vw,40px)}
+.company{flex:0 0 150px;max-width:150px;margin:0;text-align:center}
+.company--wide{flex-basis:210px;max-width:210px}
+.company img{display:block;width:100%;height:60px;object-fit:contain;filter:grayscale(1);opacity:.78;transition:filter .25s,opacity .25s}
+.company:hover img{filter:grayscale(0);opacity:1}
+.company figcaption{margin-top:10px;font:700 10.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.company-row__note{margin:18px auto 0;max-width:none;text-align:center;font-size:13px;line-height:1.5;color:var(--muted)}
+@media (max-width:520px){.company{flex-basis:132px;max-width:132px}.company--wide{flex-basis:190px;max-width:190px}.company img{height:52px}}
+
 /* ---------- Event photos across the site (2026-12-11 photo audit) ---------- */
 /* A framed photo with a caption */
 .photo-frame{margin:0}
