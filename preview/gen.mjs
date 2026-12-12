@@ -41,7 +41,15 @@ const MENTOR_WALL_LIVE = MENTORS.length >= MENTOR_WALL_MIN;
 // it pulled Stripe/hCaptcha/reCAPTCHA/GooglePay/HubSpot/Amplitude onto EVERY
 // page (~27 third-party cookies, Best Practices ~74, heavy mobile blocking).
 // main.js still appends stored UTM params to any zeffy.com href.
+// Since 2026-12-12 (Luke) the Give buttons around the site (header, mobile menu, closing
+// bands, the photo reel) open the Give page first, so a donor sees the Founder's Circle
+// levels, the Candid seal and the EIN before the payment form. The buttons that open Zeffy
+// are the ones at the point of giving: the big button and the level buttons on /give (and
+// the level buttons on For Foundations), and "Give now" on /giving, the Ad Grants page.
+// give(..., direct = true) makes a button open Zeffy; page() does it for every Give
+// button on /give itself, so that page never links to itself.
 const ZEFFY = 'https://www.zeffy.com/donation-form/donate-to-startup-ventura';
+const GIVE_ZEFFY_ATTRS = `href="${ZEFFY}" target="_blank" rel="noopener"`;
 const waveRule = '<svg class="wave-rule" width="64" height="10" viewBox="0 0 64 10" fill="none" aria-hidden="true"><path d="M1 5C9 1 15 9 23 5C31 1 37 9 45 5C53 1 59 9 63 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const band = (d, f, extra = '') => `<div class="band"><svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="${d}" fill="${f}"/></svg>${extra}</div>`;
 const WAVE_BANDS = [
@@ -57,8 +65,8 @@ ${waveCrest}
 </div>`;
 const waveDivider = `<div class="wave-divider" aria-hidden="true"><svg viewBox="0 0 1440 70" preserveAspectRatio="none" width="100%" height="64"><path d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30 L1440,70 L0,70 Z" fill="#78B4D8" opacity=".20"></path><path d="M0,42 C300,16 560,64 840,42 C1080,22 1260,56 1440,38 L1440,70 L0,70 Z" fill="#5484A8" opacity=".18"></path><path class="crest-path" d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30" fill="none" stroke="#FF8A80" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></div>`;
 
-const give = (loc, cls = '', note = '', label = 'Give') =>
-  `<a class="btn btn--give${cls ? ' ' + cls : ''}" href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="${loc}">${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
+const give = (loc, cls = '', note = '', label = 'Give', direct = false) =>
+  `<a class="btn btn--give${cls ? ' ' + cls : ''}" ${direct ? GIVE_ZEFFY_ATTRS : 'href="give.html"'} data-cta="give" data-cta-location="${loc}">${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
 const apply = (label = 'Join the first-access list', cls = 'btn--outline', loc = '') => `<a class="btn ${cls}" href="apply.html" data-cta="apply"${loc ? ` data-cta-location="${loc}"` : ''}>${label}</a>`;
 // Member portal. Mentor applications run there (since 2026-12-09): the link opens the portal's
 // create-account tab and carries the visitor on to the mentor application once signed in.
@@ -301,7 +309,7 @@ ${statusBar()}
     </a>
     <div class="nav-right">
       <div class="primary-nav primary-nav--right">${navList(NAV.slice(NAV_SPLIT), file)}</div>
-      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="header">Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
+      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="header">Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
         <button class="menu-toggle" type="button" aria-controls="sv-mobile-menu" aria-expanded="false"><span class="sr-only">Menu</span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
       </div>
     </div>
@@ -309,7 +317,7 @@ ${statusBar()}
 </header>
 <div class="mobile-menu" id="sv-mobile-menu">
   <button class="mobile-menu__close" type="button" aria-label="Close menu">&times;</button>
-  <nav aria-label="Mobile">${navList(MOBILE_NAV, file)}${BENEFIT_LIVE ? `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="mobile-menu">${BENEFIT_DAY_SHORT} Benefit</a></li></ul>` : `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="mobile-menu">Become a mentor</a></li></ul>`}${SHOW_HEADER_GIVE ? `<ul class="sv-menu"><li class="menu-item"><a href="${ZEFFY}" target="_blank" rel="noopener" data-cta="give" data-cta-location="mobile-menu">Give</a></li></ul>` : ''}</nav>
+  <nav aria-label="Mobile">${navList(MOBILE_NAV, file)}${BENEFIT_LIVE ? `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="mobile-menu">${BENEFIT_DAY_SHORT} Benefit</a></li></ul>` : `<ul class="sv-menu"><li class="menu-item menu-item--benefit"><a href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="mobile-menu">Become a mentor</a></li></ul>`}${SHOW_HEADER_GIVE ? `<ul class="sv-menu"><li class="menu-item"><a href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="mobile-menu">Give</a></li></ul>` : ''}</nav>
   ${apply('Apply', 'btn--primary btn--lg btn--full')}
 </div>
 <main id="main" class="site-main">`;
@@ -637,6 +645,8 @@ const page = (file, { title, titleExact, overHero = false, body, crumbsTrail, de
   // Brand suffix only when it fits Google's ~60-character title display; long
   // headlines (news posts, guides) carry the title alone so the words that
   // matter are not truncated.
+  // On the Give page every Give button opens Zeffy (elsewhere they lead to this page).
+  if (file === 'give.html') body = body.replace(/(<a class="btn btn--give[^"]*") href="give\.html"/g, (m, a) => `${a} ${GIVE_ZEFFY_ATTRS}`);
   const fullTitle = titleExact || (`${title} | Startup Ventura`.length <= 60 ? `${title} | Startup Ventura` : title);
   // Every page gets a canonical: the home root, an explicit pretty route, or its real .html URL.
   const canon = canonical || (file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`);
@@ -680,7 +690,7 @@ const tiers = [
   ['Visionary', '$10,000', false, ['Everything in Principal, plus:', 'Logo on Demo Day signage', 'Reserved seating and recognition at the annual benefit', 'Quarterly program updates', 'Invitation to the founder and mentor mixer']],
   ['Legacy', '$25,000', true, ['Everything in Visionary, plus:', 'Presenting recognition for the inaugural Spring 2027 cohort', 'Premier logo placement on the homepage and donor wall', 'A recognition moment and reserved table at the annual benefit', 'A private dinner with the founder cohort and board', 'Reserved seats at Demo Day']],
 ];
-const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level')}</div></article>`).join('')}</div>`;
+const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level', true)}</div></article>`).join('')}</div>`;
 
 const board = [
   { n: 'Luke Erickson', r: 'Chairman and Executive Director', p: 'team/luke-erickson.jpg', pos: 'center 22%', li: 'https://www.linkedin.com/in/luke-erickson/', ig: 'https://www.instagram.com/luke_erickson/', site: 'https://lukeerickson.com',
@@ -1591,7 +1601,7 @@ page('impact.html', {
 // GIVE
 page('give.html', {
   title: 'Give', crumbsTrail: [['Home', 'index.html'], ['Give', '']],
-  body: `<section class="section section--navy"><div class="wrap"><div class="give-hero"><div class="give-hero__copy">${SEASON === 'christmas' ? `<p class="eyebrow season-eyebrow">${SEASON_GIVE.eyebrow}</p>${waveRule}` : ''}<h1 class="display">Fund Startup Ventura's inaugural founder cohort.</h1><p class="lede">Your gift pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p>${SEASON === 'christmas' ? `<p class="season-line">${SEASON_GIVE.line}</p>` : ''}${give('give-hero', 'btn--lg', 'Opens Zeffy, our donation processor, in a new tab.')}${YEAR_END_NOTE}</div><div class="give-hero__side">${eventPhoto('laughing', { cls: 'give-hero__photo' })}<ul class="trust"><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure payment</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>501(c)(3) nonprofit</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>EIN 39-2204612</span></li></ul><div style="margin-top:26px">${candidSeal('give-seal')}</div></div></div></div></section>
+  body: `<section class="section section--navy"><div class="wrap"><div class="give-hero"><div class="give-hero__copy">${SEASON === 'christmas' ? `<p class="eyebrow season-eyebrow">${SEASON_GIVE.eyebrow}</p>${waveRule}` : ''}<h1 class="display">Fund Startup Ventura's inaugural founder cohort.</h1><p class="lede">Your gift pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p>${SEASON === 'christmas' ? `<p class="season-line">${SEASON_GIVE.line}</p>` : ''}${give('give-hero', 'btn--lg', 'Opens Zeffy, our donation processor, in a new tab.', 'Give', true)}${YEAR_END_NOTE}</div><div class="give-hero__side">${eventPhoto('laughing', { cls: 'give-hero__photo' })}<ul class="trust"><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure payment</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>501(c)(3) nonprofit</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>EIN 39-2204612</span></li></ul><div style="margin-top:26px">${candidSeal('give-seal')}</div></div></div></div></section>
   <section class="section section--tight"><div class="wrap">${head("Founder's Circle", 'Lead the inaugural cohort.', 'Recognition tiers for the donors and partners who fund the Spring 2027 cohort. Each tier includes everything below it.')}${tierGrid()}<p class="measure" style="margin-top:36px;margin-inline:auto"><strong>What we report to donors.</strong> Founders served, companies launched, jobs created, follow-on capital raised, and founders who remain in Ventura County, published once a year starting with the Spring 2027 cohort. Your gift sits alongside funding approved by the City of Ventura and a $10,000 grant from The Foundation of Ventura County Credit Union. Startup Ventura is a 501(c)(3) public charity founded in 2025. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.</p><p class="center muted" style="margin-top:20px">To discuss a Founder&rsquo;s Circle or corporate gift, email <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.</p></div></section>` +
     ctaBand('Back the founders in the Spring 2027 cohort.', 'none'),
 });
