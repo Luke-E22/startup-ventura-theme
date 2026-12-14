@@ -668,7 +668,7 @@ const giModal = (file, auto = false) => `<div class="gi-modal" id="sv-gi-modal" 
 const NEWSLETTER_HIDE = /^(apply|contact|giving|mentor\.|404|thank-you|connected|thanks-)/;
 const newsletterBlock = () => `<section class="newsletter" id="newsletter" aria-labelledby="nl-heading"><div class="wrap newsletter__inner">
   <div class="newsletter__copy"><p class="eyebrow">${seasonMark()}Start Local Stay Local</p><h2 class="newsletter__title" id="nl-heading">One email a month from Ventura County&rsquo;s founders.</h2><p class="newsletter__line">News, events, and what founders are building here. No spam, unsubscribe any time.</p></div>
-  <form class="newsletter__form" name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="website" data-success="You are on the list. We send one email a month.">
+  <form class="newsletter__form" name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="website" action="/thanks-newsletter" data-redirect="/thanks-newsletter" data-success="You are on the list. We send one email a month.">
 <input type="hidden" name="form-name" value="newsletter">
 ${FORM_GUARD_FIELDS}
 <div class="newsletter__fields"><div class="field"><label for="nl-email">Email <span class="req">*</span></label><input id="nl-email" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="nl-interest">I am a</label><select id="nl-interest" name="interest"><option value="">Choose one</option><option>Founder</option><option>Investor</option><option>Donor or supporter</option><option>Partner or sponsor</option><option>Government or public agency</option><option>Just curious</option></select></div></div>
@@ -1780,7 +1780,7 @@ page('about.html', {
 page('contact.html', {
   title: 'Contact', crumbsTrail: [['Home', 'index.html'], ['Contact', '']],
   body: `<section class="section"><div class="wrap"><div class="contact-layout">
-    <div><p class="eyebrow">Contact</p>${waveRule}<h1 class="display">Send us a message</h1><p class="lede">Tell us who you are and what you need: the cohort, a partnership, mentoring or something else. Investors can go straight to our <a href="invest.html">investor page</a>.</p><div style="margin-top:28px">${form('contact', 'Send message', false, true, { phone: true, twoCol: true, interest: ['General', 'Cities, County, and public agencies', 'Press', 'Giving', 'Sponsorship', 'Investor inquiry', 'Mentoring', 'Other'], ga: { event: 'contact_inquiry', param: 'interest_area', field: 'interest' } })}</div></div>
+    <div><p class="eyebrow">Contact</p>${waveRule}<h1 class="display">Send us a message</h1><p class="lede">Tell us who you are and what you need: the cohort, a partnership, mentoring or something else. Investors can go straight to our <a href="invest.html">investor page</a>.</p><div style="margin-top:28px">${form('contact', 'Send message', false, true, { phone: true, twoCol: true, interest: ['General', 'Cities, County, and public agencies', 'Press', 'Giving', 'Sponsorship', 'Investor inquiry', 'Mentoring', 'Other'], ga: { event: 'contact_inquiry', param: 'interest_area', field: 'interest' }, redirect: '/thanks-contact' })}</div></div>
     <aside class="contact-aside"><h2 class="display">Other ways to reach us</h2>
       <div class="contact-aside__block"><h3>Email</h3><a href="mailto:info@startupventura.com">info@startupventura.com</a></div>
       <div class="contact-aside__block"><h3>Cities, the County, and public agencies</h3><p>Luke Erickson, Chairman and Executive Director: <a href="mailto:luke@startupventura.com">luke@startupventura.com</a>. Or <a href="partner-cities-county.html#session">request a working session</a>. Download the <a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>one-page brief for staff reports (PDF)</a>.</p></div>
@@ -2129,8 +2129,9 @@ page('connect.html', {
 // searching for Ventura County nonprofits and charities. Indexed and in the sitemap,
 // not in the nav. One job: start a giving conversation (form 'giving'), with a
 // quieter Give now link under it. /give is a separate page and is not touched.
-// The form confirms inline and never redirects: /thank-you fires the donation
-// conversion on load, so sending inquiries there would count them as gifts.
+// The form confirms inline. It must never go to /thank-you: that page fires the
+// donation conversion on load, so inquiries sent there would count as gifts. (A
+// page of its own, like /thanks-contact, would be fine.)
 // Events, both sent the way the other events are (dataLayer push plus gtag):
 //   giving_inquiry { interest_type }  on a successful submit only (opts.ga, NF_SCRIPT)
 //   give_now_click                    on a click of the Give now button (script below)
@@ -2208,14 +2209,16 @@ page('apply.html', {
 // MENTOR → /mentor. Rebuilt 2026-11-26 as a light landing page on the /giving
 // layout: indexed, in the sitemap and the footer, not in the main nav. One job:
 // a mentor raises a hand (form 'mentor', the same Netlify form name as before, so
-// the CRM sync keeps filing it as a mentor signup). The form confirms inline and
-// never redirects. On a successful submit only, NF_SCRIPT fires the GA4 event
-// mentor_inquiry once per page view, with no parameters: every field here is typed
-// by the visitor, so none of it is sent to analytics.
+// the CRM sync keeps filing it as a mentor signup). On a successful submit only,
+// NF_SCRIPT fires the GA4 event mentor_inquiry once per page view, with no
+// parameters: every field here is typed by the visitor, so none of it is sent to
+// analytics. Since 2026-12-14 the form then goes to /thanks-mentor (Luke asked for
+// a thank-you page per form, for conversion tracking by URL).
 // The hidden subject field is the notification email's subject in Netlify Forms
 // (submit.mjs adds the sender's name); the recipient is set in the Netlify
 // dashboard. The "What mentors do" copy comes from Luke's answers of 2026-11-26.
-// /thanks-mentor (which fires mentor_lead on load) is no longer linked from here.
+// /thanks-mentor no longer fires mentor_lead on load: mentor_inquiry replaced it on
+// 2026-11-26, and two events for one signup would count it twice.
 page('mentor.html', {
   title: 'Mentor Startup Founders', titleExact: 'Mentor Startup Founders | Startup Ventura',
   desc: 'Mentor founders building companies in Ventura County through Startup Ventura, a 501(c)(3) nonprofit accelerator.',
@@ -2226,7 +2229,7 @@ page('mentor.html', {
       <div class="mentor-apply"><p class="eyebrow mentor-apply__label">Mentor applications are open</p>${mentorApply('mentor-page', 'btn--blue btn--lg')}<p class="mentor-apply__note">You create a member portal account, then fill in the mentor application there.</p></div>
     </div>
     <div class="giving-side mentor-side">
-      <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2><p class="giving-card__lede">Not ready to apply? Tell us what you know and we will be in touch.</p>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' } })}</div>
+      <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2><p class="giving-card__lede">Not ready to apply? Tell us what you know and we will be in touch.</p>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' }, redirect: '/thanks-mentor' })}</div>
     </div>
     <div class="mentor-what"><h2 class="mentor-what__title">What mentors do</h2>
       <ul class="giving-points"><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get Demo Day ready.</li><li>Take one founder under your wing.</li></ul>
@@ -2539,22 +2542,28 @@ page('connected.html', {
 // Ad-funnel success pages — one per funnel so each fires its own GA4 event
 // (clean per-campaign conversions) and each URL doubles as a remarketing
 // audience. Thank-you pattern: confetti, noindex.
+// 2026-12-14: thank-you pages for the mentor, contact and newsletter forms. Those
+// forms already send their events on a successful submit (mentor_inquiry,
+// contact_inquiry, form_submit), so their pages pass no `event`: the page view of
+// the URL is the new signal, and one signup still sends one event. `quiet` drops
+// the confetti; `actions` replaces the two default buttons.
+// NEVER point a form at /thank-you (the donation page).
 const funnelThanks = (file, o) => page(file, {
   title: o.title,
   robots: 'noindex',
   desc: o.desc,
   canonical: `${SITE}/${file.replace('.html', '')}`,
-  body: `<canvas id="sv-confetti" aria-hidden="true"></canvas>
+  body: `${o.quiet ? '' : '<canvas id="sv-confetti" aria-hidden="true"></canvas>'}
   <section class="section thankyou"><div class="wrap wrap--narrow" style="text-align:center;position:relative;z-index:2">
     <p class="eyebrow">${o.eyebrow}</p>${waveRule}
     <h1 class="display">${o.h1}</h1>
     <p class="lede" style="margin-inline:auto">${o.lede}</p>
     ${o.quote ? `<div style="margin-top:34px">${MEAD_QUOTE}</div>` : ''}${o.extra || ''}
-    <div class="btn-row" style="margin-top:30px"><a class="btn btn--blue" href="${o.primary[1]}">${o.primary[0]}</a><a class="btn btn--outline" href="${o.secondary[1]}">${o.secondary[0]}</a></div>
+    <div class="btn-row" style="margin-top:30px">${o.actions || `<a class="btn btn--blue" href="${o.primary[1]}">${o.primary[0]}</a><a class="btn btn--outline" href="${o.secondary[1]}">${o.secondary[0]}</a>`}</div>
     <p class="muted" style="margin-top:34px;font-size:14px;max-width:60ch;margin-inline:auto">Prefer email? Reach us anytime at <a href="mailto:info@startupventura.com">info@startupventura.com</a>.</p>
-    <button id="sv-confetti-again" class="thankyou__again" type="button">Celebrate again &#127881;</button>
+    ${o.quiet ? '' : '<button id="sv-confetti-again" class="thankyou__again" type="button">Celebrate again &#127881;</button>'}
   </div></section>
-  ${confettiScript}<script>(function(){try{if(window.dataLayer){window.dataLayer.push({event:'${o.event}'});}if(window.gtag){gtag('event','${o.event}');}}catch(e){}})();</script>`,
+  ${o.quiet ? '' : confettiScript}${o.event ? `<script>(function(){try{if(window.dataLayer){window.dataLayer.push({event:'${o.event}'});}if(window.gtag){gtag('event','${o.event}');}}catch(e){}})();</script>` : ''}`,
 });
 
 funnelThanks('thanks-apply.html', {
@@ -2565,11 +2574,25 @@ funnelThanks('thanks-apply.html', {
   primary: ['See the program', 'accelerator.html'], secondary: ['Read the FAQ', 'faq.html#applying'],
 });
 funnelThanks('thanks-mentor.html', {
-  title: 'Welcome, Mentor', eyebrow: 'Welcome', event: 'mentor_lead',
+  title: 'Thank You for Offering to Mentor', eyebrow: 'Mentor',
   desc: 'Thank you for offering your experience to Ventura County founders through Startup Ventura.',
-  h1: 'Thank you for offering to mentor.',
-  lede: 'We will reach out to match you with founders and sessions in your field. The workshop series comes first, and the inaugural cohort launches Spring 2027.',
-  primary: ['See what we are building', 'index.html'], secondary: ['Explore the impact', 'impact.html'],
+  h1: 'Thank you for raising your hand.',
+  lede: 'We got your note and will be in touch. The first cohort starts in Spring 2027, and mentor applications are open: create a member portal account, then fill in the application there.',
+  actions: `${mentorApply('thanks-mentor')}<a class="btn btn--outline" href="program.html">See the program</a>`,
+});
+funnelThanks('thanks-contact.html', {
+  title: 'Message Received', eyebrow: 'Message received', quiet: true,
+  desc: 'Your message reached Startup Ventura. Expect a reply within a few days.',
+  h1: 'We got your message.',
+  lede: 'Thank you for writing. Expect a reply within a few days.',
+  primary: ['See the program', 'program.html'], secondary: ['Latest news', 'news.html'],
+});
+funnelThanks('thanks-newsletter.html', {
+  title: 'You Are Subscribed', eyebrow: 'Start Local Stay Local',
+  desc: 'You are subscribed to Start Local Stay Local, the monthly email from Startup Ventura.',
+  h1: 'You are on the list.',
+  lede: 'We send one email a month: news, events, and what founders are building in Ventura County. You can unsubscribe any time.',
+  primary: ['Latest news', 'news.html'], secondary: ['See the program', 'program.html'],
 });
 
 funnelThanks('thanks-board.html', {

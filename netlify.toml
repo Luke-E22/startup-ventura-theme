@@ -221,6 +221,17 @@
   to = "/thanks-events.html"
   status = 200
 
+# Thank-you pages for the contact form and the newsletter sign-up (2026-12-14).
+[[redirects]]
+  from = "/thanks-contact"
+  to = "/thanks-contact.html"
+  status = 200
+
+[[redirects]]
+  from = "/thanks-newsletter"
+  to = "/thanks-newsletter.html"
+  status = 200
+
 # Unlisted board of advisors page (noindex; direct URL only for now).
 [[redirects]]
   from = "/advisors"
