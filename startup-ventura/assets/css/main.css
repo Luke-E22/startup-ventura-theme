@@ -91,6 +91,9 @@ p{max-width:72ch}
 .eyebrow{font-family:var(--font-mono);font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);max-width:none}
 .cta-note{max-width:none}
 .give-note{color:var(--muted)}
+/* Give page hero: air above the button and between the button and the note under it */
+.give-hero__copy .btn--give{margin-top:22px}
+.give-hero__copy .give-note{margin-top:16px}
 .news-signup{background:var(--sky-pale);border-radius:18px;padding:clamp(22px,3vw,34px);margin-bottom:40px;display:grid;gap:18px}
 @media(min-width:780px){.news-signup{grid-template-columns:1fr minmax(300px,380px);align-items:center;gap:32px}}
 .news-signup__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;font-size:clamp(19px,2.3vw,26px);color:var(--ink);margin:0 0 6px}
