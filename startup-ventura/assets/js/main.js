@@ -901,7 +901,7 @@
 		if (!s.imgs.length) { s.done = true; s.ready = Promise.resolve(); return s.ready; }
 		s.ready = Promise.all(s.imgs.map(function (img) {
 			// The smallest file that still fills its box (what srcset with sizes would choose).
-			var need = (isCard(img) ? 250 : window.innerWidth) * (window.devicePixelRatio || 1), src = '', srcW = Infinity, big = '', bigW = 0;
+			var need = (isCard(img) ? (+img.getAttribute('data-hero-need') || 250) : window.innerWidth) * (window.devicePixelRatio || 1), src = '', srcW = Infinity, big = '', bigW = 0;
 			(img.getAttribute('data-srcset') || '').split(',').forEach(function (c) {
 				var m = c.trim().match(/^(\S+)\s+(\d+)w$/);
 				if (!m) { return; }
@@ -1036,8 +1036,8 @@
 	}
 
 	/* --- advancing by itself --------------------------------------------- */
-	// The pointer resting on a button or a news card of the slide on screen (never on touch, where hover sticks).
-	function pointed() { return canHover && !!hero.querySelector('.hero-panel.is-active .cta-row:hover, .hero-panel.is-active .hero-fan:hover'); }
+	// The pointer resting on a button, a news card or the video card of the slide on screen (never on touch, where hover sticks).
+	function pointed() { return canHover && !!hero.querySelector('.hero-panel.is-active .cta-row:hover, .hero-panel.is-active .hero-fan:hover, .hero-panel.is-active .hero-film:hover'); }
 	function held() { return document.hidden || locked() || pointed() || auto.focus || auto.away || phase !== 'idle'; }
 	// (Re)starts the wait for the next automatic change, or drops it while something holds the carousel.
 	function autoTick() {
@@ -1171,7 +1171,7 @@
 	}, { passive: true });
 
 	// It holds while a mouse rests on a button or a news card (see pointed)...
-	$$('.cta-row, .hero-fan', hero).forEach(function (el) {
+	$$('.cta-row, .hero-fan, .hero-film', hero).forEach(function (el) {
 		el.addEventListener('pointerenter', function () { autoTick(); });
 		el.addEventListener('pointerleave', function () { setTimeout(autoTick, 0); });
 	});
@@ -1345,5 +1345,89 @@
 		controls.hidden = false;
 		root.classList.add('is-ready');
 		paint(); schedule();
+	});
+})();
+
+/* ---------------------------------------------------------------------
+ * 21. Explainer video (home hero slide; cities, foundations and About pages).
+ * Every [data-film] link is a plain link to the video file. This plays the
+ * video in a player over the page instead. The <video> element is made on
+ * that press and removed on close, so no page fetches any of the video
+ * until someone asks for it. The player closes with its button, Escape or
+ * a click outside the frame, and focus goes back to the link. It locks
+ * scrolling on <body> the way the other dialogs do, which also holds the
+ * hero carousel (section 19). Without JavaScript the link opens the file.
+ * ------------------------------------------------------------------- */
+(function film() {
+	var links = [].slice.call(document.querySelectorAll('[data-film]'));
+	if (!links.length) { return; }
+	var box = null, video = null, closeBtn = null, last = null, wasOverflow = '';
+
+	function onKey(e) {
+		if (e.key === 'Escape') { close(); return; }
+		// Tab from the close button, the last control, goes back to the video.
+		if (e.key === 'Tab' && !e.shiftKey && document.activeElement === closeBtn) { e.preventDefault(); try { video.focus(); } catch (err) {} }
+	}
+	// Focus that leaves the player any other way comes back to the close button.
+	function onFocus(e) { if (box && !box.contains(e.target)) { try { closeBtn.focus(); } catch (err) {} } }
+	function close() {
+		if (!box) { return; }
+		document.removeEventListener('keydown', onKey);
+		document.removeEventListener('focusin', onFocus);
+		// Emptying the source stops the download as well as the sound.
+		try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+		if (box.parentNode) { box.parentNode.removeChild(box); }
+		box = video = closeBtn = null;
+		document.body.style.overflow = wasOverflow;
+		if (last && last.focus) { try { last.focus(); } catch (e) {} }
+	}
+	function open(link) {
+		if (box) { return; }
+		last = link;
+		box = document.createElement('div');
+		box.className = 'film-modal';
+		box.setAttribute('role', 'dialog');
+		box.setAttribute('aria-modal', 'true');
+		box.setAttribute('aria-label', link.getAttribute('data-film-title') || 'Video');
+		var frame = document.createElement('div');
+		frame.className = 'film-modal__frame';
+		video = document.createElement('video');
+		video.className = 'film-modal__video';
+		video.controls = true;
+		video.autoplay = true;
+		video.preload = 'auto';
+		video.setAttribute('playsinline', '');
+		video.tabIndex = 0;
+		if (link.getAttribute('data-film-poster')) { video.poster = link.getAttribute('data-film-poster'); }
+		video.src = link.getAttribute('data-film');
+		closeBtn = document.createElement('button');
+		closeBtn.type = 'button';
+		closeBtn.className = 'film-modal__close';
+		closeBtn.setAttribute('aria-label', 'Close the video');
+		closeBtn.innerHTML = '&times;';
+		closeBtn.addEventListener('click', close);
+		frame.appendChild(video);
+		frame.appendChild(closeBtn);
+		box.appendChild(frame);
+		box.addEventListener('click', function (e) { if (e.target === box) { close(); } });
+		wasOverflow = document.body.style.overflow;
+		document.body.appendChild(box);
+		document.body.style.overflow = 'hidden';
+		document.addEventListener('keydown', onKey);
+		document.addEventListener('focusin', onFocus);
+		void box.offsetWidth;
+		box.classList.add('is-open');
+		try { video.focus(); } catch (e) {}
+		var p = video.play();
+		if (p && p.catch) { p.catch(function () {}); }
+	}
+	links.forEach(function (link) {
+		link.addEventListener('click', function (e) {
+			// A modified click (new tab, download) keeps the plain link.
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
+			if (!document.createElement('video').canPlayType) { return; }
+			e.preventDefault();
+			open(link);
+		});
 	});
 })();

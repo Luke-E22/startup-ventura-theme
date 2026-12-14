@@ -358,6 +358,19 @@ canvas.hero-bg-img{display:block}
   .hero-fan__date{display:none}
   .hero-fan__title{margin:8px 10px 10px;font-size:12px}
 }
+/* Video slide: the poster as a card (.film-card, further down) with a play button. Wide screens: beside the
+   copy, reaching a little past the text column toward the arrow. Narrower: under the button, over the wave,
+   as tall as the room there (the hero's bottom padding is .82 of --wave-h). The copy keeps to the left half
+   on wide screens, with a smaller headline so the slide is no taller than the others. */
+.film-card.hero-film{--film-bleed:clamp(-14px,calc((100vw - 1120px) / 2 - 30px),110px);position:absolute;right:calc(-1 * var(--film-bleed));top:50%;width:calc(min(48%,500px) + var(--film-bleed));transform:translateY(-50%)}
+.film-card__pic{display:block;width:100%;height:100%}
+#hero-panel-film .hero-h{font-size:clamp(36px,4.2vw,50px);max-width:calc(52% - 44px)}
+#hero-panel-film .sub{max-width:calc(52% - 44px)}
+@media (max-width:999px){
+  .film-card.hero-film{right:auto;left:0;top:calc(100% + 22px);width:min(100%,calc((var(--wave-h) * .82 - 66px) * 16 / 9));transform:none}
+  #hero-panel-film .hero-h{font-size:clamp(38px,6vw,76px);max-width:17ch}
+  #hero-panel-film .sub{max-width:560px}
+}
 /* controls. Visitors change slides with the arrows (wide screens) or a swipe (touch). The slide list and the
    pause button are not shown: they stay in the page for keyboards and screen readers, and appear as three
    short lines under the buttons only while keyboard focus is in them. */
@@ -1018,6 +1031,8 @@ picture{display:contents}
 .mission-strip + .section::after,
 .mission-strip + .reel-band + .section::after,
 .section--navy + .section::after,
+.film-band::after,
+.film-band + .section::after,
 .wave-divider + .section--pale::after{
   content:"";position:absolute;left:0;right:0;top:0;
   height:clamp(38px,4.5vw,66px);transform:translateY(calc(-100% + 1px));
@@ -1038,6 +1053,12 @@ picture{display:contents}
 .mission-strip + .reel-band + .section::after{--seam-color:var(--feather);--seam-mask:var(--wave-mask-b)}
 /* dark -> light: the paper section rises up into the navy Give-page hero (give) */
 .section--navy + .section::after{--seam-color:var(--paper);--seam-mask:var(--wave-mask-b);transform:translateY(-99.5%) scaleX(-1)}
+/* the explainer video band (cities, foundations, about): navy rises out of the light section above,
+   and the section after it rises back in */
+.film-band::after{--seam-color:var(--navy-deep);--seam-mask:var(--wave-mask-a)}
+/* the seam sits 1.5px into the section it belongs to: the last row of the mask is half clear, and over the navy it showed as a hairline */
+.film-band + .section::after{--seam-color:var(--paper);--seam-mask:var(--wave-mask-b);transform:translateY(calc(-100% + 1.5px)) scaleX(-1)}
+.film-band + .section--pale::after{--seam-color:var(--feather)}
 /* hero -> mission: the hero's darker scrim base (#16242E) can show a subpixel
    hairline against the mission navy (#243C48) at some window heights. Overlap
    the mission up 1px so its navy (== the wave's bottom band) covers the seam. */
@@ -1574,3 +1595,39 @@ img.benefit-pop__img:not([src]){visibility:hidden}
   .mentor-intro,.mentor-side,.mentor-what{grid-column:1;grid-row:auto}
   .mentor-what{margin-top:6px}
 }
+
+/* ---------- Explainer video (home hero slide; cities, foundations and about pages; main.js section 21) ----------
+   .film-card is the poster with a play button: a plain link to the video file that main.js turns into a
+   player over the page (.film-modal). .film-band is the navy band that carries it on inner pages. */
+.film-card{position:relative;display:block;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0A1218;box-shadow:var(--shadow-lg);color:#fff;text-decoration:none;isolation:isolate}
+.film-card img,.film-card canvas{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.film-card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);pointer-events:none}
+.film-card__play{position:absolute;left:50%;top:50%;width:clamp(52px,15%,84px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--navy-deep);transform:translate(-50%,-50%);box-shadow:0 10px 30px -8px rgba(0,0,0,.75);transition:transform .2s var(--ease)}
+.film-card__play svg{width:44%;height:44%;margin-left:7%}
+.film-card__len{position:absolute;right:12px;bottom:12px;padding:6px 9px;border-radius:6px;background:rgba(8,16,22,.8);font:700 12px/1 var(--font-mono);letter-spacing:.04em;color:#fff}
+.film-card:hover{color:#fff}
+.film-card:hover img,.film-card:hover canvas{transform:scale(1.03)}
+.film-card:hover .film-card__play,.film-card:focus-visible .film-card__play{transform:translate(-50%,-50%) scale(1.08)}
+.film-card:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn--play small{font:700 12px/1 var(--font-mono);letter-spacing:.04em;opacity:.82}
+.btn--play svg{flex:none}
+.film-band{background:var(--navy-deep);color:#fff}
+.film-band__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.film-band .eyebrow{color:var(--coral-light)}
+.film-band__title{margin:14px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+.film-band__text{margin:16px 0 0;max-width:44ch;font-size:clamp(16px,1.4vw,18px);line-height:1.55;color:rgba(255,255,255,.86)}
+.film-band__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+@media (max-width:900px){
+  .film-band__grid{grid-template-columns:1fr;gap:26px}
+  .film-band__text{max-width:none}
+}
+/* the player: one dark layer over the page, the video as wide as the window allows and never taller than it */
+.film-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:clamp(12px,4vw,48px);background:rgba(8,15,21,.92);opacity:0;transition:opacity .2s var(--ease)}
+.film-modal.is-open{opacity:1}
+.film-modal__frame{position:relative;width:min(100%,1120px,calc((100svh - 150px) * 16 / 9))}
+.film-modal__video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--r);background:#05090D;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
+.film-modal__video:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+.film-modal__close{position:absolute;right:0;bottom:calc(100% + 10px);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer;transition:background .18s}
+.film-modal__close:hover{background:rgba(255,255,255,.3)}
+.film-modal__close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.film-modal,.film-card img,.film-card canvas,.film-card__play{transition:none}}

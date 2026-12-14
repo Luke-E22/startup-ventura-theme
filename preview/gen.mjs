@@ -694,7 +694,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=88">
+<link rel="stylesheet" href="${A}/css/main.css?v=89">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -705,7 +705,7 @@ ${newsletter}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=55"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=56"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -1257,11 +1257,32 @@ const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section 
   <div class="reel-band__copy"><p class="eyebrow">Annual Benefit 2026</p>${waveRule}<h2 class="reel-band__title" id="reel-h">The night on the rooftop.</h2><p class="reel-band__text">Founders, mentors and sponsors gathered at Transmission Brewing on December 9 to back the first cohort. The cohort starts in Spring 2027, and gifts fund it.</p><div class="reel-band__actions">${give(`${loc}-reel`, 'btn--lg')}${sponsors ? `<a class="btn btn--ghost btn--lg" href="benefit.html" data-cta="benefit-details" data-cta-location="${loc}-reel">See the sponsors</a>` : ''}</div><p class="reel-band__note">${BAND_NOTE_GIVE}</p></div>
 </div></section>`;
 
+// The explainer video (69 seconds, version 2, added 2026-12-14). The site hosts the file itself:
+// a 720p copy, 9.9 MB, made from the 1080p master. Every link to it is a plain link to the file.
+// With JavaScript, main.js section 21 plays it in a player over the page instead, and creates
+// that player only on the press, so no page fetches any of the video until someone asks for it.
+// Assets are cached for a year (netlify.toml), so a new cut needs a new file name here.
+// scripts/encode-video.swift made the 720p copy (this Mac has no ffmpeg); the poster is the
+// frame at 61.2 seconds, saved as WebP at 640 and 1280 wide in img/film/.
+const FILM = { file: `${A}/video/startup-ventura-explainer-v2-720p.mp4`, poster: `${A}/img/film/explainer-poster`, length: '1:09', spoken: '1 minute 9 seconds', title: 'Startup Ventura explainer video' };
+const FILM_POSTER_SET = `${FILM.poster}-640.webp 640w, ${FILM.poster}-1280.webp 1280w`;
+// loc: the page and place, for click tracking (cta_click, cta_type explainer-video).
+const filmLink = (loc) => `href="${FILM.file}" data-film="${FILM.file}" data-film-poster="${FILM.poster}-1280.webp" data-film-title="${FILM.title}" data-cta="explainer-video" data-cta-location="${loc}"`;
+const filmPlay = '<span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span>';
+// The poster as a card with a play button.
+const filmCard = (loc) => `<a class="film-card" ${filmLink(loc)} aria-label="Play the video, ${FILM.spoken}"><img src="${FILM.poster}-1280.webp" srcset="${FILM_POSTER_SET}" sizes="(max-width:900px) 92vw, 600px" width="1280" height="720" alt="" loading="lazy" decoding="async">${filmPlay}<span class="film-card__len" aria-hidden="true">${FILM.length}</span></a>`;
+const filmButton = (loc, cls = 'btn--blue') => `<a class="btn ${cls} btn--play" ${filmLink(loc)}>${reelIcon('<path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/>')}<span>Watch the video</span><small>${FILM.length}</small></a>`;
+// A navy band for inner pages: the card beside a heading and a few lines.
+const filmBand = (loc, eyebrow, title, text) => `<section class="section film-band" aria-labelledby="film-h"><div class="wrap film-band__grid">
+  <div class="film-band__media">${filmCard(`${loc}-film-card`)}</div>
+  <div class="film-band__copy"><p class="eyebrow">${eyebrow}</p>${waveRule}<h2 class="film-band__title" id="film-h">${title}</h2><p class="film-band__text">${text}</p><div class="film-band__actions">${filmButton(`${loc}-film`)}</div></div>
+</div></section>`;
+
 /* ---------------- pages ---------------- */
 
 // HOME HERO: a carousel. Slides in order: the Annual Benefit while BENEFIT_LIVE,
-// Founders (always there), Mentors behind HERO_MENTOR_TAB (top of this file) and
-// the latest news posts. Each slide is a background (.hero-bg: photo, scrim, shade)
+// Founders (always there), the explainer video (FILM above), Mentors behind
+// HERO_MENTOR_TAB (top of this file) and the latest news posts. Each slide is a background (.hero-bg: photo, scrim, shade)
 // and a panel of copy; main.js section 19 slides both sideways together, runs the
 // labelled tab list, the arrows and the pause button, and advances by itself.
 // The first slide is the page as it loads: its photo is the eager, preloaded one
@@ -1293,6 +1314,11 @@ const HERO_SLIDES = [
   { key: 'founders', label: 'Founders', preload: HERO_FOUNDERS_SET,
     photo: (first) => first ? pic(`${A}/img/hero.jpg`, { cls: 'hero-bg-img', w: 1600, h: 1060, alt: 'Ventura, California', sizes: '100vw', eager: true }) : heroLazy('founders', `${A}/img/hero-960.webp`, HERO_FOUNDERS_SET),
     copy: (first) => `<p class="eyebrow">Spring 2027 cohort &middot; Applications open January 11</p>${first ? '<h1 class="display">Great founders grow up <span class="coral">here.</span></h1><p class="sub">A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.</p>' : `<h2 class="display hero-h">${heroPieces(['Great', 'founders', 'grow', 'up', '<span class="coral">here.</span>'])}</h2><p class="sub">${heroWords('A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.')}</p>`}<div class="cta-row">${apply('Join the first-access list', 'btn--primary', 'home-hero-founders')}<a class="btn btn--ghost" href="contact.html" data-gi-open data-cta="get-involved" data-cta-location="home-hero-founders">Get involved</a></div>` },
+  { key: 'film', label: 'Our approach', plain: true,
+    // No photo: a navy backdrop, with the video's poster as a card beside the copy (under it on narrower
+    // screens). The card repeats the button, so it is kept out of the tab order and away from screen readers.
+    photo: () => '',
+    copy: () => `<p class="eyebrow">Our approach &middot; ${FILM.length} video</p><h2 class="display hero-h">${heroWords('Measure a region by the companies that stay.')}</h2><p class="sub">${heroWords('In 69 seconds: how we select founders and help each company grow and hire in Ventura County.')}</p><div class="cta-row">${filmButton('home-hero-film')}</div><a class="film-card hero-film" ${filmLink('home-hero-film-card')} tabindex="-1" aria-hidden="true"><span class="film-card__pic">${heroLazy('film', `${FILM.poster}-1280.webp`, FILM_POSTER_SET, ' data-hero-fit="card" data-hero-need="600"')}</span>${filmPlay}<span class="film-card__len">${FILM.length}</span></a>` },
   ...(HERO_MENTOR_TAB ? [{ key: 'mentors', label: 'Mentors', shade: HERO_MENTOR_PHOTO, plain: !HERO_MENTOR_PHOTO,
     photo: () => HERO_MENTOR_PHOTO ? heroLazy('mentors', `${A}/img/hero-mentor-960.webp`, `${A}/img/hero-mentor-960.webp 960w, ${A}/img/hero-mentor-1600.webp 1600w`) : '',
     copy: () => `<p class="eyebrow">Mentor applications are open</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('Coach the founders in our first cohort. You set the time, and an hour counts.')}</p><div class="cta-row">${mentorApply('home-hero-mentors')}<a class="btn btn--ghost" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">What mentors do</a></div>` }] : []),
@@ -1699,6 +1725,7 @@ page('partner-cities-county.html', {
     <ul><li>Reserved cohort seats for founders based in your city or district.</li><li>A written outcomes report on the founders you funded, once a year.</li><li>Recognition as a public partner on this site and in program materials.</li></ul>
     <p>We set amounts and terms with each agency. <a href="#session">Request a working session</a> and we will bring the numbers for your jurisdiction. <a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>Download the one-page brief (PDF)</a>, written to attach to a staff report.</p>
     </div></div></section>
+    ${filmBand('cities', `The model &middot; ${FILM.length} video`, 'Measure your region by the companies that stay.', 'In 69 seconds, the model behind those seats: we select a few founders committed to building here, give each company the help it needs, and count the companies that grow and stay.')}
     <section class="section"><div class="wrap wrap--narrow">${head('What you will be able to measure', 'Five numbers, reported once a year.')}<div class="entry-content" style="margin-top:0">
     <p>Startup Ventura will report these numbers for every cohort, starting with the Spring 2027 cohort:</p>
     <ul><li>Founders served, by city of residence or company address.</li><li>Companies launched or incorporated in Ventura County.</li><li>Jobs created at cohort companies, counted at graduation and at 12 months.</li><li>Follow-on capital raised by cohort companies.</li><li>Founders who remain in Ventura County after the program.</li></ul>
@@ -1719,6 +1746,7 @@ page('partner-cities-county.html', {
 page('partner-foundations.html', {
   title: 'For Foundations & Corporate Giving', crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['For Foundations', '']],
   body: `<section class="section section--head-photo"><figure class="page-head-photo">${eventImg('speakerA', { sizes: '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure><div class="wrap"><header class="page-head"><p class="eyebrow">For Foundations &amp; Corporate Giving</p>${waveRule}<h1 class="display">Fund the Spring 2027 cohort, and put your name on it.</h1><p class="lede">A grant or sponsorship pays for the Spring 2027 cohort. We report five outcomes to every funder once a year: founders served, companies launched, jobs, follow-on capital and founders who stay.</p><div style="margin-top:24px">${candidSeal()}</div></header></div></section>
+    ${filmBand('foundations', `Our approach &middot; ${FILM.length} video`, 'See the program your grant pays for.', 'In 69 seconds: we select a few founders committed to building here, and give each company the help it needs to grow and hire in Ventura County.')}
     <section class="section section--pale"><div class="wrap">${head('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}<div style="margin-top:32px">${proofStrip()}</div></div></section>
     <section class="section"><div class="wrap">${head('Sponsorship levels', 'The Founder\'s Circle, built for partners.')}${tierGrid()}</div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('Become a sponsor', 'Start the conversation.')}<div id="sponsor-form" style="scroll-margin-top:110px">${form('partner-foundations', 'Ask about sponsorship', true)}</div></div></section>` +
@@ -1730,6 +1758,7 @@ page('about.html', {
   title: 'About', crumbsTrail: [['Home', 'index.html'], ['About', '']],
   body: pageHead('About', 'Built to keep Ventura County the best place to live.', 'A local nonprofit backing local founders.') +
     `<section class="section section--pale grain"><div class="wrap"><div class="photo-split"><div>${head('Mission & Model', 'We help founders start and grow companies that stay in Ventura County.')}<div class="measure"><p class="lede">We run a nonprofit accelerator and a pre-accelerator workshop series, here in Ventura County, for the county&rsquo;s founders.</p></div></div>${eventPhoto('banner')}</div></div></section>
+    ${filmBand('about', `Our approach &middot; ${FILM.length} video`, 'Startup Ventura in 69 seconds.', 'We select a few founders committed to building here, and give each company the help it needs to grow and hire in Ventura County.')}
     <section class="section"><div class="wrap wrap--narrow">${head('How we are governed', 'A 501(c)(3) public charity, founded 2025.')}<div class="entry-content" style="margin-top:0"><p>Startup Ventura is a 501(c)(3) public charity founded in 2025. EIN 39-2204612. We hold Candid&rsquo;s 2026 Platinum Seal of Transparency, and our <a href="https://app.candid.org/profile/16385291/startup-ventura-39-2204612" target="_blank" rel="noopener">Candid profile</a> lists the board, programs, and metrics.</p><p>A board of directors governs the organization. Luke Erickson is Chairman and Executive Director. Board experience includes exits at SevenRooms, MINDBODY, and Lynda.com, more than $4.5 billion in combined exit value. Startup Ventura is a member of the Ventura Chamber of Commerce, which is also one of our supporting partners.</p><p>We report outcomes to every public and philanthropic partner once a year, starting with the Spring 2027 cohort. Cities and the County: <a href="mailto:luke@startupventura.com">luke@startupventura.com</a>. Partnerships and sponsorship: <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.</p></div></div></section>
     <section class="section section--tight section--pale"><div class="wrap" style="padding-top:26px">${MEAD_QUOTE}</div></section>
     <section class="section" id="board"><div class="wrap">${head('Board & Team', 'A board that has built and scaled companies.')}${boardGrid(true)}<p class="center" style="margin-top:32px"><a class="card__link" href="luke-erickson-executive-director.html">Read the announcement: Luke Erickson, Executive Director</a></p><p class="center" style="margin-top:14px"><a class="card__link" href="board-interest.html">Interested in serving on the board? Express interest</a></p></div></section>
