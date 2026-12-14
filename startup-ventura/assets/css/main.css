@@ -1217,7 +1217,10 @@ picture{display:contents}
 }
 /* Closing band: the room, dimmed, behind the waves */
 .cta-band__photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.3}
-.cta-band--photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(27,45,55,.72) 0,rgba(27,45,55,.9) 100%)}
+/* The navy over the photo is solid at the very top, where the band meets the solid wave that rises out of it,
+   then thins so the room shows, then thickens again toward the bottom edge. A flat tint here left a straight
+   line under the wave where the photo began (fixed 2026-12-13). */
+.cta-band--photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,var(--navy-deep) 0,rgba(27,45,55,.9) 12%,rgba(27,45,55,.74) 32%,rgba(27,45,55,.74) 58%,rgba(27,45,55,.95) 100%)}
 .cta-band--photo .wave{z-index:1}
 /* Where the photos sit on single pages */
 .give-hero__photo{margin-bottom:22px}

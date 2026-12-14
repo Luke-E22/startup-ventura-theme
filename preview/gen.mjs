@@ -257,7 +257,7 @@ const pacificToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 const SEASON = process.env.SEASON !== undefined
   ? (SEASONS.some((s) => s.key === process.env.SEASON) ? process.env.SEASON : '')
   : (SEASONS.find((s) => pacificToday() >= s.from && pacificToday() <= s.to) || { key: '' }).key;
-const SEASONAL_VERSION = 3; // bump when seasonal.css or seasonal.js changes
+const SEASONAL_VERSION = 4; // bump when seasonal.css or seasonal.js changes
 
 // Seasonal copy and marks, emitted only while SEASON is set. Marks are line drawings in
 // the wave rule's own stroke style: a harvest leaf and an oak sprig for November, a fir
@@ -286,8 +286,8 @@ const SEASON_GIVE = { // Give page hero, December only
 const BAND_NOTE_YEAR_END = 'Gifts made by December 31 count toward this tax year, to the extent allowed by law. EIN 39-2204612.';
 const LIGHT_DELAYS = ['0s', '-1.1s', '-2.7s', '-0.6s', '-3.9s', '-2.1s', '-1.5s', '-3.3s', '-0.3s', '-2.4s', '-4.2s', '-1.8s', '-0.9s', '-3.6s', '-2.9s', '-1.3s'];
 // 24 swags of 96px cover a 2304px band; bulbs cycle gold, coral-light, sky. During the year-end
-// accents (HOLIDAY) the string also hangs on the photo reel, the Give page hero, the Events
-// header and the pop-up.
+// accents (HOLIDAY) the string also hangs on the photo reel, the Give page hero and the Events
+// header. (The pop-up has a string of its own, all the way around it: GI_RING.)
 const seasonLights = (mod = '') => SEASON === 'christmas' || HOLIDAY ? `<svg class="sv-lights${mod}" height="34" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<g transform="translate(${i * 96} 0)" style="--d:${LIGHT_DELAYS[i % LIGHT_DELAYS.length]}"><path d="M0 6Q48 30 96 6"/><circle cx="24" cy="19.5" r="3.5" fill="#E3BE6A"/><circle cx="48" cy="22.5" r="3.5" fill="#FF8A80"/><circle cx="72" cy="19.5" r="3.5" fill="#78B4D8"/></g>`).join('')}</svg>` : '';
 const seasonMark = () => SEASON ? SEASON_MARK[SEASON] : '';
 const seasonFoot = () => SEASON ? `<p class="season-foot">${SEASON_FOOT[SEASON].svg}<span>${SEASON_FOOT[SEASON].text}</span></p>` : '';
@@ -621,10 +621,14 @@ const seoHead = ({ title, desc, canonical, ogType = 'website', ogImage, jsonld, 
 // Year-end accents (HOLIDAY, 2026-12-13): the pop-up also opens by itself once for a new
 // visitor, on every indexable page except the ones in GI_AUTO_SKIP (the Give pages, the
 // sign-up and ad landing pages). Give leads the cards, full width, wrapped like the Give
-// button, and a string of lights hangs across the top. An automatic opening does not fire
+// button, and a string of lights is wrapped around the whole card. An automatic opening does not fire
 // get_involved_click (nobody clicked); a card click fires it as before.
 // A card pointing at the page it is on is dropped (no self-links).
 const GI_AUTO_SKIP = /^(give|giving|apply|mentor\.|404|thank-you|connect|connected|thanks-)/;
+// The string of lights wrapped around the pop-up: a wire just outside the card and, on each side,
+// three rows of bulbs (gold, coral, sky), one row per color so each color glows on its own beat.
+// It sits in a wrapper around the card because the card itself scrolls and would clip it.
+const GI_RING = `<div class="gi-ring" aria-hidden="true">${['t', 'r', 'b', 'l'].map((side) => [1, 2, 3].map((c) => `<i class="${side} c${c}"></i>`).join('')).join('')}</div>`;
 const GI_GIVE_YEAR_END = 'Fund the Spring 2027 cohort. Gifts made by December 31 count toward this tax year, to the extent allowed by law.';
 const GET_INVOLVED = [
   { href: 'apply.html', title: 'Apply as a Founder', desc: 'Applications open January 11, 2027',
@@ -639,14 +643,14 @@ const GET_INVOLVED = [
     icon: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2l8 5H4z"/>' },
 ];
 const giModal = (file, auto = false) => `<div class="gi-modal" id="sv-gi-modal" role="dialog" aria-modal="true" aria-labelledby="sv-gi-heading"${auto ? ` data-gi-auto="${HOLIDAY_UNTIL_MS}"` : ''} hidden>
-  <div class="gi-modal__card">${HOLIDAY ? seasonLights(' sv-lights--card') : ''}
+  ${HOLIDAY ? '<div class="gi-modal__wrap">' : ''}<div class="gi-modal__card">
     <button class="gi-modal__close" type="button" aria-label="Close">&times;</button>
     <h2 class="gi-modal__heading" id="sv-gi-heading">How do you want to get involved?</h2>
     <p class="gi-modal__sub">Pick the one that fits you.</p>
     <div class="gi-modal__grid">
       ${(HOLIDAY ? [...GET_INVOLVED].sort((a, b) => (b.href === 'give.html') - (a.href === 'give.html')) : GET_INVOLVED).filter((o) => o.href !== file).map((o) => { const gift = HOLIDAY && o.href === 'give.html'; return `<a class="gi-card${gift ? ' gi-card--gift' : ''}" href="${o.href}" data-gi="${o.title}">${gift ? giftWrap() : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o.icon}</svg><span class="gi-card__title">${o.title}${gift ? ' <em class="gi-tag">Year-end giving</em>' : ''}</span><span class="gi-card__desc">${gift ? GI_GIVE_YEAR_END : o.desc}</span></a>`; }).join('\n      ')}
     </div>
-  </div>
+  </div>${HOLIDAY ? `${GI_RING}</div>` : ''}
 </div>`;
 
 // "Start Local Stay Local": the monthly newsletter block, rendered on every page
@@ -692,7 +696,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=85">
+<link rel="stylesheet" href="${A}/css/main.css?v=86">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
