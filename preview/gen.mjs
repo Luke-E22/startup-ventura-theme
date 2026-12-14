@@ -50,6 +50,23 @@ const MENTOR_WALL_LIVE = MENTORS.length >= MENTOR_WALL_MIN;
 // button on /give itself, so that page never links to itself.
 const ZEFFY = 'https://www.zeffy.com/donation-form/donate-to-startup-ventura';
 const GIVE_ZEFFY_ATTRS = `href="${ZEFFY}" target="_blank" rel="noopener"`;
+
+// Year-end giving accents (2026-12-13, Luke): through December 31 the Give buttons wear a gold
+// ribbon and bow, strings of lights hang across a few dark sections, and the Get involved
+// pop-up opens once for a new visitor with Give leading it. Button colors do not change.
+// HOLIDAY_UNTIL is the one gate. The first build after it drops all of this (the nightly
+// rebuild runs at 5 to 6 AM Pacific), and the same moment is baked into each page, so the
+// browser switches the accents off at midnight without waiting for that build.
+// The styles and the light animation live in assets/css/seasonal.css and assets/js/seasonal.js
+// (bump SEASONAL_VERSION when they change). This is separate from SEASONS further down, which
+// recolors eyebrows and waves and stays paused.
+// See either state at any date: HOLIDAY=1 node preview/gen.mjs, or HOLIDAY=0.
+const HOLIDAY_UNTIL = '2027-01-01T00:00:00-08:00';
+const HOLIDAY_UNTIL_MS = Date.parse(HOLIDAY_UNTIL);
+const HOLIDAY = process.env.HOLIDAY !== undefined ? process.env.HOLIDAY === '1' : Date.now() < HOLIDAY_UNTIL_MS;
+const giftBow = (cls = 'giftwrap__bow') => `<svg class="${cls}" viewBox="0 0 56 34" aria-hidden="true" focusable="false"><path d="M27 17 15 32l5.5-1.2 2 3.200L30 19z" fill="#D9A93A"/><path d="M29 17l12 15-5.500-1.200-2 3.200L26 19z" fill="#E3B84E"/><path d="M28 15C21 3 7 0 3.500 7.500 0 15.500 13 20.500 28 15z" fill="#F2CC6B"/><path d="M28 15C35 3 49 0 52.500 7.500 56 15.500 43 20.500 28 15z" fill="#F2CC6B"/><path d="M27 14.500C21.500 8.500 13 6.500 10 10c-2 3.500 6 6 17 4.500z" fill="#C9982E"/><path d="M29 14.500C34.500 8.500 43 6.500 46 10c2 3.500-6 6-17 4.500z" fill="#C9982E"/><rect x="23" y="10" width="10" height="10" rx="3" fill="#F7DC8E" stroke="#C9982E"/></svg>`;
+// The ribbon and bow on a Give button or the pop-up's Give card.
+const giftWrap = () => HOLIDAY ? `<span class="giftwrap" aria-hidden="true"><span class="giftwrap__ribbon"></span>${giftBow()}</span>` : '';
 const waveRule = '<svg class="wave-rule" width="64" height="10" viewBox="0 0 64 10" fill="none" aria-hidden="true"><path d="M1 5C9 1 15 9 23 5C31 1 37 9 45 5C53 1 59 9 63 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const band = (d, f, extra = '') => `<div class="band"><svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="${d}" fill="${f}"/></svg>${extra}</div>`;
 const WAVE_BANDS = [
@@ -66,7 +83,7 @@ ${waveCrest}
 const waveDivider = `<div class="wave-divider" aria-hidden="true"><svg viewBox="0 0 1440 70" preserveAspectRatio="none" width="100%" height="64"><path d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30 L1440,70 L0,70 Z" fill="#78B4D8" opacity=".20"></path><path d="M0,42 C300,16 560,64 840,42 C1080,22 1260,56 1440,38 L1440,70 L0,70 Z" fill="#5484A8" opacity=".18"></path><path class="crest-path" d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30" fill="none" stroke="#FF8A80" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></div>`;
 
 const give = (loc, cls = '', note = '', label = 'Give', direct = false) =>
-  `<a class="btn btn--give${cls ? ' ' + cls : ''}" ${direct ? GIVE_ZEFFY_ATTRS : 'href="give.html"'} data-cta="give" data-cta-location="${loc}">${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
+  `<a class="btn btn--give${cls ? ' ' + cls : ''}${HOLIDAY && !cls.includes('btn--full') ? ' btn--gift' : ''}" ${direct ? GIVE_ZEFFY_ATTRS : 'href="give.html"'} data-cta="give" data-cta-location="${loc}">${cls.includes('btn--full') ? '' : giftWrap()}${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
 const apply = (label = 'Join the first-access list', cls = 'btn--outline', loc = '') => `<a class="btn ${cls}" href="apply.html" data-cta="apply"${loc ? ` data-cta-location="${loc}"` : ''}>${label}</a>`;
 // Member portal. Mentor applications run there (since 2026-12-09): the link opens the portal's
 // create-account tab and carries the visitor on to the mentor application once signed in.
@@ -240,7 +257,7 @@ const pacificToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 const SEASON = process.env.SEASON !== undefined
   ? (SEASONS.some((s) => s.key === process.env.SEASON) ? process.env.SEASON : '')
   : (SEASONS.find((s) => pacificToday() >= s.from && pacificToday() <= s.to) || { key: '' }).key;
-const SEASONAL_VERSION = 2; // bump when seasonal.css or seasonal.js changes
+const SEASONAL_VERSION = 3; // bump when seasonal.css or seasonal.js changes
 
 // Seasonal copy and marks, emitted only while SEASON is set. Marks are line drawings in
 // the wave rule's own stroke style: a harvest leaf and an oak sprig for November, a fir
@@ -268,8 +285,10 @@ const SEASON_GIVE = { // Give page hero, December only
 };
 const BAND_NOTE_YEAR_END = 'Gifts made by December 31 count toward this tax year, to the extent allowed by law. EIN 39-2204612.';
 const LIGHT_DELAYS = ['0s', '-1.1s', '-2.7s', '-0.6s', '-3.9s', '-2.1s', '-1.5s', '-3.3s', '-0.3s', '-2.4s', '-4.2s', '-1.8s', '-0.9s', '-3.6s', '-2.9s', '-1.3s'];
-// 24 swags of 96px cover a 2304px band; bulbs cycle gold, coral-light, sky.
-const seasonLights = () => SEASON === 'christmas' ? `<svg class="sv-lights" height="34" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<g transform="translate(${i * 96} 0)" style="--d:${LIGHT_DELAYS[i % LIGHT_DELAYS.length]}"><path d="M0 6Q48 30 96 6"/><circle cx="24" cy="19.5" r="3.5" fill="#E3BE6A"/><circle cx="48" cy="22.5" r="3.5" fill="#FF8A80"/><circle cx="72" cy="19.5" r="3.5" fill="#78B4D8"/></g>`).join('')}</svg>` : '';
+// 24 swags of 96px cover a 2304px band; bulbs cycle gold, coral-light, sky. During the year-end
+// accents (HOLIDAY) the string also hangs on the photo reel, the Give page hero, the Events
+// header and the pop-up.
+const seasonLights = (mod = '') => SEASON === 'christmas' || HOLIDAY ? `<svg class="sv-lights${mod}" height="34" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<g transform="translate(${i * 96} 0)" style="--d:${LIGHT_DELAYS[i % LIGHT_DELAYS.length]}"><path d="M0 6Q48 30 96 6"/><circle cx="24" cy="19.5" r="3.5" fill="#E3BE6A"/><circle cx="48" cy="22.5" r="3.5" fill="#FF8A80"/><circle cx="72" cy="19.5" r="3.5" fill="#78B4D8"/></g>`).join('')}</svg>` : '';
 const seasonMark = () => SEASON ? SEASON_MARK[SEASON] : '';
 const seasonFoot = () => SEASON ? `<p class="season-foot">${SEASON_FOOT[SEASON].svg}<span>${SEASON_FOOT[SEASON].text}</span></p>` : '';
 const seasonNote = () => SEASON ? `<div class="season-note">${SEASON_MOTIF[SEASON]}<p class="eyebrow">${SEASON_NOTE[SEASON].eyebrow}</p><p class="season-note__text">${SEASON_NOTE[SEASON].text}</p></div>` : '';
@@ -309,7 +328,7 @@ ${statusBar()}
     </a>
     <div class="nav-right">
       <div class="primary-nav primary-nav--right">${navList(NAV.slice(NAV_SPLIT), file)}</div>
-      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="header">Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
+      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="header">${HOLIDAY ? giftBow('header-cta__bow') : ''}Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
         <button class="menu-toggle" type="button" aria-controls="sv-mobile-menu" aria-expanded="false"><span class="sr-only">Menu</span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
       </div>
     </div>
@@ -332,9 +351,9 @@ const ctaBand = (heading, secondary = 'none', note, eyebrow) => {
   const actions = founderFirst
     ? `${own}${give('band')}`
     : `${give('band', 'btn--lg')}${secondary === 'apply' ? apply('Join the first-access list', 'btn--ghost') : secondary === 'partner' ? partnerBtn('Partner with us', 'btn--ghost') : secondary === 'session' ? '<a class="btn btn--ghost" href="#session" data-cta="session" data-cta-location="band">Request a working session</a>' : ''}`;
-  const n = note || (secondary === 'founder' ? BAND_NOTE_FOUNDER : SEASON === 'christmas' ? BAND_NOTE_YEAR_END : BAND_NOTE_GIVE);
+  const n = note || (secondary === 'founder' ? BAND_NOTE_FOUNDER : SEASON === 'christmas' || HOLIDAY ? BAND_NOTE_YEAR_END : BAND_NOTE_GIVE);
   return `<section class="section cta-band cta-band--photo">${eventImg('wide', { cls: 'cta-band__photo', sizes: '100vw', alt: '' })}${waveFull}${seasonLights()}
-  <div class="wrap cta-band__inner"><p class="eyebrow">${eyebrow || (founderFirst ? 'Next step' : SEASON === 'christmas' ? 'Year-end giving' : 'Fund the first cohort')}</p>${waveRule}<h2 class="cta-band__title">${heading}</h2>
+  <div class="wrap cta-band__inner"><p class="eyebrow">${eyebrow || (founderFirst ? 'Next step' : SEASON === 'christmas' || HOLIDAY ? 'Year-end giving' : 'Fund the first cohort')}</p>${waveRule}<h2 class="cta-band__title">${heading}</h2>
   <div class="cta-band__actions">${actions}</div>
   <p class="cta-band__note">${n}</p></div></section>`;
 };
@@ -599,7 +618,14 @@ const seoHead = ({ title, desc, canonical, ogType = 'website', ogImage, jsonld, 
 // dismissal, and fires get_involved_click { option } on open and on a card click
 // (never get_involved: see the note there). The markup ships only on indexable
 // pages that carry a trigger.
+// Year-end accents (HOLIDAY, 2026-12-13): the pop-up also opens by itself once for a new
+// visitor, on every indexable page except the ones in GI_AUTO_SKIP (the Give pages, the
+// sign-up and ad landing pages). Give leads the cards, full width, wrapped like the Give
+// button, and a string of lights hangs across the top. An automatic opening does not fire
+// get_involved_click (nobody clicked); a card click fires it as before.
 // A card pointing at the page it is on is dropped (no self-links).
+const GI_AUTO_SKIP = /^(give|giving|apply|mentor\.|404|thank-you|connect|connected|thanks-)/;
+const GI_GIVE_YEAR_END = 'Fund the Spring 2027 cohort. Gifts made by December 31 count toward this tax year, to the extent allowed by law.';
 const GET_INVOLVED = [
   { href: 'apply.html', title: 'Apply as a Founder', desc: 'Applications open January 11, 2027',
     icon: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' },
@@ -612,13 +638,13 @@ const GET_INVOLVED = [
   { href: 'partner.html', title: 'Partner with us', desc: 'For cities, the County, foundations and companies',
     icon: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2l8 5H4z"/>' },
 ];
-const giModal = (file) => `<div class="gi-modal" id="sv-gi-modal" role="dialog" aria-modal="true" aria-labelledby="sv-gi-heading" hidden>
-  <div class="gi-modal__card">
+const giModal = (file, auto = false) => `<div class="gi-modal" id="sv-gi-modal" role="dialog" aria-modal="true" aria-labelledby="sv-gi-heading"${auto ? ` data-gi-auto="${HOLIDAY_UNTIL_MS}"` : ''} hidden>
+  <div class="gi-modal__card">${HOLIDAY ? seasonLights(' sv-lights--card') : ''}
     <button class="gi-modal__close" type="button" aria-label="Close">&times;</button>
     <h2 class="gi-modal__heading" id="sv-gi-heading">How do you want to get involved?</h2>
     <p class="gi-modal__sub">Pick the one that fits you.</p>
     <div class="gi-modal__grid">
-      ${GET_INVOLVED.filter((o) => o.href !== file).map((o) => `<a class="gi-card" href="${o.href}" data-gi="${o.title}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o.icon}</svg><span class="gi-card__title">${o.title}</span><span class="gi-card__desc">${o.desc}</span></a>`).join('\n      ')}
+      ${(HOLIDAY ? [...GET_INVOLVED].sort((a, b) => (b.href === 'give.html') - (a.href === 'give.html')) : GET_INVOLVED).filter((o) => o.href !== file).map((o) => { const gift = HOLIDAY && o.href === 'give.html'; return `<a class="gi-card${gift ? ' gi-card--gift' : ''}" href="${o.href}" data-gi="${o.title}">${gift ? giftWrap() : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o.icon}</svg><span class="gi-card__title">${o.title}${gift ? ' <em class="gi-tag">Year-end giving</em>' : ''}</span><span class="gi-card__desc">${gift ? GI_GIVE_YEAR_END : o.desc}</span></a>`; }).join('\n      ')}
     </div>
   </div>
 </div>`;
@@ -667,17 +693,17 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
 <link rel="stylesheet" href="${A}/css/main.css?v=85">
-${SEASON ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
-<body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}>
+${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
+<body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
 ${header(overHero, file)}
 ${crumbsTrail ? crumbs(crumbsTrail) : ''}
 ${body}
 ${newsletter}
 ${footer()}
-${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) || !body.includes('data-gi-open') ? '' : giModal(file)}
+${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=54"></script>${SEASON ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=55"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -905,7 +931,7 @@ const eventStrip = (keys, caption = EVENT_CAPTION) => `<div class="photo-strip">
 // Page header. opts.photo (a key above) puts a photo on the right that fades into the page
 // (a band above the text on narrow screens). opts.dark runs the photo full width under a navy
 // gradient with white text. A header with a photo uses the full wrap, whatever narrow says.
-const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo">${eventImg(photo, { sizes: dark ? '100vw' : '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure>` : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
+const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo">${eventImg(photo, { sizes: dark ? '100vw' : '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure>` : ''}${dark && HOLIDAY ? seasonLights() : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
 const card = (href, eyebrow, title, text, link) => `<a class="card card--link" href="${href}"><div class="card__body">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h3 class="card__title">${title}</h3><p class="card__text">${text}</p><span class="card__link">${link}</span></div></a>`;
 
 // News data lives above the pages: the homepage "News & Events" section and
@@ -1216,7 +1242,7 @@ const BENEFIT_REEL = ['laughing', 'room', 'crowd', 'bar', 'speakerA', 'hug', 'wi
 const BENEFIT_VIDEO = { id: 'RGrrrQZvBgk', length: '0:23', title: 'Startup Ventura Annual Benefit 2026 video' };
 const reelIcon = (d) => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // loc: the page, for click tracking. sponsors: add the "See the sponsors" link to /benefit.
-const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section reel-band" aria-labelledby="reel-h"><div class="wrap reel-band__grid">
+const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section reel-band" aria-labelledby="reel-h">${HOLIDAY ? seasonLights() : ''}<div class="wrap reel-band__grid">
   <div class="reel-band__media"><div class="reel" data-reel role="group" aria-roledescription="carousel" aria-label="Photos from the 2026 Annual Benefit">
     ${BENEFIT_REEL.map(([file, alt], i) => { const src = `${A}/img/event/${file}`; const set = `${src}-640.webp 640w, ${src}-1086.webp 1086w`; return `<figure class="reel__slide${i ? '' : ' is-active'}"><img ${i ? `data-src="${src}-1086.webp" data-srcset="${set}"` : `src="${src}-1086.webp" srcset="${set}"`} sizes="(max-width:900px) 92vw, 620px" width="1086" height="724" alt="${alt}" loading="lazy" decoding="async"></figure>`; }).join('')}
     <div class="reel__bars" aria-hidden="true">${BENEFIT_REEL.map((_, i) => `<span${i ? '' : ' class="is-on"'}><i></i></span>`).join('')}</div>
@@ -1601,7 +1627,7 @@ page('impact.html', {
 // GIVE
 page('give.html', {
   title: 'Give', crumbsTrail: [['Home', 'index.html'], ['Give', '']],
-  body: `<section class="section section--navy"><div class="wrap"><div class="give-hero"><div class="give-hero__copy">${SEASON === 'christmas' ? `<p class="eyebrow season-eyebrow">${SEASON_GIVE.eyebrow}</p>${waveRule}` : ''}<h1 class="display">Fund Startup Ventura's inaugural founder cohort.</h1><p class="lede">Your gift pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p>${SEASON === 'christmas' ? `<p class="season-line">${SEASON_GIVE.line}</p>` : ''}${give('give-hero', 'btn--lg', 'Opens Zeffy, our donation processor, in a new tab.', 'Give', true)}${YEAR_END_NOTE}</div><div class="give-hero__side">${eventPhoto('laughing', { cls: 'give-hero__photo' })}<ul class="trust"><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure payment</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>501(c)(3) nonprofit</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>EIN 39-2204612</span></li></ul><div style="margin-top:26px">${candidSeal('give-seal')}</div></div></div></div></section>
+  body: `<section class="section section--navy give-top">${HOLIDAY ? seasonLights() : ''}<div class="wrap"><div class="give-hero"><div class="give-hero__copy">${SEASON === 'christmas' ? `<p class="eyebrow season-eyebrow">${SEASON_GIVE.eyebrow}</p>${waveRule}` : ''}<h1 class="display">Fund Startup Ventura's inaugural founder cohort.</h1><p class="lede">Your gift pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p>${SEASON === 'christmas' ? `<p class="season-line">${SEASON_GIVE.line}</p>` : ''}${give('give-hero', 'btn--lg', 'Opens Zeffy, our donation processor, in a new tab.', 'Give', true)}${YEAR_END_NOTE}</div><div class="give-hero__side">${eventPhoto('laughing', { cls: 'give-hero__photo' })}<ul class="trust"><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure payment</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>501(c)(3) nonprofit</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>EIN 39-2204612</span></li></ul><div style="margin-top:26px">${candidSeal('give-seal')}</div></div></div></div></section>
   <section class="section section--tight"><div class="wrap">${head("Founder's Circle", 'Lead the inaugural cohort.', 'Recognition tiers for the donors and partners who fund the Spring 2027 cohort. Each tier includes everything below it.')}${tierGrid()}<p class="measure" style="margin-top:36px;margin-inline:auto"><strong>What we report to donors.</strong> Founders served, companies launched, jobs created, follow-on capital raised, and founders who remain in Ventura County, published once a year starting with the Spring 2027 cohort. Your gift sits alongside funding approved by the City of Ventura and a $10,000 grant from The Foundation of Ventura County Credit Union. Startup Ventura is a 501(c)(3) public charity founded in 2025. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.</p><p class="center muted" style="margin-top:20px">To discuss a Founder&rsquo;s Circle or corporate gift, email <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.</p></div></section>` +
     ctaBand('Back the founders in the Spring 2027 cohort.', 'none'),
 });

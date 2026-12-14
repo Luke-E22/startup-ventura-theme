@@ -68,15 +68,55 @@ body[data-season] .season-foot svg{flex:0 0 auto}
 body[data-season="christmas"] .header-cta__give{box-shadow:inset 0 -2px 0 #8F6A18}
 body[data-season="christmas"] .site-header--over-hero:not(.is-scrolled) .header-cta__give{box-shadow:inset 0 -2px 0 #F2CC6B}
 
-/* ---------- December: a string of lights in the brand's own colours along the top of every closing band ---------- */
-body[data-season="christmas"] .sv-lights{position:absolute;top:0;left:0;width:100%;height:34px;overflow:hidden;pointer-events:none;z-index:1}
-body[data-season="christmas"] .sv-lights path{fill:none;stroke:rgba(207,224,234,.32);stroke-width:1.5}
-body[data-season="christmas"] .sv-lights circle{opacity:.6}
+/* ---------- A string of lights in the brand's own colours. In December (SEASONS) it hangs along the top of every
+   closing band; during the year-end accents (HOLIDAY) also on the photo reel, the Give page hero, the Events header
+   and the pop-up. Hidden unless one of the two is on. ---------- */
+.sv-lights{display:none}
+:is(body[data-season="christmas"],body[data-holiday]) .sv-lights{display:block;position:absolute;top:0;left:0;width:100%;height:34px;overflow:hidden;pointer-events:none;z-index:1}
+:is(body[data-season="christmas"],body[data-holiday]) .sv-lights path{fill:none;stroke:rgba(207,224,234,.32);stroke-width:1.5}
+:is(body[data-season="christmas"],body[data-holiday]) .sv-lights circle{opacity:.6}
 /* the bulbs breathe only while seasonal.js marks the string live (on screen, motion allowed, within budget) */
 @media (prefers-reduced-motion:no-preference){
-  body[data-season="christmas"] .sv-lights.is-live circle{animation:sv-glow 4.8s ease-in-out infinite;animation-delay:var(--d,0s)}
-  body[data-season="christmas"] .sv-lights.is-live circle:nth-child(3){animation-delay:calc(var(--d,0s) - 1.6s)}
-  body[data-season="christmas"] .sv-lights.is-live circle:nth-child(4){animation-delay:calc(var(--d,0s) - 3.2s)}
+  :is(body[data-season="christmas"],body[data-holiday]) .sv-lights.is-live circle{animation:sv-glow 4.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+  :is(body[data-season="christmas"],body[data-holiday]) .sv-lights.is-live circle:nth-child(3){animation-delay:calc(var(--d,0s) - 1.6s)}
+  :is(body[data-season="christmas"],body[data-holiday]) .sv-lights.is-live circle:nth-child(4){animation-delay:calc(var(--d,0s) - 3.2s)}
 }
 @keyframes sv-glow{0%,100%{opacity:.5}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){body[data-season="christmas"] .sv-lights circle{animation:none!important;opacity:.85}}
+@media (prefers-reduced-motion:reduce){:is(body[data-season="christmas"],body[data-holiday]) .sv-lights circle{animation:none!important;opacity:.85}}
+
+/* =====================================================================================
+   Year-end giving accents (gen.mjs HOLIDAY, through December 31). Everything is scoped
+   under body[data-holiday]; a one-line script in each page removes that attribute once
+   the date has passed, so the wrap, the lights and the pop-up styling drop away in the
+   browser even before the next build. Button colors are untouched.
+   ===================================================================================== */
+.giftwrap,.gi-tag,.header-cta__bow{display:none}
+/* sections that carry a light string need to be the string's frame */
+body[data-holiday] .reel-band,body[data-holiday] .give-top{position:relative}
+
+/* ---------- the Give button, wrapped: a gold ribbon down its left side and a bow on its top edge ---------- */
+body[data-holiday] .btn--gift{overflow:visible;padding-left:48px}
+body[data-holiday] .btn--gift.btn--lg{padding-left:56px}
+body[data-holiday] .btn--gift.is-shine::after{display:none}
+body[data-holiday] .giftwrap{display:block;position:absolute;top:-2px;bottom:-2px;left:17px;width:12px;pointer-events:none}
+body[data-holiday] .btn--gift.btn--lg .giftwrap{left:21px}
+body[data-holiday] .giftwrap__ribbon{position:absolute;inset:0;background:linear-gradient(90deg,#C9982E 0,#F2CC6B 26%,#F8E09A 50%,#F2CC6B 74%,#C9982E 100%)}
+body[data-holiday] .giftwrap__bow{position:absolute;left:50%;top:0;width:46px;height:28px;max-width:none;transform:translate(-50%,-56%);filter:drop-shadow(0 2px 2px rgba(70,35,10,.3))}
+/* room above for the bow where the button sits tight under text */
+body[data-holiday] .give-hero__copy .btn--gift{margin-top:22px}
+body[data-holiday] .reel-band__actions,body[data-holiday] .cta-band__actions{padding-top:8px}
+/* header Give link: a small bow beside the word, when there is room */
+@media (min-width:1101px){body[data-holiday] .header-cta__bow{display:inline-block;width:22px;height:13px;margin-right:7px;vertical-align:-1px}}
+
+/* ---------- the pop-up: lights across the top, Give leading and wrapped ---------- */
+body[data-holiday] .gi-modal__card{padding-top:46px}
+body[data-holiday] .gi-modal__card:focus{outline:0}
+body[data-holiday] .gi-modal__close{top:38px}
+body[data-holiday] .sv-lights--card path{stroke:rgba(36,60,72,.3)}
+body[data-holiday] .sv-lights--card circle{opacity:.9}
+body[data-holiday] .gi-modal__grid{padding-top:12px}
+body[data-holiday] .gi-card--gift{position:relative;border:2px solid var(--coral);background:#FFF5F1;padding-right:64px}
+body[data-holiday] .gi-card--gift > svg{color:var(--coral-deep)}
+body[data-holiday] .gi-card--gift .giftwrap{left:auto;right:24px}
+body[data-holiday] .gi-tag{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--coral-deep);color:#fff;font:700 10px/1.25 var(--font-mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+@media (min-width:640px){body[data-holiday] .gi-card--gift{grid-column:1 / -1}}

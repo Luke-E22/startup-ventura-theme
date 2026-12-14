@@ -423,14 +423,19 @@
 	})();
 
 	/* ---------------------------------------------------------------------
-	 * 13. "Get involved" modal — opens only from a [data-gi-open] trigger
-	 *     (the hero button), never on page load. gen.mjs ships the markup
-	 *     only on pages that carry a trigger.
+	 * 13. "Get involved" modal — opens from a [data-gi-open] trigger (the hero
+	 *     button). gen.mjs ships the markup on pages that carry a trigger.
+	 *     Year-end accents (gen.mjs HOLIDAY): the modal then also ships on most
+	 *     pages with data-gi-auto="<end time, ms>", and until that time it opens
+	 *     by itself once for a visitor who has not seen it (localStorage; if
+	 *     storage is blocked it never opens by itself). Not on a page opened at
+	 *     an #anchor, and not once the visitor has started scrolling or typing.
 	 * ------------------------------------------------------------------- */
 	(function getInvolved() {
 		var modal = document.getElementById('sv-gi-modal');
 		var triggers = $$('[data-gi-open]');
-		if (!modal || !triggers.length) { return; }
+		var autoUntil = modal ? +modal.getAttribute('data-gi-auto') || 0 : 0;
+		if (!modal || (!triggers.length && !autoUntil)) { return; }
 		var closeBtn = modal.querySelector('.gi-modal__close');
 		var lastFocus = null;
 
@@ -462,15 +467,20 @@
 			else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
 			else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 		}
-		function open() {
+		// byItself: the year-end opening for a new visitor. Nobody clicked, so no event.
+		function open(byItself) {
 			lastFocus = document.activeElement;
-			trackGetInvolvedClick('open');
+			if (!byItself) { trackGetInvolvedClick('open'); }
 			modal.hidden = false;
 			document.body.style.overflow = 'hidden';
 			document.addEventListener('keydown', onKey);
 			requestAnimationFrame(function () { requestAnimationFrame(function () { modal.classList.add('is-open'); }); });
+			// Opened by a click: focus the first card. Opened by itself: focus the dialog, so no
+			// card shows a focus ring the visitor did not ask for (Tab moves to the first card).
 			var firstCard = modal.querySelector('a.gi-card');
-			if (firstCard) { firstCard.focus(); }
+			var card = modal.querySelector('.gi-modal__card');
+			if (byItself && card) { card.setAttribute('tabindex', '-1'); card.focus(); }
+			else if (firstCard) { firstCard.focus(); }
 		}
 		// Close on backdrop click only when the press also started there, so a
 		// text-selection drag that ends on the backdrop does not dismiss.
@@ -489,6 +499,21 @@
 		triggers.forEach(function (t) {
 			t.addEventListener('click', function (e) { e.preventDefault(); open(); });
 		});
+		if (autoUntil && Date.now() < autoUntil && !window.location.hash) {
+			var SEEN = 'sv_gi_year_end_seen', seen = true, busy = false;
+			try { seen = !!window.localStorage.getItem(SEEN); } catch (e) { seen = true; }
+			if (!seen) {
+				var markBusy = function () { busy = true; };
+				window.addEventListener('scroll', markBusy, { passive: true, once: true });
+				document.addEventListener('keydown', markBusy, { once: true });
+				document.addEventListener('pointerdown', markBusy, { once: true });
+				window.setTimeout(function () {
+					if (busy || document.hidden || !modal.hidden || document.body.style.overflow === 'hidden') { return; }
+					try { window.localStorage.setItem(SEEN, String(Date.now())); } catch (e) { return; }
+					open(true);
+				}, 1200);
+			}
+		}
 	})();
 
 	/* ---------------------------------------------------------------------
