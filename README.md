@@ -36,4 +36,4 @@ Netlify runs `node preview/build-dist.mjs` and publishes `dist/` (both set in `n
 
 - **Forms** are Netlify Forms (contact, notify, newsletter, partner, careers). Enable *Form detection* in the Netlify dashboard and add notification routes.
 - **Give** opens a Zeffy donation modal; it only works on Zeffy's allowlisted origins (the live domain), not on localhost.
-- **Analytics**: set `ANALYTICS_ID` in `gen.mjs` to a GA4 `G-…` id (or GTM container) to turn on tracking site-wide; `/thank-you` fires the donation conversion.
+- **Analytics**: `ANALYTICS_ID` in `gen.mjs` holds the GA4 `G-…` id and `GTM_ID` the Tag Manager container; both load after the page (GA4 first, then Tag Manager, see the note on `GTM_ID`). GA4 runs from the page, so keep a GA4 tag out of the container. `/thank-you` fires the donation conversion.

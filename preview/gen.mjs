@@ -429,27 +429,35 @@ const ORG_SCHEMA = {
 // ("G-XXXXXXXXXX", loads gtag.js) or a Tag Manager container ("GTM-XXXXXXX").
 // Empty string = no analytics emitted.
 const ANALYTICS_ID = 'G-6S0JCLV6SJ';
-// GTM DISABLED 2026-07-19 (perf + data): PSI showed the container loading its
-// own copy of GA4 (gtag/js?id=G-...&gtm=...) on top of the on-page gtag — ~800ms
-// of duplicate script CPU per page AND likely double-counted pageviews. The
-// container holds no other tags, so it was pure cost. All tracking (pageviews,
-// generate_lead, form_submit, cta_click, donate, Ads conversions via GA4
-// import) runs through the on-page gtag below. To re-enable GTM when a real
-// tag is needed (e.g. Meta pixel), set GTM_ID back to 'GTM-NGTJPLVT' AND
-// remove/pause the GA4 Google tag inside the container first.
-const GTM_ID = '';
+// GTM ON AGAIN 2026-12-14 (Luke asked for it). It was switched off 2026-07-19
+// (4c361c8) because PSI showed a second copy of GA4 (gtag/js?id=G-...&cx=c&gtm=...)
+// on every page. Cause, measured 2026-12-14 in Chrome with the hits blocked: the
+// container is empty (version 1, no tags, no triggers), but when gtm.js runs
+// before the page's own gtag.js it reads gtag('config') off the shared dataLayer
+// and fetches the Google tag itself. When gtag.js has run first it does not. So
+// analyticsHead() starts gtag.js and adds gtm.js only once that script has
+// loaded or failed: one copy of each, and the same GA4 hits as without GTM
+// (page_view and each event once).
+// Do NOT add a Google tag or GA4 configuration for this Measurement ID inside
+// the container: GA4 runs from the page and every event is sent with gtag().
+// Each event is also pushed as a plain object ({event:'cta_click',...}), which
+// is what a GTM Custom Event trigger reads. To switch GTM off, set GTM_ID to ''.
+const GTM_ID = 'GTM-NGTJPLVT';
 // GA4 DEFERRED 2026-11-18 (perf): gtag.js was an async script in the head, about
 // 300ms of script work per page on a phone before the page was usable. The
 // dataLayer and the gtag() stub are still defined right here, so page_view, the
 // form_submit events and the /thank-you conversion queue as before; only the
 // library itself waits. It loads once the window has loaded and the browser is
 // idle (3s cap), or on the first tap or key press, whichever comes first, and
-// then sends everything that queued.
+// then sends everything that queued. Tag Manager waits the same way: 'gtm.start'
+// is stamped here in the head, the library follows GA4's.
 const analyticsHead = () => {
-  let h = GTM_ID ? '<link rel="preconnect" href="https://www.googletagmanager.com">\n' : '';
-  if (GTM_ID) h += `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');</script>\n`;
-  if (ANALYTICS_ID) h += `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ANALYTICS_ID}');(function(){var done=false;function load(){if(done){return;}done=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${ANALYTICS_ID}';document.head.appendChild(s);}function idle(){if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:3000});}else{setTimeout(load,1500);}}if(document.readyState==='complete'){idle();}else{window.addEventListener('load',idle);}['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,load,{once:true,passive:true});});})();</script>\n`;
-  return h;
+  if (!GTM_ID && !ANALYTICS_ID) return '';
+  const GT = 'https://www.googletagmanager.com';
+  const queue = `window.dataLayer=window.dataLayer||[];${GTM_ID ? `dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});` : ''}function gtag(){dataLayer.push(arguments);}gtag('js',new Date());${ANALYTICS_ID ? `gtag('config','${ANALYTICS_ID}');` : ''}`;
+  // Order matters: GA4 first, Tag Manager next (see the note on GTM_ID).
+  const libs = [ANALYTICS_ID && `${GT}/gtag/js?id=${ANALYTICS_ID}`, GTM_ID && `${GT}/gtm.js?id=${GTM_ID}`].filter(Boolean);
+  return `<script>${queue}(function(){var q=${JSON.stringify(libs)},done=false;function next(){var u=q.shift();if(!u){return;}var s=document.createElement('script');s.async=true;s.src=u;s.onload=s.onerror=next;document.head.appendChild(s);}function load(){if(done){return;}done=true;next();}function idle(){if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:3000});}else{setTimeout(load,1500);}}if(document.readyState==='complete'){idle();}else{window.addEventListener('load',idle);}['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,load,{once:true,passive:true});});})();</script>\n`;
 };
 // GTM noscript fallback — emitted immediately after <body> on every page.
 const analyticsBody = () => GTM_ID ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n` : '';
