@@ -746,6 +746,8 @@ picture{display:contents}
    BREADCRUMBS
    ========================================================================= */
 .breadcrumbs{padding-top:calc(var(--header-h) - 40px)}
+/* A dark section straight under the breadcrumb line (the Give page) keeps a gap, so the line does not sit on its edge */
+.breadcrumbs + .section--navy{margin-top:18px}
 .breadcrumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 .breadcrumbs li{display:flex;align-items:center;gap:8px}
 .breadcrumbs li+li::before{content:"\203A";color:var(--steel)}
