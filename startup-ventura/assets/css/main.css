@@ -1214,7 +1214,7 @@ picture{display:contents}
 .page-head-photo{position:absolute;z-index:0;top:0;right:0;width:min(52%,820px);height:100%;max-height:600px;margin:0}
 /* Fades in from the left and out at the bottom (the two gradients are intersected) */
 .page-head-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 46%),linear-gradient(180deg,#000 78%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
-.page-head-photo figcaption{position:absolute;right:16px;top:14px;font:700 11px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.page-head-photo figcaption{position:absolute;right:16px;left:16px;text-align:right;top:14px;font:700 11px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.75)}
 .section--head-photo .page-head{max-width:min(54%,620px);padding-bottom:clamp(40px,6vw,72px)}
 .section--head-photo + .section{padding-top:clamp(44px,6vw,72px)}
 /* Dark version (Events): the photo runs full width under a navy gradient */

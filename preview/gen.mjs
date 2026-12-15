@@ -709,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=93">
+<link rel="stylesheet" href="${A}/css/main.css?v=94">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -939,7 +939,7 @@ const EVENT_PHOTOS = {
   speakerA: ['benefit-2026-04', 'A speaker with a microphone addresses the room'],
   hug: ['benefit-2026-05', 'Two guests greet each other with a hug'],
   speakerB: ['benefit-2026-06', 'A speaker in a black jacket talks to the audience'],
-  speakerC: ['benefit-2026-07', 'A speaker in a white shirt holds the microphone'],
+  speakerC: ['benefit-2026-07', 'Mayor Doug Halter, in a white shirt, holds the microphone'], // named by Luke, 2026-12-14
   bar: ['benefit-2026-08', 'Guests gathered at the bar, two of them looking at a phone'],
   lights: ['benefit-2026-09', 'Three guests talking under string lights'],
   banner: ['benefit-2026-10', 'Luke Erickson and two guests in front of the Startup Ventura banner'],
@@ -955,7 +955,8 @@ const eventStrip = (keys, caption = EVENT_CAPTION) => `<div class="photo-strip">
 // Page header. opts.photo (a key above) puts a photo on the right that fades into the page
 // (a band above the text on narrow screens). opts.dark runs the photo full width under a navy
 // gradient with white text. A header with a photo uses the full wrap, whatever narrow says.
-const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo">${eventImg(photo, { sizes: dark ? '100vw' : '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure>` : ''}${dark && HOLIDAY ? seasonLights() : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
+// caption: the line over a head photo. It defaults to the event line; pass one to name who is in the photo.
+const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false, caption = EVENT_CAPTION } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo">${eventImg(photo, { sizes: dark ? '100vw' : '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${caption}</figcaption></figure>` : ''}${dark && HOLIDAY ? seasonLights() : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
 const card = (href, eyebrow, title, text, link) => `<a class="card card--link" href="${href}"><div class="card__body">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h3 class="card__title">${title}</h3><p class="card__text">${text}</p><span class="card__link">${link}</span></div></a>`;
 
 // News data lives above the pages: the homepage "News & Events" section and
@@ -1960,7 +1961,7 @@ page('partner.html', {
 page('partner-cities-county.html', {
   title: 'For Cities & County', crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['For Cities & County', '']],
   desc: 'Startup Ventura asks Ventura County cities and the County to fund reserved accelerator seats for their founders, and reports the outcomes every year.',
-  body: pageHead('For Cities &amp; County', 'Fund seats for your founders. We report what they build.', 'Startup Ventura asks Ventura County cities and the County to fund reserved accelerator seats for founders from their jurisdiction, then reports what those founders build.', true, { photo: 'speakerC' }) +
+  body: pageHead('For Cities &amp; County', 'Fund seats for your founders. We report what they build.', 'Startup Ventura asks Ventura County cities and the County to fund reserved accelerator seats for founders from their jurisdiction, then reports what those founders build.', true, { photo: 'speakerC', caption: `Mayor Doug Halter, ${EVENT_CAPTION}` }) +
     `<section class="section section--pale"><div class="wrap wrap--narrow">${head('The ask', 'Fund reserved cohort seats for founders from your jurisdiction.')}<div class="entry-content" style="margin-top:0">
     <p>In 2025 the City of Ventura approved funding for Startup Ventura through its Economic Development department.</p>
     <p>What a partnership includes:</p>
