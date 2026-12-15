@@ -1684,3 +1684,30 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 @media (pointer:coarse) and (max-width:620px){
   .footer-col--long ul{grid-template-columns:1fr 1fr;column-gap:16px}
 }
+
+/* ---------- answers that grow open (2026-12-14) ----------
+   A <details> used to show its answer in one frame and push the page down. Where the browser
+   can animate to an automatic height, the answer grows open over 260 ms and closes the same
+   way. Elsewhere it opens at once, as before. */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+  .faq__item,.role__d,.board-card__details{interpolate-size:allow-keywords}
+  .faq__item::details-content,.role__d::details-content,.board-card__details::details-content{block-size:0;overflow-y:clip;transition:block-size .26s var(--ease),content-visibility .26s allow-discrete}
+  .faq__item[open]::details-content,.role__d[open]::details-content,.board-card__details[open]::details-content{block-size:auto}
+  /* the site-wide reduced-motion rule names *, ::before and ::after, which leaves this pseudo-element out */
+  @media (prefers-reduced-motion:reduce){.faq__item::details-content,.role__d::details-content,.board-card__details::details-content{transition:none}}
+}
+
+/* ---------- phone menu: fade in and out (2026-12-14) ----------
+   The menu used to switch on and off in one frame. It now fades in over 200 ms as its list
+   rises 8 px, and fades out over 150 ms. display joins the transition, so the panel stays
+   until the fade ends. A browser without that support opens and closes it at once, as before. */
+@supports (transition-behavior:allow-discrete){
+  .mobile-menu{opacity:0;transition:opacity .15s var(--ease),display .15s allow-discrete}
+  .mobile-menu > nav{transform:translateY(8px);transition:transform .15s var(--ease)}
+  .mobile-menu.is-open{opacity:1;transition:opacity .2s var(--ease),display .2s allow-discrete}
+  .mobile-menu.is-open > nav{transform:none;transition-duration:.2s}
+  @starting-style{
+    .mobile-menu.is-open{opacity:0}
+    .mobile-menu.is-open > nav{transform:translateY(8px)}
+  }
+}

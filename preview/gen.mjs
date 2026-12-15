@@ -294,7 +294,9 @@ const seasonFoot = () => SEASON ? `<p class="season-foot">${SEASON_FOOT[SEASON].
 const seasonNote = () => SEASON ? `<div class="season-note">${SEASON_MOTIF[SEASON]}<p class="eyebrow">${SEASON_NOTE[SEASON].eyebrow}</p><p class="season-note__text">${SEASON_NOTE[SEASON].text}</p></div>` : '';
 // The year-end tax line that sat under the Give page button (2026-11-18) came off on 2026-12-13 at Luke's
 // request: only the Zeffy note stays there. The December 31 line still shows in the closing bands and the pop-up.
-const MOBILE_NAV = [NAV[0], NAV[1], { label: 'Apply', href: 'apply.html' }, ...NAV.slice(2)];
+// The phone menu lists the same pages as the header. Apply is the coral button at the foot of
+// the menu, so it is not in the list as well (it was until 2026-12-14, which showed it twice).
+const MOBILE_NAV = NAV;
 // The logo sits between the two halves: everything before Partner goes left.
 const NAV_SPLIT = NAV.findIndex((i) => i.label === 'Partner');
 // current = the file being built. An item with mark: true is flagged as the
@@ -707,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=90">
+<link rel="stylesheet" href="${A}/css/main.css?v=91">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
