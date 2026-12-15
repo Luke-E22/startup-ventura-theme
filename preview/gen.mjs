@@ -257,7 +257,7 @@ const pacificToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 const SEASON = process.env.SEASON !== undefined
   ? (SEASONS.some((s) => s.key === process.env.SEASON) ? process.env.SEASON : '')
   : (SEASONS.find((s) => pacificToday() >= s.from && pacificToday() <= s.to) || { key: '' }).key;
-const SEASONAL_VERSION = 4; // bump when seasonal.css or seasonal.js changes
+const SEASONAL_VERSION = 5; // bump when seasonal.css or seasonal.js changes
 
 // Seasonal copy and marks, emitted only while SEASON is set. Marks are line drawings in
 // the wave rule's own stroke style: a harvest leaf and an oak sprig for November, a fir
@@ -709,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=91">
+<link rel="stylesheet" href="${A}/css/main.css?v=92">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}

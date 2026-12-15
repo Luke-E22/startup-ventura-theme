@@ -107,6 +107,8 @@ body[data-holiday] .give-hero__copy .btn--gift{margin-top:22px}
 body[data-holiday] .reel-band__actions,body[data-holiday] .cta-band__actions{padding-top:8px}
 /* header Give link: a small bow beside the word, when there is room */
 @media (min-width:1101px){body[data-holiday] .header-cta__bow{display:inline-block;width:22px;height:13px;margin-right:7px;vertical-align:-1px}}
+/* The Give link also shows in the header at menu widths since 2026-12-14, where there is room for the bow. */
+@media (max-width:940px){body[data-holiday] .header-cta__bow{display:block;flex:none;width:22px;height:13px;margin-right:6px}}
 
 /* ---------- the pop-up: wrapped in a string of lights, Give leading and wrapped in ribbon ---------- */
 /* the wrapper is in the markup whenever this file is linked, so its layout is not scoped to the season */
