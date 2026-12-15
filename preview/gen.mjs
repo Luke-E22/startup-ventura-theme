@@ -2454,8 +2454,10 @@ const confettiScript = `<script>
   var ctx=canvas.getContext('2d'), DPR=Math.min(window.devicePixelRatio||1,2), W,H;
   function size(){W=canvas.width=innerWidth*DPR;H=canvas.height=innerHeight*DPR;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';}
   size(); addEventListener('resize',size);
-  // Startup Ventura wave blues + coral.
-  var COLORS=['#A9CCE8','#6FA8DC','#4E86C0','#2E5E9C','#1F3A52','#EA5A3D','#FF8A6E'];
+  // The brand tokens from main.css, by value: sky, steel, blue, navy (the four wave bands of
+  // the mark), then coral and coral-light. Four blues to two corals keeps the mix mostly blue.
+  // The portal's confetti reads the same six tokens.
+  var COLORS=['#78B4D8','#5484A8','#30609C','#243C48','#EA5A3D','#FF8A80'];
   var parts=[], raf=null, running=false, G=0.14*DPR;
   function rnd(a,b){return a+Math.random()*(b-a);}
   function spawn(n,x,y,a0,a1,pmin,pmax){
