@@ -1288,17 +1288,28 @@ const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section 
 // scripts/encode-video.swift made the 720p copy (this Mac has no ffmpeg); the poster is the
 // frame at 61.2 seconds, saved as WebP at 640 and 1280 wide in img/film/.
 const FILM = { file: `${A}/video/startup-ventura-explainer-v2-720p.mp4`, poster: `${A}/img/film/explainer-poster`, length: '1:09', spoken: '1 minute 9 seconds', title: 'Startup Ventura explainer video' };
-const FILM_POSTER_SET = `${FILM.poster}-640.webp 640w, ${FILM.poster}-1280.webp 1280w`;
+// The founder's twelve weeks (66 seconds, version 2, added 2026-12-14): week one to Demo Day from
+// the founder's side. It plays on /apply, above the first-access form. Hosted and played the same
+// way as FILM: a 720p copy (9.4 MB) from the 1080p master, made with scripts/encode-video.swift.
+// The poster is the frame at 49 seconds. A new cut needs a new file name.
+const FILM_FOUNDER = { file: `${A}/video/startup-ventura-founder-twelve-weeks-v2-720p.mp4`, poster: `${A}/img/film/founder-weeks-poster`, length: '1:06', spoken: '1 minute 6 seconds', title: 'The founder&rsquo;s twelve weeks, a Startup Ventura video' };
+// Three questions (68 seconds, version 2, added 2026-12-14): the three questions to ask a city about
+// its startups (choose, deliver, count) and how Startup Ventura answers them. It plays on the page
+// for cities and the County, where it took the place of FILM. Same hosting and player; a 9.7 MB
+// 720p copy; the poster is the frame at 31 seconds. A new cut needs a new file name.
+const FILM_CITY = { file: `${A}/video/startup-ventura-three-questions-v2-720p.mp4`, poster: `${A}/img/film/three-questions-poster`, length: '1:08', spoken: '1 minute 8 seconds', title: 'Three questions to ask your city, a Startup Ventura video' };
+const filmPosterSet = (film) => `${film.poster}-640.webp 640w, ${film.poster}-1280.webp 1280w`;
 // loc: the page and place, for click tracking (cta_click, cta_type explainer-video).
-const filmLink = (loc) => `href="${FILM.file}" data-film="${FILM.file}" data-film-poster="${FILM.poster}-1280.webp" data-film-title="${FILM.title}" data-cta="explainer-video" data-cta-location="${loc}"`;
+// film: which video (FILM unless one is passed).
+const filmLink = (loc, film = FILM) => `href="${film.file}" data-film="${film.file}" data-film-poster="${film.poster}-1280.webp" data-film-title="${film.title}" data-cta="explainer-video" data-cta-location="${loc}"`;
 const filmPlay = '<span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span>';
 // The poster as a card with a play button.
-const filmCard = (loc) => `<a class="film-card" ${filmLink(loc)} aria-label="Play the video, ${FILM.spoken}"><img src="${FILM.poster}-1280.webp" srcset="${FILM_POSTER_SET}" sizes="(max-width:900px) 92vw, 600px" width="1280" height="720" alt="" loading="lazy" decoding="async">${filmPlay}<span class="film-card__len" aria-hidden="true">${FILM.length}</span></a>`;
-const filmButton = (loc, cls = 'btn--blue') => `<a class="btn ${cls} btn--play" ${filmLink(loc)}>${reelIcon('<path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/>')}<span>Watch the video</span><small>${FILM.length}</small></a>`;
+const filmCard = (loc, film = FILM) => `<a class="film-card" ${filmLink(loc, film)} aria-label="Play the video, ${film.spoken}"><img src="${film.poster}-1280.webp" srcset="${filmPosterSet(film)}" sizes="(max-width:900px) 92vw, 600px" width="1280" height="720" alt="" loading="lazy" decoding="async">${filmPlay}<span class="film-card__len" aria-hidden="true">${film.length}</span></a>`;
+const filmButton = (loc, cls = 'btn--blue', film = FILM) => `<a class="btn ${cls} btn--play" ${filmLink(loc, film)}>${reelIcon('<path d="M7 4.5l8 5.5-8 5.5z" fill="currentColor"/>')}<span>Watch the video</span><small>${film.length}</small></a>`;
 // A navy band for inner pages: the card beside a heading and a few lines.
-const filmBand = (loc, eyebrow, title, text) => `<section class="section film-band" aria-labelledby="film-h"><div class="wrap film-band__grid">
-  <div class="film-band__media">${filmCard(`${loc}-film-card`)}</div>
-  <div class="film-band__copy"><p class="eyebrow">${eyebrow}</p>${waveRule}<h2 class="film-band__title" id="film-h">${title}</h2><p class="film-band__text">${text}</p><div class="film-band__actions">${filmButton(`${loc}-film`)}</div></div>
+const filmBand = (loc, eyebrow, title, text, film = FILM) => `<section class="section film-band" aria-labelledby="film-h"><div class="wrap film-band__grid">
+  <div class="film-band__media">${filmCard(`${loc}-film-card`, film)}</div>
+  <div class="film-band__copy"><p class="eyebrow">${eyebrow}</p>${waveRule}<h2 class="film-band__title" id="film-h">${title}</h2><p class="film-band__text">${text}</p><div class="film-band__actions">${filmButton(`${loc}-film`, 'btn--blue', film)}</div></div>
 </div></section>`;
 
 /* ---------------- pages ---------------- */
@@ -1341,7 +1352,7 @@ const HERO_SLIDES = [
     // No photo: a navy backdrop, with the video's poster as a card beside the copy (under it on narrower
     // screens). The card repeats the button, so it is kept out of the tab order and away from screen readers.
     photo: () => '',
-    copy: () => `<p class="eyebrow">Our approach &middot; ${FILM.length} video</p><h2 class="display hero-h">${heroWords('Measure a region by the companies that stay.')}</h2><p class="sub">${heroWords('In 69 seconds: how we select founders and help each company grow and hire in Ventura County.')}</p><div class="cta-row">${filmButton('home-hero-film')}</div><a class="film-card hero-film" ${filmLink('home-hero-film-card')} tabindex="-1" aria-hidden="true"><span class="film-card__pic">${heroLazy('film', `${FILM.poster}-1280.webp`, FILM_POSTER_SET, ' data-hero-fit="card" data-hero-need="600"')}</span>${filmPlay}<span class="film-card__len">${FILM.length}</span></a>` },
+    copy: () => `<p class="eyebrow">Our approach &middot; ${FILM.length} video</p><h2 class="display hero-h">${heroWords('Measure a region by the companies that stay.')}</h2><p class="sub">${heroWords('In 69 seconds: how we select founders and help each company grow and hire in Ventura County.')}</p><div class="cta-row">${filmButton('home-hero-film')}</div><a class="film-card hero-film" ${filmLink('home-hero-film-card')} tabindex="-1" aria-hidden="true"><span class="film-card__pic">${heroLazy('film', `${FILM.poster}-1280.webp`, filmPosterSet(FILM), ' data-hero-fit="card" data-hero-need="600"')}</span>${filmPlay}<span class="film-card__len">${FILM.length}</span></a>` },
   ...(HERO_MENTOR_TAB ? [{ key: 'mentors', label: 'Mentors', shade: HERO_MENTOR_PHOTO, plain: !HERO_MENTOR_PHOTO,
     photo: () => HERO_MENTOR_PHOTO ? heroLazy('mentors', `${A}/img/hero-mentor-960.webp`, `${A}/img/hero-mentor-960.webp 960w, ${A}/img/hero-mentor-1600.webp 1600w`) : '',
     copy: () => `<p class="eyebrow">Mentor applications are open</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('Coach the founders in our first cohort. You set the time, and an hour counts.')}</p><div class="cta-row">${mentorApply('home-hero-mentors')}<a class="btn btn--ghost" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">What mentors do</a></div>` }] : []),
@@ -1968,7 +1979,7 @@ page('partner-cities-county.html', {
     <ul><li>Reserved cohort seats for founders based in your city or district.</li><li>A written outcomes report on the founders you funded, once a year.</li><li>Recognition as a public partner on this site and in program materials.</li></ul>
     <p>We set amounts and terms with each agency. <a href="#session">Request a working session</a> and we will bring the numbers for your jurisdiction. <a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>Download the one-page brief (PDF)</a>, written to attach to a staff report.</p>
     </div></div></section>
-    ${filmBand('cities', `The model &middot; ${FILM.length} video`, 'Measure your region by the companies that stay.', 'In 69 seconds, the model behind those seats: we select a few founders committed to building here, give each company the help it needs, and count the companies that grow and stay.')}
+    ${filmBand('cities', `Three questions &middot; ${FILM_CITY.length} video`, 'Three questions to ask a city about its startups.', 'Can you name the founders you chose this year? Can you say what each company needed, and who delivered it? Can you count the companies that grew and stayed? In 68 seconds: how we built Startup Ventura to answer yes to all three, and the five numbers we report once a year.', FILM_CITY)}
     <section class="section"><div class="wrap wrap--narrow">${head('What you will be able to measure', 'Five numbers, reported once a year.')}<div class="entry-content" style="margin-top:0">
     <p>Startup Ventura will report these numbers for every cohort, starting with the Spring 2027 cohort:</p>
     <ul><li>Founders served, by city of residence or company address.</li><li>Companies launched or incorporated in Ventura County.</li><li>Jobs created at cohort companies, counted at graduation and at 12 months.</li><li>Follow-on capital raised by cohort companies.</li><li>Founders who remain in Ventura County after the program.</li></ul>
@@ -2421,6 +2432,7 @@ page('apply.html', {
   canonical: `${SITE}/apply`,
   body: pageHead('Founders &middot; Spring 2027 cohort', 'Applications open January 11, 2027.', 'The window closes late February 2027. Join the first-access list and we will email you the application link the day applications open. That is all the list does: it is not an application and it has no bearing on selection. The 12-week accelerator is free: no tuition, no fees, no equity.') +
     `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts">${applyTimeline.map(([k, v]) => `<div class="facts__item"><dt class="facts__k">${k}</dt><dd class="facts__v">${v}</dd></div>`).join('')}</dl><div class="center" style="margin-top:28px"><a class="btn btn--blue btn--lg" href="#first-access">Join the first-access list</a></div></div></section>
+    ${filmBand('apply', `Your twelve weeks &middot; ${FILM_FOUNDER.length} video`, 'Week one to Demo Day, in 66 seconds.', 'A cohort of five to ten companies. Mentors who know your industry, a weekly Lunch &amp; Learn, and warm introductions to investors before Demo Day, for 8 to 12 hours of your week. You own your company, and we take no equity.', FILM_FOUNDER)}
     <section class="section section--pale" id="first-access"><div class="wrap"><div class="contact-layout">
     <div>${head('First-access list', 'Get the link the day applications open.', 'Tell us what you are building. On January 11, 2027 we email you the application link.')}<div style="margin-top:28px">${form('apply', 'Join the first-access list', false, true, { twoCol: true, interest: ['Idea stage', 'Building, pre-revenue', 'Revenue, growing', 'Not sure yet'], interestLabel: 'What stage are you at?', msgLabel: 'What are you building? A sentence or two is perfect.', linkLabel: 'Company or LinkedIn link', redirect: '/thanks-apply' })}</div></div>
     <aside class="contact-aside">
