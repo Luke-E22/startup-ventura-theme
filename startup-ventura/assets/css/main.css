@@ -1630,6 +1630,9 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .film-modal__frame{position:relative;width:min(100%,1120px,calc((100svh - 150px) * 16 / 9))}
 .film-modal__video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--r);background:#05090D;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
 .film-modal__video:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+/* The vertical cut, on a phone held upright (main.js picks it): a 9 by 16 frame as tall as the screen allows. */
+.film-modal--tall .film-modal__frame{width:min(100%,calc((100svh - 110px) * 9 / 16))}
+.film-modal--tall .film-modal__video{aspect-ratio:9/16}
 .film-modal__close{position:absolute;right:0;bottom:calc(100% + 10px);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer;transition:background .18s}
 .film-modal__close:hover{background:rgba(255,255,255,.3)}
 .film-modal__close:focus-visible{outline:2px solid #fff;outline-offset:2px}

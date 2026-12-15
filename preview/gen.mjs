@@ -709,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=95">
+<link rel="stylesheet" href="${A}/css/main.css?v=96">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -720,7 +720,7 @@ ${newsletter}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=56"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=57"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -1292,20 +1292,22 @@ const FILM = { file: `${A}/video/startup-ventura-explainer-v2-720p.mp4`, poster:
 // the founder's side. It plays on /apply, above the first-access form. Hosted and played the same
 // way as FILM: a 720p copy (9.4 MB) from the 1080p master, made with scripts/encode-video.swift.
 // The poster is the frame at 49 seconds. A new cut needs a new file name.
-const FILM_FOUNDER = { file: `${A}/video/startup-ventura-founder-twelve-weeks-v2-720p.mp4`, poster: `${A}/img/film/founder-weeks-poster`, length: '1:06', spoken: '1 minute 6 seconds', title: 'The founder&rsquo;s twelve weeks, a Startup Ventura video' };
+const FILM_FOUNDER = { file: `${A}/video/startup-ventura-founder-twelve-weeks-v2-720p.mp4`, poster: `${A}/img/film/founder-weeks-poster`, tall: `${A}/video/startup-ventura-founder-twelve-weeks-v2-vertical-720p.mp4`, length: '1:06', spoken: '1 minute 6 seconds', title: 'The founder&rsquo;s twelve weeks, a Startup Ventura video' };
 // Three questions (68 seconds, version 2, added 2026-12-14): the three questions to ask a city about
 // its startups (choose, deliver, count) and how Startup Ventura answers them. It plays on the page
 // for cities and the County, where it took the place of FILM. Same hosting and player; a 9.7 MB
 // 720p copy; the poster is the frame at 31 seconds. A new cut needs a new file name.
-const FILM_CITY = { file: `${A}/video/startup-ventura-three-questions-v2-720p.mp4`, poster: `${A}/img/film/three-questions-poster`, length: '1:08', spoken: '1 minute 8 seconds', title: 'Three questions to ask your city, a Startup Ventura video' };
+const FILM_CITY = { file: `${A}/video/startup-ventura-three-questions-v2-720p.mp4`, poster: `${A}/img/film/three-questions-poster`, tall: `${A}/video/startup-ventura-three-questions-v2-vertical-720p.mp4`, length: '1:08', spoken: '1 minute 8 seconds', title: 'Three questions to ask your city, a Startup Ventura video' };
 // The mentor video (63 seconds, version 2, added 2026-12-14): a founder stuck on a problem a mentor
 // solved years ago, and the ways a mentor helps. It plays on /mentor, under the Apply to mentor
 // block. Same hosting and player; an 8.9 MB 720p copy; the poster is the frame at 8.8 seconds.
-const FILM_MENTOR = { file: `${A}/video/startup-ventura-mentor-v2-720p.mp4`, poster: `${A}/img/film/mentor-poster`, length: '1:03', spoken: '1 minute 3 seconds', title: 'Mentoring founders, a Startup Ventura video' };
+const FILM_MENTOR = { file: `${A}/video/startup-ventura-mentor-v2-720p.mp4`, poster: `${A}/img/film/mentor-poster`, tall: `${A}/video/startup-ventura-mentor-v2-vertical-720p.mp4`, length: '1:03', spoken: '1 minute 3 seconds', title: 'Mentoring founders, a Startup Ventura video' };
 const filmPosterSet = (film) => `${film.poster}-640.webp 640w, ${film.poster}-1280.webp 1280w`;
 // loc: the page and place, for click tracking (cta_click, cta_type explainer-video).
-// film: which video (FILM unless one is passed).
-const filmLink = (loc, film = FILM) => `href="${film.file}" data-film="${film.file}" data-film-poster="${film.poster}-1280.webp" data-film-title="${film.title}" data-cta="explainer-video" data-cta-location="${loc}"`;
+// film: which video (FILM unless one is passed). A film with a vertical cut (film.tall, a 720 by
+// 1280 copy, with its poster at <poster>-tall-720.webp) names it in data-film-tall, and the player
+// in main.js plays that one on a phone held upright. The link itself still points at the wide file.
+const filmLink = (loc, film = FILM) => `href="${film.file}" data-film="${film.file}" data-film-poster="${film.poster}-1280.webp"${film.tall ? ` data-film-tall="${film.tall}" data-film-tall-poster="${film.poster}-tall-720.webp"` : ''} data-film-title="${film.title}" data-cta="explainer-video" data-cta-location="${loc}"`;
 const filmPlay = '<span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span>';
 // The poster as a card with a play button.
 const filmCard = (loc, film = FILM) => `<a class="film-card" ${filmLink(loc, film)} aria-label="Play the video, ${film.spoken}"><img src="${film.poster}-1280.webp" srcset="${filmPosterSet(film)}" sizes="(max-width:900px) 92vw, 600px" width="1280" height="720" alt="" loading="lazy" decoding="async">${filmPlay}<span class="film-card__len" aria-hidden="true">${film.length}</span></a>`;

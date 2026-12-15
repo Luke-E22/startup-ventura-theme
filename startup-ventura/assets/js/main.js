@@ -1398,8 +1398,14 @@
 		video.preload = 'auto';
 		video.setAttribute('playsinline', '');
 		video.tabIndex = 0;
-		if (link.getAttribute('data-film-poster')) { video.poster = link.getAttribute('data-film-poster'); }
-		video.src = link.getAttribute('data-film');
+		// A phone held upright gets the vertical cut where the link names one: it fills the
+		// screen, where the wide video would be a strip across the middle.
+		var tall = link.getAttribute('data-film-tall');
+		var upright = !!tall && !!window.matchMedia && window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
+		if (upright) { box.className += ' film-modal--tall'; }
+		var poster = upright ? link.getAttribute('data-film-tall-poster') : link.getAttribute('data-film-poster');
+		if (poster) { video.poster = poster; }
+		video.src = upright ? tall : link.getAttribute('data-film');
 		closeBtn = document.createElement('button');
 		closeBtn.type = 'button';
 		closeBtn.className = 'film-modal__close';
