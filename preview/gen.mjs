@@ -2493,10 +2493,9 @@ const confettiScript = `<script>
     if(parts.length) raf=requestAnimationFrame(tick); else running=false;
   }
   if(reduce) return; // no motion for those who opt out
-  party();
-  setTimeout(party,650); // second wave — really a lot of confetti
+  party(); // one burst (two, 650 ms apart, until 2026-12-14)
   var again=document.getElementById('sv-confetti-again');
-  if(again) again.addEventListener('click',function(){party();setTimeout(party,500);});
+  if(again) again.addEventListener('click',function(){party();});
 })();
 </script>`;
 
