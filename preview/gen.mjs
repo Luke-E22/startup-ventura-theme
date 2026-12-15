@@ -709,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=94">
+<link rel="stylesheet" href="${A}/css/main.css?v=95">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1298,6 +1298,10 @@ const FILM_FOUNDER = { file: `${A}/video/startup-ventura-founder-twelve-weeks-v2
 // for cities and the County, where it took the place of FILM. Same hosting and player; a 9.7 MB
 // 720p copy; the poster is the frame at 31 seconds. A new cut needs a new file name.
 const FILM_CITY = { file: `${A}/video/startup-ventura-three-questions-v2-720p.mp4`, poster: `${A}/img/film/three-questions-poster`, length: '1:08', spoken: '1 minute 8 seconds', title: 'Three questions to ask your city, a Startup Ventura video' };
+// The mentor video (63 seconds, version 2, added 2026-12-14): a founder stuck on a problem a mentor
+// solved years ago, and the ways a mentor helps. It plays on /mentor, under the Apply to mentor
+// block. Same hosting and player; an 8.9 MB 720p copy; the poster is the frame at 8.8 seconds.
+const FILM_MENTOR = { file: `${A}/video/startup-ventura-mentor-v2-720p.mp4`, poster: `${A}/img/film/mentor-poster`, length: '1:03', spoken: '1 minute 3 seconds', title: 'Mentoring founders, a Startup Ventura video' };
 const filmPosterSet = (film) => `${film.poster}-640.webp 640w, ${film.poster}-1280.webp 1280w`;
 // loc: the page and place, for click tracking (cta_click, cta_type explainer-video).
 // film: which video (FILM unless one is passed).
@@ -2477,6 +2481,7 @@ page('mentor.html', {
     <div class="giving-intro mentor-intro"><p class="eyebrow">Mentor</p>${waveRule}<h1 class="display giving__title">Mentor founders building in Ventura County.</h1>
       <p class="lede">Startup Ventura is a 501(c)(3) nonprofit accelerator. The first cohort starts in Spring 2027, and mentor applications are open.</p>
       <div class="mentor-apply"><p class="eyebrow mentor-apply__label">Mentor applications are open</p>${mentorApply('mentor-page', 'btn--blue btn--lg')}<p class="mentor-apply__note">You create a member portal account, then fill in the mentor application there.</p></div>
+      <div class="mentor-film"><p class="eyebrow mentor-film__label">Mentoring, in 63 seconds &middot; video</p>${filmCard('mentor-film-card', FILM_MENTOR)}<p class="mentor-film__note">A founder is stuck on a problem you solved years ago. We put you in the same room.</p></div>
     </div>
     <div class="giving-side mentor-side">
       <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2><p class="giving-card__lede">Not ready to apply? Tell us what you know and we will be in touch.</p>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' }, redirect: '/thanks-mentor' })}</div>
