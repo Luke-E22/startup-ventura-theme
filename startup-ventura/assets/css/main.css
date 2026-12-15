@@ -1631,3 +1631,56 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .film-modal__close:hover{background:rgba(255,255,255,.3)}
 .film-modal__close:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.film-modal,.film-card img,.film-card canvas,.film-card__play{transition:none}}
+
+/* ---------- submit button states (2026-12-14) ----------
+   A form's submit button carries three labels in one grid cell (idle, busy, done), so it
+   keeps the width of its widest label. NF_SCRIPT in gen.mjs sets data-state on the button;
+   with no state, or without JavaScript, the first label shows. */
+.btn .swap{display:grid}
+.btn .swap>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:.5em;opacity:0;transform:translateY(7px);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.btn .swap>[data-for="idle"]{opacity:1;transform:none}
+.btn[data-state="busy"] .swap>[data-for="idle"],.btn[data-state="done"] .swap>[data-for="idle"]{opacity:0;transform:translateY(-7px)}
+.btn[data-state="busy"] .swap>[data-for="busy"],.btn[data-state="done"] .swap>[data-for="done"]{opacity:1;transform:none}
+.btn[data-state="done"] .swap>[data-for="busy"]{transform:translateY(-7px)}
+.btn-spin{width:15px;height:15px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:btn-spin .7s linear infinite}
+@keyframes btn-spin{to{transform:rotate(360deg)}}
+.btn-tick{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* the label names the state now, so the sending button stays at full strength */
+.form button[disabled][data-state="busy"],.newsletter button[disabled][data-state="busy"]{opacity:1;cursor:progress}
+
+/* ---------- press feedback (2026-12-14) ----------
+   Buttons answer the press itself with a quick scale. These rules sit after every hover
+   rule of the same weight, so a pressed button drops its hover lift. A touch screen leaves
+   :hover stuck on the last thing tapped, so the lifts are cancelled where there is no hover. */
+.btn:active,.header-cta__benefit:active,.header-cta__mentor:active,.gi-card:active,.carousel-nav__btn:active,.reel__btn:active,.reel__watch:active{transform:scale(.97);transition-duration:.09s}
+@media (hover:none){
+  .btn:hover,.header-cta__benefit:hover,.header-cta__mentor:hover,.gi-card:hover,.reel__watch:hover{transform:none}
+  .btn:active,.header-cta__benefit:active,.header-cta__mentor:active,.gi-card:active,.reel__watch:active{transform:scale(.97)}
+  .card:hover,.post-card:hover,.board-card:hover,.tier:not(.tier--legacy):hover{transform:none}
+}
+
+/* ---------- tap targets (2026-12-14) ----------
+   Small controls keep their look. Text links get a 44 px hit area from a pseudo-element;
+   the footer lists and the status bar get 44 px rows on touch screens only. */
+.gi-modal__close{top:8px;right:8px;width:44px;height:44px}
+.carousel-nav__dots{gap:20px}
+.carousel-nav__dot{position:relative}
+.carousel-nav__dot::after{content:"";position:absolute;inset:-10px}
+.card__link,.post-card__more,.board-card__details summary,.breadcrumbs a,.portfolio-src{position:relative}
+/* the section after the breadcrumbs is positioned and would cover the lower half of that hit area */
+.breadcrumbs{position:relative;z-index:1}
+.card__link::before,.board-card__details summary::before,.post-card__more::after,.breadcrumbs a::after,.portfolio-src::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+@media (max-width:620px){.header-cta .btn--primary{min-height:44px}}
+@media (pointer:coarse){
+  :root{--status-h:44px}
+  .status-bar__link{padding-block:calc((44px - 1.25em) / 2)}
+  .footer-col ul{gap:0}
+  .footer-col li:not(.footer-hiring) > a{display:inline-flex;align-items:center;min-height:44px}
+  .footer-hiring{margin-top:10px}
+  .footer-hiring a{position:relative}
+  .footer-hiring a::before{content:"";position:absolute;inset:-8px 0}
+  .footer-legal a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media (pointer:coarse) and (max-width:620px){
+  .footer-col--long ul{grid-template-columns:1fr 1fr;column-gap:16px}
+}
