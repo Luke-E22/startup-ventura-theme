@@ -3118,4 +3118,12 @@ ${FAQ_CATEGORIES.map((c) => `### ${c.title}\n${c.items.map(([q, a]) => `- ${faqP
 `;
 fs.writeFileSync(path.join(OUT, 'llms.txt'), llmsTxt);
 
+// IndexNow (added 2026-12-14): a key file at the site root lets us tell Bing, Yandex and the other
+// IndexNow search engines that a page is new or changed, so they crawl it sooner. Google does not
+// use IndexNow. The key is public by design: the search engine fetches this file to check that the
+// request came from the site. It belongs to the OpenSEO project for startupventura.com; submit
+// addresses from there after a push is live. The file holds the key and nothing else.
+const INDEXNOW_KEY = '4ed42a09bff642748357d03b4dd06206';
+fs.writeFileSync(path.join(OUT, INDEXNOW_KEY + '.txt'), INDEXNOW_KEY);
+
 console.log('Generated', fs.readdirSync(OUT).length, 'files into preview/site/ (incl. sitemap.xml, robots.txt, feed.xml)', SEASON ? `| season: ${SEASON}` : '| no season');
