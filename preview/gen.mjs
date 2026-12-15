@@ -2253,7 +2253,10 @@ const jobPostingSchema = (r) => {
     url: `${SITE}/careers`,
     hiringOrganization: { '@type': 'Organization', name: 'Startup Ventura', sameAs: `${SITE}/`, logo: `${SITE}/assets/img/logo.png` },
     jobLocationType: 'TELECOMMUTE',
-    applicantLocationRequirements: { '@type': 'AdministrativeArea', name: 'Ventura County, California' },
+    // Google's job posting rules accept a Country or a State here, nothing smaller. A county
+    // (AdministrativeArea) was reported as an invalid type in Search Console on 2026-12-14, which
+    // kept all three roles out of job results. The page text still names Ventura County.
+    applicantLocationRequirements: { '@type': 'State', name: 'California, USA' },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Ventura', addressRegion: 'CA', addressCountry: 'US' } },
   };
   if (m.min) obj.baseSalary = { '@type': 'MonetaryAmount', currency: 'USD', value: { '@type': 'QuantitativeValue', minValue: m.min, maxValue: m.max, unitText: 'HOUR' } };
