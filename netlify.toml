@@ -134,6 +134,16 @@
   to = "/ecosystem.html"
   status = 200
 
+[[redirects]]
+  from = "/hive-ventura-county"
+  to = "/hive-ventura-county.html"
+  status = 200
+
+[[redirects]]
+  from = "/805-startups"
+  to = "/805-startups.html"
+  status = 200
+
 # Investor inquiry page (indexable; modal + footer) and its thanks page.
 [[redirects]]
   from = "/invest"

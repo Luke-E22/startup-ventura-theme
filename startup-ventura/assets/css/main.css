@@ -1714,3 +1714,23 @@ img.benefit-pop__img:not([src]){visibility:hidden}
     .mobile-menu.is-open > nav{transform:translateY(8px)}
   }
 }
+
+/* ---------- ecosystem profiles (2026-12-14) ----------
+   The long page for one organization in the guide (ECO_PROFILES in gen.mjs), and the link to
+   it from that organization's row in the directory. */
+.eco-item .eco-item__more{margin-top:8px;font-size:14.5px}
+.eco-item__more a{font-weight:600;color:var(--blue)}
+.eco-added{margin-left:8px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.eco-profile{max-width:720px;margin-inline:auto}
+.eco-note{margin-top:10px;font-size:15px;color:var(--muted);line-height:1.5}
+.eco-facts{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:10px 22px;margin:22px 0 0;padding:22px 24px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);font-size:15.5px;line-height:1.45}
+.eco-facts dt{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.eco-facts dd{margin:0;color:var(--ink)}
+@media (max-width:560px){.eco-facts{grid-template-columns:1fr;gap:2px 0;padding:18px 18px 8px}.eco-facts dd{margin-bottom:12px}}
+.eco-profile .entry-content ul,.eco-profile .entry-content ol{padding-left:1.3em}
+.eco-profile .entry-content ul{list-style:disc}
+.eco-profile .entry-content ol{list-style:decimal}
+.eco-profile .entry-content li + li{margin-top:.45em}
+.eco-profile .entry-content .faq__a p{margin:0}
+.eco-sources{font-size:15px}
+.eco-sources a{font-weight:500}

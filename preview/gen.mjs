@@ -709,7 +709,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=92">
+<link rel="stylesheet" href="${A}/css/main.css?v=93">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1539,13 +1539,14 @@ guides.forEach((g) => page(g.file, {
 const ECO_REVIEWED = 'August 2026';
 const ECO_REVIEWED_ISO = '2026-08-29';
 const ECO_CATS = [
-  // Starting minimal by design (Luke, 2026-08-29): 'capital', 'communities',
-  // and 'services' are reserved category keys — add the row here and entries
-  // below as Luke meets and approves more organizations.
+  // Starting minimal by design (Luke, 2026-08-29): 'capital' and 'services' are
+  // reserved category keys — add the row here and entries below as Luke meets and
+  // approves more organizations. 'communities' came into use on 2026-12-14.
   ['accelerators', 'Accelerators &amp; Incubators'],
   ['education', 'Education &amp; Talent'],
   ['government', 'Government &amp; Economic Development'],
   ['coworking', 'Coworking &amp; Spaces'],
+  ['communities', 'Founder Communities'],
 ];
 const ECOSYSTEM = [
   { name: 'Startup Ventura', url: 'program.html', ours: true, cats: ['accelerators'],
@@ -1554,6 +1555,11 @@ const ECOSYSTEM = [
     desc: 'California Lutheran University&rsquo;s startup incubator and coworking community, home of the 14-week IdeaToDo accelerator program.' },
   { name: 'FATHOMWERX', url: 'https://www.fathomwerx.com/', cats: ['accelerators'],
     desc: 'Public-private innovation lab at the Port of Hueneme where companies prototype and test maritime, port, and defense technology.' },
+  // Added 2026-12-14 (Luke asked for both). Each has a long profile page: see ECO_PROFILES.
+  { name: 'HIVE Autonomous Innovation Center', url: 'https://hive.venturacounty.gov/', cats: ['government', 'coworking'], profile: 'hive-ventura-county.html', profileLabel: 'Read our profile of the HIVE', added: 'December 2026',
+    desc: 'The County of Ventura&rsquo;s center for autonomous systems: a coworking and event space at Camarillo Airport and Area 805, a 500-square-mile test range for drones and electric air taxis.' },
+  { name: '805 Startups (Startmada)', url: 'https://www.805startups.com/', cats: ['communities'], profile: '805-startups.html', profileLabel: 'Read our profile of 805 Startups', added: 'December 2026',
+    desc: 'A founder community that has met since 2016 and now uses the name Startmada: a monthly VIP Lunch in the Conejo Valley, mentor office hours and an online community, with Meetup groups for Ventura, Thousand Oaks and Santa Barbara.' },
 
 
   { name: 'Martin V. Smith School of Business &amp; Economics, CSU Channel Islands', url: 'https://business.csuci.edu/', cats: ['education'],
@@ -1641,13 +1647,227 @@ page('ecosystem.html', {
     `<section class="section" id="directory"><div class="wrap">${head('The Ecosystem Today', 'The directory.', 'Every organization below was active and verified as of the review date above. Filter by category, or link straight to a section.')}
     <div id="eco-directory">
     <nav class="eco-toc" aria-label="Directory categories"><a class="eco-pill is-active" href="#directory" data-cat="all" aria-current="true">All</a>${ECO_CATS.map(([k, label]) => `<a class="eco-pill" href="#${k}" data-cat="${k}">${label}</a>`).join('')}</nav>
-    ${ECO_CATS.map(([k, label]) => `<section class="eco-cat" id="${k}"><h2 class="eco-cat__title">${label}</h2><div class="eco-list">${ECOSYSTEM.filter((e) => e.cats.includes(k)).map((e) => `<div class="eco-item"><h3><a href="${e.url}"${e.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${e.name}</a>${e.ours ? '<span class="eco-ours">Our program</span>' : ''}</h3><p>${e.desc}</p></div>`).join('')}</div></section>`).join('')}
+    ${ECO_CATS.map(([k, label]) => `<section class="eco-cat" id="${k}"><h2 class="eco-cat__title">${label}</h2><div class="eco-list">${ECOSYSTEM.filter((e) => e.cats.includes(k)).map((e) => `<div class="eco-item"><h3><a href="${e.url}"${e.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${e.name}</a>${e.ours ? '<span class="eco-ours">Our program</span>' : ''}</h3><p>${e.desc}</p>${e.profile ? `<p class="eco-item__more"><a href="${e.profile}">${e.profileLabel}</a>${e.added ? ` <span class="eco-added">Added and verified ${e.added}</span>` : ''}</p>` : ''}</div>`).join('')}</div></section>`).join('')}
     </div>
     <p style="margin-top:36px" class="eco-reviewed">Missing an organization that belongs here? <a href="mailto:info@startupventura.com?subject=Ecosystem%20guide%20suggestion">Suggest an addition</a> and we will review it.</p>
     </div></section>` +
     ecoPlugIn +
     `<section class="section"><div class="wrap">${headC('Building Here?', 'Start with Startup Ventura.', 'A free accelerator, a workshop series, and a community built to keep Ventura County founders home.')}<div class="btn-row" style="margin-top:8px">${apply('Join the first-access list', 'btn--outline btn--lg')}<a class="btn btn--blue btn--lg" href="program.html">Explore the program</a></div></div></section>`,
 });
+
+// ECOSYSTEM PROFILES (added 2026-12-14, at Luke's ask): one long page for an organization in
+// the guide that people search for by name. Each is a profile written by Startup Ventura, never
+// a stand-in for the organization's own site, and says so under its heading. Editing rules:
+//   - Every statement comes from the organization's own pages or a named, dated source, and the
+//     page lists those sources. Where sources disagree or say nothing, the page says that.
+//   - Prices, member counts and dates carry the month they were read. Re-read them at each
+//     review and update `reviewed`.
+//   - Nothing here claims a partnership with Startup Ventura. Add one only on Luke's word.
+//   - A new profile = an entry here, a `profile:` field on its ECOSYSTEM row, and a pretty
+//     route in netlify.toml.
+const ECO_PROFILES = [
+  {
+    file: 'hive-ventura-county.html', slug: 'hive-ventura-county', crumb: 'The HIVE',
+    orgName: 'HIVE Autonomous Innovation Center', site: 'https://hive.venturacounty.gov/',
+    sameAs: ['https://hive.venturacounty.gov/'],
+    title: 'The HIVE: Ventura County&rsquo;s Autonomous Innovation Center',
+    desc: 'The HIVE Autonomous Innovation Center in Ventura County: coworking at Camarillo Airport, the Area 805 flight test range and Take Flight Fridays.',
+    h1: 'The HIVE Autonomous Innovation Center',
+    lede: 'The County of Ventura&rsquo;s center for autonomous systems: a coworking and event space at Camarillo Airport and Area 805, a 500-square-mile flight test range.',
+    reviewed: 'December 2026', reviewedIso: '2026-12-14',
+    note: 'Startup Ventura wrote this profile for founders. It is not the HIVE&rsquo;s own page, and the HIVE did not review it. The County of Ventura runs the HIVE at <a href="https://hive.venturacounty.gov/" target="_blank" rel="noopener">hive.venturacounty.gov</a>.',
+    facts: [
+      ['Name', 'HIVE Autonomous Innovation Center. The County also writes &ldquo;the HIVE&rdquo; and &ldquo;AIC.&rdquo;'],
+      ['Run by', 'County of Ventura: the Economic Vitality Unit and the Department of Airports'],
+      ['Place', 'Camarillo Airport, Camarillo, California'],
+      ['Focus', 'Autonomous systems, drones, electric air taxis, dual-use and farm technology'],
+      ['For', 'Startups and companies, defense and government partners, schools and workforce groups'],
+      ['Weekly event', 'Take Flight Fridays, a networking series'],
+      ['Website', '<a href="https://hive.venturacounty.gov/" target="_blank" rel="noopener">hive.venturacounty.gov</a>'],
+    ],
+    body: `<h2>The HIVE in brief</h2>
+<p>The HIVE Autonomous Innovation Center is Ventura County&rsquo;s public center for companies that build autonomous systems. The County calls it the county&rsquo;s flagship public-private innovation infrastructure. It connects private companies, defense partners, schools and public agencies so they can develop, test and sell autonomous and dual-use technology.</p>
+<p>The HIVE has two parts. One is a coworking and event space at Camarillo Airport. The other is Area 805, a block of airspace the Federal Aviation Administration (FAA) has authorized for test flights.</p>
+<p>The County states the HIVE&rsquo;s mission as making Ventura County California&rsquo;s leading place for autonomous systems work. The County writes the name in capital letters, and its site does not say what the letters stand for.</p>
+<h2>The coworking and event space</h2>
+<p>The HIVE&rsquo;s workspace is at Camarillo Airport. The County describes it as a shared space for local entrepreneurs and a gathering point for the industry. Networking events, industry workshops and meetups for the defense sector take place there.</p>
+<p>The HIVE&rsquo;s site does not list a street address, hours or desk prices. To ask about working from the space, booking it for an event or partnering with the center, use the contact form on the HIVE&rsquo;s site. The form covers coworking, events, partnerships and Area 805.</p>
+<h2>Area 805, the flight test range</h2>
+<p>Area 805 is 500 square miles of FAA-authorized airspace over Camarillo, Oxnard and the Ventura County coastline. Companies use it to test electric vertical takeoff and landing aircraft, known as eVTOL and planned for air taxi services, and uncrewed aircraft, which most people call drones.</p>
+<p>The Ventura County Department of Airports operates the range through a partnership with the University of Alaska Fairbanks. The HIVE&rsquo;s site gives three steps for a company that wants to fly there:</p>
+<ol>
+<li>Send the County a Concept of Operations, a written plan for the flights. The Area 805 page lists the contacts.</li>
+<li>Once that plan is approved, complete the Certificate of Authorization questionnaire and the Area 805 lease document.</li>
+<li>The County sends the forms to the University of Alaska Fairbanks for final review and approval.</li>
+</ol>
+<p>The site says an FAA Certificate of Authorization for the range took effect on May 6 and gives fall 2026 as the date for full operation. It expects one to three autonomous flights a day. The County&rsquo;s April 2025 announcement put test flights at about 5 percent of daily activity at the airports.</p>
+<h2>Take Flight Fridays and other events</h2>
+<p>Take Flight Fridays is the HIVE&rsquo;s weekly networking series. The HIVE also hosts industry workshops and defense-sector meetups. Its events page says the calendar suits a startup looking for investors as well as an engineer looking for a community.</p>
+<p>The events page on the HIVE&rsquo;s site carries the current calendar and the registration links. The site also has a form for HIVE news and event updates.</p>
+<h2>Naval Base Ventura County and the defense link</h2>
+<p>The HIVE&rsquo;s site ties the center to Naval Base Ventura County, which it describes as the only Navy installation in the world with three warfare centers. Part of the HIVE&rsquo;s role is to let the Navy present specific problems to industry, so a company can build for a need the Navy has named.</p>
+<p>The County&rsquo;s April 2025 announcement named FutureLabs/Fathomwerx as the liaison for technology transfer between private companies and the base. FATHOMWERX, the innovation lab at the Port of Hueneme, has its own entry in <a href="ecosystem.html#accelerators">our guide</a>.</p>
+<h2>Background and funding</h2>
+<p>In April 2025 the County of Ventura announced a $550,000 Catalyst grant from Uplift Central Coast to plan an Advanced Air Mobility Innovation Center at the Camarillo and Oxnard airports, with a 500-square-mile flight test corridor. The grant came from Uplift Central Coast&rsquo;s $9 million Catalyst Predevelopment Funding Program. The County&rsquo;s Economic Vitality Unit received it with the Department of Airports.</p>
+<p>Under that plan, the Economic Vitality Unit manages the center&rsquo;s programming. The Department of Airports provides the facilities and manages airspace testing. The Ventura County Community College District develops career pathways and workforce training. The HIVE&rsquo;s site describes the same pieces today: the workspace at Camarillo Airport and the Area 805 range.</p>
+<p>The site names farming as a use for autonomous technology here and cites a $2.1 billion agricultural industry that covers nearly a quarter of the county&rsquo;s land. It lists the 2026 World Cup, the 2027 Super Bowl and the 2028 Los Angeles Olympics as events that will raise demand for this technology, and notes that Archer Aviation is the official air taxi provider for the 2028 Games.</p>
+<h2>For a founder: four first steps</h2>
+<ul>
+<li><strong>Go to a Take Flight Friday.</strong> You meet the people who run the center and the companies around it. The events page has the next date.</li>
+<li><strong>Ask about the workspace.</strong> Use the contact form to ask about coworking or to book the event space.</li>
+<li><strong>Plan a test flight.</strong> If your company builds aircraft or drones, read the Area 805 page and start your Concept of Operations.</li>
+<li><strong>Sign up for HIVE news.</strong> The form is on the HIVE&rsquo;s site.</li>
+</ul>
+<h2>The HIVE and Startup Ventura</h2>
+<p>The HIVE and Startup Ventura are separate organizations. The County of Ventura runs the HIVE. Startup Ventura is a 501(c)(3) nonprofit that runs a free 12-week accelerator for Ventura County founders, with mentorship, workshops and a Demo Day, and it takes no tuition and no equity.</p>
+<p>A founder who builds autonomous or dual-use technology can use both: the HIVE for workspace, the test range and the defense community, and <a href="program.html">Startup Ventura&rsquo;s program</a> for the accelerator. The first Startup Ventura cohort starts in Spring 2027, and applications open January 11, 2027.</p>`,
+    faq: [
+      ['What is the HIVE in Ventura County?', 'The HIVE Autonomous Innovation Center is the County of Ventura&rsquo;s center for companies that build autonomous systems. It has a coworking and event space at Camarillo Airport and a 500-square-mile flight test range called Area 805.'],
+      ['Where is the HIVE Autonomous Innovation Center?', 'The coworking and event space is at Camarillo Airport in Camarillo, California. The HIVE&rsquo;s site does not list a street address or hours, so use the contact form on hive.venturacounty.gov before you visit.'],
+      ['Who runs the HIVE?', 'The County of Ventura. Under the plan the County announced in April 2025, its Economic Vitality Unit manages the programming and its Department of Airports provides the facilities and manages airspace testing.'],
+      ['What is Area 805?', 'Area 805 is 500 square miles of FAA-authorized airspace over Camarillo, Oxnard and the Ventura County coastline, used to test electric air taxis and drones. The Ventura County Department of Airports operates it through a partnership with the University of Alaska Fairbanks.'],
+      ['How does a company get access to the Area 805 test range?', 'Send the County a Concept of Operations, a written plan for the flights. Once it is approved, complete the Certificate of Authorization questionnaire and the Area 805 lease document. The County then sends the forms to the University of Alaska Fairbanks for final approval. The Area 805 page on the HIVE&rsquo;s site has the forms and contacts.'],
+      ['What are Take Flight Fridays?', 'Take Flight Fridays is the HIVE&rsquo;s weekly networking series at its space at Camarillo Airport. The events page on the HIVE&rsquo;s site lists the dates and registration links.'],
+      ['Does the HIVE offer coworking?', 'Yes. The HIVE has a coworking and event space at Camarillo Airport. Its site does not publish prices or hours, so ask through the contact form.'],
+      ['Is the HIVE part of Startup Ventura?', 'No. The County of Ventura runs the HIVE. Startup Ventura is a separate 501(c)(3) nonprofit that runs a free 12-week accelerator for Ventura County founders.'],
+    ],
+    sources: [
+      ['HIVE Autonomous Innovation Center, home page', 'https://hive.venturacounty.gov/'],
+      ['HIVE, About', 'https://hive.venturacounty.gov/about/'],
+      ['HIVE, Area 805 test range', 'https://hive.venturacounty.gov/area-805-test-range/'],
+      ['HIVE, Events', 'https://hive.venturacounty.gov/events-2/'],
+      ['KEYT News, April 9, 2025: report on the $550,000 Catalyst grant', 'https://keyt.com/news/ventura-county/2025/04/09/ventura-county-secures-550000-grant-to-establish-advanced-air-mobility-innovation-center/'],
+      ['County of Ventura Public Information Office release, in Vertical Magazine, April 14, 2025', 'https://verticalmag.com/press-releases/county-of-ventura-awarded-550000-catalyst-grant-to-establish-advanced-air-mobility-innovation-center/'],
+    ],
+    other: ['805-startups.html', '805 Startups, now Startmada'],
+  },
+  {
+    file: '805-startups.html', slug: '805-startups', crumb: '805 Startups',
+    orgName: 'Startmada (805 Startups)', site: 'https://www.805startups.com/',
+    sameAs: ['https://www.805startups.com/', 'https://www.meetup.com/pro/startmada', 'https://www.linkedin.com/company/805startups'],
+    title: '805 Startups (Now Startmada): Events and Membership',
+    desc: '805 Startups, the founder community for Ventura and Santa Barbara counties, now runs as Startmada: VIP Lunch, mentor office hours, Meetup groups, membership.',
+    h1: '805 Startups, now Startmada',
+    lede: 'A founder community that has met in the 805 since 2016. It now uses the name Startmada, and its lunches, Meetup groups and website still carry the name 805 Startups.',
+    reviewed: 'December 2026', reviewedIso: '2026-12-14',
+    note: 'Startup Ventura wrote this profile for founders. It is not the group&rsquo;s own page, and the group did not review it. Its own site is <a href="https://www.805startups.com/" target="_blank" rel="noopener">805startups.com</a>.',
+    facts: [
+      ['Name', 'Startmada, formerly 805 Startups. Both names are in use.'],
+      ['Since', '2016, according to its site'],
+      ['Office', 'Westlake Village, inside Hub101'],
+      ['Meets', 'Conejo Valley, Ventura, Santa Barbara and the San Fernando Valley, and online'],
+      ['Monthly event', 'The VIP Lunch, on the third Friday'],
+      ['Organizer', 'Gary Livingston'],
+      ['Website', '<a href="https://www.805startups.com/" target="_blank" rel="noopener">805startups.com</a>'],
+    ],
+    body: `<h2>805 Startups in brief</h2>
+<p>805 Startups is a community for founders, mentors, investors and the people who work with them. The name comes from 805, the telephone area code that Ventura and Santa Barbara counties share. Its site says it has run since 2016.</p>
+<p>The group describes itself as a professional community that offers in-person and online support and connects peers and mentors across Southern California.</p>
+<h2>Two names: 805 Startups and Startmada</h2>
+<p>The group now calls itself Startmada. Its Meetup network page gives the reason in one line: 805 Startups rebranded to reflect its growth beyond the 805 region. None of the pages we read gives a date for the change.</p>
+<p>Both names are in use. The website is still 805startups.com. The monthly lunch is still listed as the 805 Startups VIP Lunch. The Meetup groups carry both names, as in &ldquo;Startmada - Ventura Region (805 Startups).&rdquo; A search for either name leads to the same organization.</p>
+<h2>Events</h2>
+<p>The VIP Lunch takes place once a month, on the third Friday, and includes food and drinks. The count had reached 88 by November 2026: lunch number 88 took place on Friday, November 20, at noon in Westlake Village.</p>
+<p>The group&rsquo;s calendar also lists:</p>
+<ul>
+<li>Office hours with mentors, online and in person</li>
+<li>Tech Thirsty Tuesday, an evening meetup at The Stonehaus in Westlake Village</li>
+<li>Workshops, speaker panels and fireside chats</li>
+<li>Weekend incubators and innovation and growth fairs</li>
+</ul>
+<p>Its site says in-person events run across Santa Barbara, Ventura and Los Angeles counties. The Meetup pages also list events run by other organizers, which the group marks as third-party events.</p>
+<h2>Meetup groups</h2>
+<p>Startmada&rsquo;s Meetup network page shows 11 groups. These four showed the following member counts on December 14, 2026:</p>
+<ul>
+<li>Thousand Oaks and Simi Valley: 2,265 members</li>
+<li>San Fernando Valley: 1,833 members</li>
+<li>Santa Barbara: 1,463 members</li>
+<li>Ventura: 1,244 members</li>
+</ul>
+<h2>The online community</h2>
+<p>The group holds its online events on its own community site. Its home page lists a mentorship program, virtual workshops and office hours, a member directory, a space where members promote their work, and help with fundraising and deal flow.</p>
+<h2>Membership</h2>
+<p>Membership is paid and comes in two kinds. Online memberships give discounts on event tickets. Lunch Club memberships include tickets to the monthly VIP Lunch.</p>
+<p>In December 2026 the group&rsquo;s membership page listed online plans at $5 and $10 a month and Lunch Club plans from $35 a month. Its Meetup pages mention a 60-day free trial for supporters and a lower starting price, so check the membership page for the current plans.</p>
+<h2>Mentors, sponsors and partners</h2>
+<p>Mentors volunteer. The group&rsquo;s home page asks a mentor for 90 minutes a quarter, and its mentor page lists a workshop, a group office hour and a peer support meeting each quarter.</p>
+<p>The Meetup pages name four sponsors: Stradling Law, California Lutheran University, Hub101 and SoCal IP. A company can sponsor the VIP Lunch or the online events as an industry partner.</p>
+<h2>People and place</h2>
+<p>Gary Livingston organizes the Meetup groups. A testimonial on the group&rsquo;s site credits Alon Goren and Gary Livingston with founding it.</p>
+<p>The group lists its office at 31416 Agoura Road, #105, in Westlake Village, inside Hub101. Hub101 is California Lutheran University&rsquo;s startup incubator and has its own entry in <a href="ecosystem.html#accelerators">our guide</a>.</p>
+<h2>For a founder: four first steps</h2>
+<ul>
+<li><strong>Join the Meetup group nearest you.</strong> That puts the calendar in front of you.</li>
+<li><strong>Go to a VIP Lunch.</strong> It is on the third Friday of the month in the Conejo Valley.</li>
+<li><strong>Book an office hour.</strong> Mentors hold them online and in person.</li>
+<li><strong>Offer your time.</strong> The site has a page for mentors and a page for industry partners.</li>
+</ul>
+<h2>805 Startups and Startup Ventura</h2>
+<p>805 Startups and Startup Ventura are separate organizations. 805 Startups, now Startmada, is a membership community that holds events through the year and connects founders with peers and mentors.</p>
+<p>Startup Ventura is a 501(c)(3) nonprofit that runs a free 12-week accelerator for Ventura County founders, with mentorship, workshops and a Demo Day, and it takes no tuition and no equity. A founder can use both. The first <a href="program.html">Startup Ventura cohort</a> starts in Spring 2027, and applications open January 11, 2027.</p>`,
+    faq: [
+      ['Is 805 Startups now Startmada?', 'Yes. The group&rsquo;s Meetup network page says 805 Startups rebranded as Startmada to reflect its growth beyond the 805 region. Both names are still in use: the website is 805startups.com and the monthly lunch is listed as the 805 Startups VIP Lunch.'],
+      ['What is 805 Startups?', '805 Startups is a community for founders and mentors that has run since 2016, according to its site. It holds a monthly VIP Lunch, mentor office hours, workshops and online events, and it now uses the name Startmada.'],
+      ['When is the 805 Startups VIP Lunch?', 'Once a month, on the third Friday, in the Conejo Valley. Lunch number 88 took place on Friday, November 20, 2026, at noon in Westlake Village. The group&rsquo;s Meetup and Eventbrite pages list the next date and tickets.'],
+      ['Where is 805 Startups based?', 'The group lists its office at 31416 Agoura Road, #105, in Westlake Village, inside Hub101. Its events run across Santa Barbara, Ventura and Los Angeles counties and online.'],
+      ['How much does 805 Startups membership cost?', 'In December 2026 the group&rsquo;s membership page listed online plans at $5 and $10 a month and Lunch Club plans from $35 a month. Its Meetup pages mention a 60-day free trial and a lower starting price, so check the membership page for current plans.'],
+      ['Does 805 Startups have a group in Ventura?', 'Yes. The Meetup group &ldquo;Startmada - Ventura Region (805 Startups)&rdquo; showed 1,244 members on December 14, 2026. There are also groups for Thousand Oaks and Simi Valley, Santa Barbara and the San Fernando Valley.'],
+      ['How do I become a mentor with 805 Startups?', 'The group&rsquo;s site has a mentor page. Its home page asks a mentor for 90 minutes a quarter, and the mentor page lists a workshop, a group office hour and a peer support meeting each quarter.'],
+      ['Is 805 Startups part of Startup Ventura?', 'No. They are separate organizations. 805 Startups, now Startmada, is a membership community. Startup Ventura is a 501(c)(3) nonprofit that runs a free 12-week accelerator for Ventura County founders.'],
+    ],
+    sources: [
+      ['805 Startups, home page', 'https://www.805startups.com/'],
+      ['805 Startups, membership packages', 'https://www.805startups.com/membership-packages/'],
+      ['805 Startups, mentor page', 'https://www.805startups.com/beamentor'],
+      ['805 Startups, industry partner page', 'https://www.805startups.com/beapartner/'],
+      ['Startmada network on Meetup', 'https://www.meetup.com/pro/startmada'],
+      ['Meetup: Startmada - TO &amp; Simi Valley Region (805 Startups)', 'https://www.meetup.com/805-startups/'],
+      ['Meetup: Startmada - Ventura Region (805 Startups)', 'https://www.meetup.com/startmadaventura/'],
+      ['Meetup: Startmada - Santa Barbara Region (805 Startups)', 'https://www.meetup.com/startmadasb'],
+      ['Meetup: Startmada - San Fernando Valley Region (805 Startups)', 'https://www.meetup.com/startmadasfv/'],
+      ['Eventbrite: Startmada (formerly 805 Startups)', 'https://www.eventbrite.com/o/805-startups-9235202035'],
+    ],
+    other: ['hive-ventura-county.html', 'The HIVE Autonomous Innovation Center'],
+  },
+];
+const ecoPlain = (s) => s.replace(/<[^>]+>/g, '').replace(/&rsquo;/g, '’').replace(/&ldquo;/g, '“').replace(/&rdquo;/g, '”').replace(/&amp;/g, '&').replace(/&nearr;/g, '').replace(/\s+/g, ' ').trim();
+ECO_PROFILES.forEach((p) => page(p.file, {
+  title: p.title,
+  desc: p.desc,
+  canonical: `${SITE}/${p.slug}`,
+  ogType: 'article',
+  crumbsTrail: [['Home', 'index.html'], ['Ecosystem Guide', 'ecosystem.html'], [p.crumb, '']],
+  jsonld: [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: ecoPlain(p.title), description: ecoPlain(p.desc),
+      datePublished: '2026-12-14', dateModified: p.reviewedIso,
+      about: { '@type': 'Organization', name: p.orgName, url: p.site, sameAs: p.sameAs },
+      author: { '@type': 'Organization', name: 'Startup Ventura', url: `${SITE}/` },
+      publisher: { '@type': 'Organization', name: 'Startup Ventura', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo-mark.png` } },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}/${p.slug}` },
+      isPartOf: { '@type': 'WebPage', '@id': `${ECO_URL}#webpage` } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Ecosystem Guide', item: ECO_URL },
+      { '@type': 'ListItem', position: 3, name: p.crumb, item: `${SITE}/${p.slug}` } ] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: ecoPlain(q), acceptedAnswer: { '@type': 'Answer', text: ecoPlain(a) } })) },
+  ],
+  body: pageHead('Ecosystem Guide', p.h1, p.lede, true) +
+    `<section class="section" style="padding-top:0"><div class="wrap wrap--narrow"><div class="eco-profile">
+    <p class="eco-reviewed">Reviewed: ${p.reviewed} &middot; <a href="ecosystem.html#directory">Back to the guide</a> &middot; <a href="${p.site}" target="_blank" rel="noopener">Official site &nearr;</a></p>
+    <p class="eco-note">${p.note}</p>
+    <dl class="eco-facts">${p.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <div class="entry-content">${p.body}
+<h2 id="questions">Questions people ask</h2>
+<div class="faq">${p.faq.map(([q, a]) => `<details class="faq__item"><summary class="faq__q">${q}</summary><div class="faq__a"><p>${a}</p></div></details>`).join('')}</div>
+<h2 id="sources">Sources</h2>
+<p>We read these pages in ${p.reviewed}. Each statement above comes from one of them.</p>
+<ul class="eco-sources">${p.sources.map(([label, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${label}</a></li>`).join('')}</ul>
+<p class="eco-reviewed">Something out of date? <a href="mailto:info@startupventura.com?subject=Ecosystem%20guide%20correction">Send a correction</a>. Also in the guide: <a href="${p.other[0]}">${p.other[1]}</a>.</p>
+    </div>
+    </div></div></section>` +
+    `<section class="section section--pale"><div class="wrap">${headC('Building Here?', 'Start with Startup Ventura.', 'A free accelerator, a workshop series, and a community built to keep Ventura County founders home.')}<div class="btn-row" style="margin-top:8px">${apply('Join the first-access list', 'btn--outline btn--lg')}<a class="btn btn--blue btn--lg" href="ecosystem.html">See the full guide</a></div></div></section>`,
+}));
 
 page('why-ventura-county.html', {
   title: 'Why Ventura County', crumbsTrail: [['Home', 'index.html'], ['Why Ventura County', '']],
@@ -2880,6 +3100,8 @@ Startup Ventura was founded in 2025 by Luke Erickson, who serves as Executive Di
 - [Why Ventura County](${SITE}/why-ventura-county): the problem Startup Ventura solves
 - [Invest in Founders](${SITE}/invest): Demo Day invitations and introductions to cohort companies for angels, funds, and family offices (the nonprofit itself does not sell equity)
 - [Ventura County Startup Ecosystem Guide](${SITE}/ecosystem): verified directory of accelerators, capital, education, government, coworking, and communities
+- [The HIVE Autonomous Innovation Center](${SITE}/hive-ventura-county): profile of the County of Ventura center at Camarillo Airport and the Area 805 flight test range
+- [805 Startups, now Startmada](${SITE}/805-startups): profile of the founder community, its VIP Lunch, Meetup groups and membership
 - [Impact](${SITE}/impact): traction and where donations go
 - [Give](${SITE}/give): donate to fund the cohort (tax-deductible)
 - [Partner](${SITE}/partner): sponsorship and public/foundation partnership
