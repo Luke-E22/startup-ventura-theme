@@ -106,7 +106,7 @@ a{color:inherit}
   .gs--b .gs-screen[data-screen="welcome"] .gs-lead{max-width:none}
 }
 /* a phone held sideways, or a short window */
-@media (max-height:520px){.gs-top{min-height:60px;padding-block:8px}.gs-screen{justify-content:flex-start}.gs--b .gs-screen[data-screen="welcome"]{padding-top:12px}.gs-tile{min-height:72px}}
+@media (max-height:520px){.gs-photo{display:none}.gs-top{min-height:60px;padding-block:8px}.gs-screen{justify-content:flex-start}.gs--b .gs-screen[data-screen="welcome"]{padding-top:12px}.gs-tile{min-height:72px}}
 @media (max-height:520px) and (min-width:600px){.gs-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.gs-tiles--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- motion ---------- */
