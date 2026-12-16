@@ -692,13 +692,11 @@ ${TURNSTILE_SITE_KEY ? `<div class="newsletter__turnstile">${turnstileWidget('da
 <p class="form__status" role="status" aria-live="polite"></p></form>
 </div></section>`;
 
-const page = (file, { title, titleExact, overHero = false, body, crumbsTrail, desc, canonical, ogType = 'website', ogImage, jsonld, robots, article }) => {
+const page = (file, { title, titleExact, overHero = false, body, crumbsTrail, desc, canonical, ogType = 'website', ogImage, jsonld, robots, article, stage = false }) => {
   // titleExact: the whole <title>, with no site suffix (the event page sets its own).
   // Brand suffix only when it fits Google's ~60-character title display; long
   // headlines (news posts, guides) carry the title alone so the words that
   // matter are not truncated.
-  // On the Give page every Give button opens Zeffy (elsewhere they lead to this page).
-  if (file === 'give.html') body = body.replace(/(<a class="btn btn--give[^"]*") href="give\.html"/g, (m, a) => `${a} ${GIVE_ZEFFY_ATTRS}`);
   const fullTitle = titleExact || (`${title} | Startup Ventura`.length <= 60 ? `${title} | Startup Ventura` : title);
   // Every page gets a canonical: the home root, an explicit pretty route, or its real .html URL.
   const canon = canonical || (file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`);
@@ -708,6 +706,27 @@ const page = (file, { title, titleExact, overHero = false, body, crumbsTrail, de
   const allJsonld = [ORG_SCHEMA].concat(jsonld ? [].concat(jsonld) : []);
   const seo = seoHead({ title: fullTitle, desc: metaDesc, canonical: canon, ogType, ogImage, jsonld: allJsonld, robots, article });
   const newsletter = (robots || '').includes('noindex') || NEWSLETTER_HIDE.test(file) ? '' : newsletterBlock();
+  // stage: the guided Give page. Same head (title, description, canonical, structured data, feed,
+  // analytics) and the same main.js for click tracking and campaign tags, with its own stylesheet
+  // and none of the site's header, footer, newsletter or pop-ups.
+  if (stage) {
+    fs.writeFileSync(path.join(OUT, file), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${fullTitle}</title>
+${seo}<meta name="theme-color" content="#0E181E">
+<link rel="preload" href="${A}/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${A}/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="${A}/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
+<link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
+<link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
+<link rel="stylesheet" href="${A}/css/give-stage.css?v=1">
+<script>document.documentElement.className='js'</script>${analyticsHead()}</head>
+<body>
+${analyticsBody()}${body}
+<script src="${A}/js/give-stage.js?v=1"></script>
+<script src="${A}/js/main.js?v=57"></script>
+</body></html>`);
+    return;
+  }
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${fullTitle}</title>
 ${seo}<link rel="preload" href="${A}/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${A}/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -1928,13 +1947,48 @@ page('impact.html', {
     ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner'),
 });
 
-// GIVE
-page('give.html', {
-  title: 'Give', crumbsTrail: [['Home', 'index.html'], ['Give', '']],
-  body: `<section class="section section--navy give-top">${HOLIDAY ? seasonLights() : ''}<div class="wrap"><div class="give-hero"><div class="give-hero__copy">${SEASON === 'christmas' ? `<p class="eyebrow season-eyebrow">${SEASON_GIVE.eyebrow}</p>${waveRule}` : ''}<h1 class="display">Fund Startup Ventura's inaugural founder cohort.</h1><p class="lede">Your gift pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p>${SEASON === 'christmas' ? `<p class="season-line">${SEASON_GIVE.line}</p>` : ''}${give('give-hero', 'btn--lg', 'Opens Zeffy, our donation processor, in a new tab.', 'Give', true)}</div><div class="give-hero__side">${eventPhoto('laughing', { cls: 'give-hero__photo' })}<ul class="trust"><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure payment</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>501(c)(3) nonprofit</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>EIN 39-2204612</span></li></ul><div style="margin-top:26px">${candidSeal('give-seal')}</div></div></div></div></section>
-  <section class="section section--tight"><div class="wrap">${head("Founder's Circle", 'Lead the inaugural cohort.', 'Recognition tiers for the donors and partners who fund the Spring 2027 cohort. Each tier includes everything below it.')}${tierGrid()}<p class="measure" style="margin-top:36px;margin-inline:auto"><strong>What we report to donors.</strong> Founders served, companies launched, jobs created, follow-on capital raised, and founders who remain in Ventura County, published once a year starting with the Spring 2027 cohort. Your gift sits alongside funding approved by the City of Ventura and a $10,000 grant from The Foundation of Ventura County Credit Union. Startup Ventura is a 501(c)(3) public charity founded in 2025. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.</p><p class="center muted" style="margin-top:20px">To talk about a gift, contact Luke Erickson, Executive Director, at <a href="mailto:luke@startupventura.com">luke@startupventura.com</a>.</p></div></section>` +
-    ctaBand('Back the founders in the Spring 2027 cohort.', 'none'),
-});
+// GIVE: the guided page (2026-12-15). A dark stage with one question a screen, in the keynote look;
+// Luke picked the version with the benefit photo. It has its own stylesheet and script
+// (give-stage.css, give-stage.js) and its own shell (page() with stage: true): no site header,
+// footer, newsletter or pop-up. Each screen is a section with its own address, /give#ways and so on.
+// Without JavaScript every screen shows in order. Rules for editing it:
+//   - Coral (gs-btn--give, gs-tile--give) is for giving money, and nothing else.
+//   - Two choices at most before a donation form. That is why the two card buttons sit on #ways.
+//   - Real donation links carry data-cta="give". Steps inside the page carry data-cta="give-step",
+//     so the count of clicks to a donation form stays what it was.
+//   - The levels come from `tiers`, as on /partner-foundations. Legacy has no form button: $25,000 is
+//     above the limits of both Zeffy and Stripe.
+const gsArrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const gsTile = (t, d, href, loc, cls = '') => `<li><a class="gs-tile${cls}" href="${href}" data-cta="give-step" data-cta-location="${loc}"><b>${t}</b><span>${d}</span>${gsArrow}</a></li>`;
+const gsOut = (label, href, loc, cls = 'gs-btn gs-btn--give') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener" data-cta="give" data-cta-location="${loc}">${label}<span class="gs-sr"> (opens in a new tab)</span></a>`;
+const gsNow = (loc) => `<a class="gs-btn gs-btn--give" href="#ways" data-cta="give-step" data-cta-location="${loc}">Give now</a>`;
+const gsLuke = '<a href="mailto:luke@startupventura.com">luke@startupventura.com</a>';
+const GS_ZEFFY_NOTE = 'Opens Zeffy, our donation processor, in a new tab. Zeffy suggests an optional contribution to itself at checkout, which you can change.';
+// id: its address. up: the screen Back falls back to when there is no earlier screen in this visit.
+const gsScreen = (id, up, title, inner, { lead = '', long = false, h = 2 } = {}) => `<section class="gs-screen${long ? ' gs-screen--long' : ''}" data-screen="${id}" data-up="${up}" aria-labelledby="gs-${id}">
+  <div class="gs-head"><h${h} class="gs-h${h === 2 ? ' gs-h--q' : ''}" id="gs-${id}" tabindex="-1">${title}</h${h}>${lead ? `<p class="gs-lead">${lead}</p>` : ''}</div>
+  ${inner}
+</section>`;
+const gsLevels = (who) => `<div class="gs-levels">${tiers.map(([n, a, legacy, bs]) => { const key = `tier-${n.toLowerCase()}${who === 'business' ? '-business' : ''}`; return `<article class="gs-level${legacy ? ' gs-level--top' : ''}"><h3>${n}</h3><p class="gs-amount">${a}</p><ul>${bs.map((b) => `<li${b.startsWith('Everything') ? ' class="is-all"' : ''}>${b}</li>`).join('')}</ul><div class="gs-level__go">${legacy ? `<a class="gs-btn gs-btn--quiet" href="mailto:luke@startupventura.com?subject=${encodeURIComponent(`${n} gift to Startup Ventura`)}" data-cta="give-step" data-cta-location="${key}-talk">Talk with Luke about this level</a>` : `${gsOut('Give at this level', ZEFFY, key)}${gsOut(`Give ${a} by card`, STRIPE_GIVE, `${key}-card`, 'gs-link')}`}</div></article>`; }).join('')}</div>
+  <div class="gs-notes"><p><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. It suggests an optional contribution to itself, which you can change. The card link opens our Stripe donation page, where you type the amount.</p><p><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>${who === 'business' ? `<p><strong>For organizations.</strong> Read <a href="partner.html">how partners work with us</a> or <a href="partner-foundations.html">the case for foundations and corporate giving</a>, or write to Luke Erickson, Executive Director, at ${gsLuke}.</p>` : `<p><strong>Questions?</strong> Write to Luke Erickson, Executive Director, at ${gsLuke}.</p>`}<p><strong>Gifts of any size are welcome.</strong> <a href="#ways" data-cta="give-step" data-cta-location="${who}-any-size">Choose how to give</a>.</p></div>`;
+const giveStage = () => `<div class="gs" data-at="welcome">
+<figure class="gs-photo"><img src="${A}/img/event/benefit-2026-01-1086.webp" srcset="${A}/img/event/benefit-2026-01-640.webp 640w, ${A}/img/event/benefit-2026-01-1086.webp 1086w" sizes="(max-width:820px) 100vw, 64vw" width="1086" height="724" alt="${EVENT_PHOTOS.laughing[1]}" fetchpriority="high"><figcaption>${EVENT_CAPTION}</figcaption></figure>
+<header class="gs-top"><a class="gs-logo" href="index.html"><img src="${A}/img/logo-white-notag.png" alt="Startup Ventura, home"></a><div class="gs-top__end"><a class="gs-ctl" href="#welcome" data-back hidden>Back</a><a class="gs-ctl gs-ctl--x" href="index.html" data-close aria-label="Close and leave the Give page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div></header>
+<main class="gs-main" id="main">
+${gsScreen('welcome', '', 'Thank you for considering <span class="gs-grad">a gift.</span>', `<ul class="gs-tiles">${gsTile('Give now', 'Card, check or donor-advised fund', '#ways', 'welcome-give-now', ' gs-tile--give')}${gsTile('See giving levels', 'From $1,000 to $25,000', '#levels', 'welcome-levels')}${gsTile('Learn what we do', 'Our program and our impact', '#learn', 'welcome-learn')}</ul>
+  <div class="gs-foot"><p class="gs-straight">${gsOut('Go straight to the donation form', ZEFFY, 'give-straight', 'gs-link')} <span>Opens Zeffy, our donation processor, in a new tab.</span></p><p class="gs-small">501(c)(3) nonprofit. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.${HOLIDAY ? ` <span data-until="${HOLIDAY_UNTIL_MS}">Gifts made by December 31 count toward this tax year.</span>` : ''}</p></div>`, { h: 1, lead: 'Startup Ventura helps founders build their companies in Ventura County. What would you like to do?' })}
+${gsScreen('ways', 'welcome', 'How would you like to give?', `<div class="gs-card"><h3>Credit card</h3><div class="gs-card__pair"><div>${gsOut('Under $1,000', ZEFFY, 'ways-card-zeffy')}<p>Opens Zeffy. It charges us nothing, and suggests an optional contribution to itself that you can change.</p></div><div>${gsOut('$1,000 to $10,000', STRIPE_GIVE, 'ways-card-stripe')}<p>Opens Stripe, where you type the amount. It keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift.</p></div></div><p class="gs-card__more">Each opens in a new tab, and you receive a tax receipt either way. For a card gift above $10,000, write to Luke Erickson, Executive Director, at ${gsLuke}.</p></div>
+  <ul class="gs-tiles">${gsTile('Donor-advised fund', 'Gifts of $1,000 or more', '#fund', 'ways-fund')}${gsTile('Check', 'By mail', '#check', 'ways-check')}${gsTile('Another way', 'Bank transfer, stock or an employer match', '#other', 'ways-other')}</ul>`)}
+${gsScreen('fund', 'ways', 'Give from your donor-advised fund.', `<div class="gs-panel"><p>Recommend a grant of $1,000 or more to:</p><dl class="gs-facts"><dt>Legal name</dt><dd>Startup Ventura</dd><dt>EIN</dt><dd>39-2204612</dd></dl><p>You can also start on our Zeffy form. Enter $1,000 or more, then choose Donor-advised fund.</p><p class="gs-act">${gsOut('Open the Zeffy form', ZEFFY, 'fund-zeffy')}</p><p class="gs-small">${GS_ZEFFY_NOTE}</p></div>`)}
+${gsScreen('check', 'ways', 'Give by check.', `<div class="gs-panel"><dl class="gs-facts"><dt>Payable to</dt><dd>Startup Ventura</dd><dt>Mail to</dt><dd><address>Startup Ventura<br>101 N Ashwood Ave, Apt 1012<br>Ventura, CA 93003</address></dd></dl><p>Include your name and email address with the check. Questions? Write to Luke Erickson, Executive Director, at ${gsLuke}.</p></div>`)}
+${gsScreen('other', 'ways', 'Another way to give.', `<div class="gs-panel"><h3>Bank transfer</h3><p>Our Zeffy form takes gifts from a US bank account. Enter your amount, then choose the bank option.</p><p class="gs-act">${gsOut('Open the Zeffy form', ZEFFY, 'other-bank-zeffy')}</p><p class="gs-small">${GS_ZEFFY_NOTE}</p><h3>Stock</h3><p>Write to Luke Erickson, Executive Director, at ${gsLuke} before you transfer any shares.</p><h3>Employer match</h3><p>Ask your employer whether it matches charitable gifts. Our legal name is Startup Ventura, and our EIN is 39-2204612.</p></div>`)}
+${gsScreen('levels', 'welcome', 'Who is this gift from?', `<ul class="gs-tiles gs-tiles--2">${gsTile('Me or my family', 'Recognition for a personal gift', '#for-me', 'levels-me')}${gsTile('A business or foundation', 'Recognition for an organization', '#for-business', 'levels-business')}</ul>`)}
+${gsScreen('for-me', 'levels', 'Lead the inaugural cohort.', gsLevels('me'), { long: true, lead: 'The Founder&rsquo;s Circle recognizes the people who fund the Spring 2027 cohort. Each level includes everything before it.' })}
+${gsScreen('for-business', 'levels', 'Put your organization behind the inaugural cohort.', gsLevels('business'), { long: true, lead: 'The Founder&rsquo;s Circle recognizes the companies and foundations that fund the Spring 2027 cohort. Your logo joins the donor wall at Principal and the Demo Day signage at Visionary.' })}
+${gsScreen('learn', 'welcome', 'What would you like to know?', `<ul class="gs-tiles">${gsTile('Our impact', 'Funding to date and what we will report', 'impact.html', 'learn-impact')}${gsTile('The program', 'The accelerator and the workshops', 'program.html', 'learn-program')}${gsTile('Where your gift goes', 'What you pay for', '#gift', 'learn-gift')}</ul><p class="gs-act">${gsNow('learn-give-now')}</p>`)}
+${gsScreen('gift', 'learn', 'Your gift funds our <span class="gs-grad">inaugural founder cohort.</span>', `<div class="gs-panel gs-panel--plain"><p class="gs-lead">It pays for the Spring 2027 cohort: mentors, workshops, Demo Day and the staff who run them.</p><p><strong>What we report to donors.</strong> Founders served, companies launched, jobs created, follow-on capital raised, and founders who remain in Ventura County, published once a year starting with the Spring 2027 cohort.</p><p>Your gift sits alongside funding approved by the City of Ventura and a $10,000 grant from The Foundation of Ventura County Credit Union. Candid awarded Startup Ventura its 2026 Platinum Seal of Transparency.</p><p class="gs-act">${gsNow('gift-give-now')}</p></div>`)}
+</main></div>`;
+page('give.html', { title: 'Give', stage: true, body: giveStage() });
 
 // DONOR WALL — data-driven recognition page (linked from the footer Explore list
 // only, intentionally not in the top nav). To add a donor: one quoted name in the
@@ -2420,7 +2474,7 @@ page('giving.html', {
     </div>
     <div class="giving-side">
       <div class="contact-card giving-card"><h2 class="giving-card__title">Start a conversation</h2>${form('giving', 'Start a conversation', true, true, { orgOptional: true, interest: ['An individual gift', 'A corporate sponsorship', 'A foundation or grant', 'An in-kind gift or service', 'Not sure yet'], interestLabel: 'I am interested in', interestRequired: true, msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Giving inquiry', source: 'giving page' }, ga: { event: 'giving_inquiry', param: 'interest_type', field: 'interest' } })}</div>
-      <div class="giving-now"><h2 class="giving-now__title">Ready to give now?</h2><div class="giving-now__row"><a class="btn btn--outline" id="giving-give-now" href="${ZEFFY}" target="_blank" rel="noopener">Give now</a><a class="giving-now__link" href="give.html">See recognition levels</a></div></div>
+      <div class="giving-now"><h2 class="giving-now__title">Ready to give now?</h2><div class="giving-now__row"><a class="btn btn--outline" id="giving-give-now" href="${ZEFFY}" target="_blank" rel="noopener">Give now</a><a class="giving-now__link" href="give.html#levels">See recognition levels</a></div></div>
     </div>
   </div></div></section>
   <script>(function(){var a=document.getElementById('giving-give-now');if(!a){return;}a.addEventListener('click',function(){try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'give_now_click'});if(window.gtag){gtag('event','give_now_click');}}catch(e){}});})();</script>`,
