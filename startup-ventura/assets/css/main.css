@@ -1749,3 +1749,4 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .tier__card{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;font-size:15px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .tier__card:hover{color:var(--blue-deep)}
 .tier-note{max-width:68ch;margin:26px auto 0;text-align:center;font-size:15.5px;line-height:1.55;color:var(--muted)}
+.tier-note--fees{margin-top:10px}

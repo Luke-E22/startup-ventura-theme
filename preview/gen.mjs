@@ -56,6 +56,8 @@ const ZEFFY = 'https://www.zeffy.com/donation-form/donate-to-startup-ventura';
 // /thank-you from here, so it does not fire the donate event.
 const STRIPE_GIVE = 'https://donate.stripe.com/bJe4gzb2b2iq7lE3084gg03';
 const STRIPE_MAX = 10000;
+// The fee stated under the levels was read from this account's own charges on 2026-12-15 (2.2% plus
+// 30 cents; one card cost 3.5%, so the page says "most"). Recheck it if Stripe changes its rates.
 const GIVE_ZEFFY_ATTRS = `href="${ZEFFY}" target="_blank" rel="noopener"`;
 
 // Year-end giving accents (2026-12-13, Luke): through December 31 the Give buttons wear a gold
@@ -716,7 +718,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=98">
+<link rel="stylesheet" href="${A}/css/main.css?v=99">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -740,7 +742,7 @@ const tiers = [
   ['Visionary', '$10,000', false, ['Everything in Principal, plus:', 'Logo on Demo Day signage', 'Reserved seating and recognition at the annual benefit', 'Quarterly program updates', 'Invitation to the founder and mentor mixer']],
   ['Legacy', '$25,000', true, ['Everything in Visionary, plus:', 'Presenting recognition for the inaugural Spring 2027 cohort', 'Premier logo placement on the homepage and donor wall', 'A recognition moment and reserved table at the annual benefit', 'A private dinner with the founder cohort and board', 'Reserved seats at Demo Day']],
 ];
-const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level', true)}${+a.replace(/[$,]/g, '') <= STRIPE_MAX ? `<a class="tier__card" href="${STRIPE_GIVE}" target="_blank" rel="noopener" data-cta="give" data-cta-location="tier-${n.toLowerCase()}-card">Give ${a} by card</a>` : ''}</div></article>`).join('')}</div><p class="tier-note"><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. The card link opens our Stripe donation page, where you type the amount.</p>`;
+const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level', true)}${+a.replace(/[$,]/g, '') <= STRIPE_MAX ? `<a class="tier__card" href="${STRIPE_GIVE}" target="_blank" rel="noopener" data-cta="give" data-cta-location="tier-${n.toLowerCase()}-card">Give ${a} by card</a>` : ''}</div></article>`).join('')}</div><p class="tier-note"><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. The card link opens our Stripe donation page, where you type the amount.</p><p class="tier-note tier-note--fees"><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>`;
 
 // Luke's bio was two sentences until 2026-12-14. Every fact in the longer one already appears on
 // lukeerickson.html and in the July 1, 2026 announcement on this site; nothing new is claimed.
