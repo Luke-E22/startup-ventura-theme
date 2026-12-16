@@ -1742,3 +1742,5 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .mentor-film{margin-top:26px;max-width:560px}
 .mentor-film__label{margin:0 0 10px}
 .mentor-film__note{margin:12px 0 0;font-size:15.5px;line-height:1.5;color:var(--muted)}
+/* the source line under a video band's text (2026-12-15) */
+.film-band__src{display:block;margin-top:12px;font-family:var(--font-mono);font-size:12.5px;line-height:1.5;opacity:.75}
