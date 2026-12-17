@@ -222,7 +222,7 @@ const pic = (src, { cls = '', w, h, style = '', alt = '', sizes = '100vw', eager
 const SHOW_EVENTS_NAV = true; // flipped 2026-07-21: events tab live, page indexable
 // Top bar (2026-10-27): Program, FAQ, Impact | logo | Partner, About, Events, News,
 // then Give as a text link and Apply as the pinned coral button. Contact lives in
-// the footer "Get in touch" column and on every closing band.
+// the footer "Stay in touch" column and on every closing band.
 // While BENEFIT_LIVE the header shows a blue Benefit button where the Give link
 // sits (the Give link comes back by itself on the first build after the event);
 // the mobile menu lists Benefit above Give. After the event (2026-12-09) the blue
@@ -234,7 +234,7 @@ const NAV = [
   { label: 'Impact', href: 'impact.html' },
   { label: 'Partner', href: 'partner.html', children: [['For Cities &amp; County', 'partner-cities-county.html'], ['For Foundations', 'partner-foundations.html']] },
   { label: 'About', href: 'about.html', children: [['Board of Directors', 'about.html#board'], ['Join the Board', 'board-interest.html'], ['Executive Director', 'lukeerickson.html'], ['Why Ventura County', 'why-ventura-county.html'], ['Ecosystem Guide', 'ecosystem.html']] },
-  // Events left the top bar on 2026-10-27 (footer Explore and the home page link to it).
+  // Events left the top bar on 2026-10-27 (footer and the home page link to it).
   { label: 'News', href: 'news.html' },
 ];
 // Mobile sheet: FAQ and Apply follow the Program group; Apply repeats as the
@@ -374,15 +374,20 @@ const footer = () => `</main>
 <footer class="site-footer">
   <div class="wave-footer" aria-hidden="true"><svg viewBox="0 0 1440 70" preserveAspectRatio="none" width="100%" height="70"><path d="M0,40 C300,5 560,70 840,42 C1080,18 1260,60 1440,38 L1440,0 L0,0 Z" fill="currentColor"></path></svg></div>
   <div class="wrap">${seasonFoot()}<div class="footer-grid">
-    <div class="footer-brand"><img src="${A}/img/logo-white.png" width="280" height="91" alt="Startup Ventura" loading="lazy" decoding="async"><p>A 501(c)(3) nonprofit startup accelerator backing local founders in Ventura County.</p>${candidSeal('footer-seal')}${chamberBadge()}
+    <div class="footer-brand"><img src="${A}/img/logo-white.png" width="280" height="91" alt="Startup Ventura" loading="lazy" decoding="async"><p>A 501(c)(3) nonprofit startup accelerator backing local founders in Ventura County.</p>
     <div class="footer-social">
-      <a href="https://www.linkedin.com/company/startup-ventura" aria-label="LinkedIn" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.3 8h4.4v13H.3V8zm7.5 0h4.2v1.8h.06c.58-1.05 2-2.16 4.12-2.16 4.4 0 5.22 2.9 5.22 6.67V21h-4.4v-5.92c0-1.41-.03-3.23-1.97-3.23-1.97 0-2.27 1.54-2.27 3.13V21h-4.4V8z"/></svg></a>
-      <a href="https://www.facebook.com/startupventura/" aria-label="Facebook" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.9h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94Z"/></svg></a>
-      <a href="https://www.instagram.com/startup_ventura/" aria-label="Instagram" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.linkedin.com/company/startup-ventura" aria-label="Startup Ventura on LinkedIn" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.3 8h4.4v13H.3V8zm7.5 0h4.2v1.8h.06c.58-1.05 2-2.16 4.12-2.16 4.4 0 5.22 2.9 5.22 6.67V21h-4.4v-5.92c0-1.41-.03-3.23-1.97-3.23-1.97 0-2.27 1.54-2.27 3.13V21h-4.4V8z"/></svg></a>
+      <a href="https://www.instagram.com/startup_ventura/" aria-label="Startup Ventura on Instagram" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.25"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.facebook.com/startupventura/" aria-label="Startup Ventura on Facebook" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.9h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94Z"/></svg></a>
+      <a href="https://www.youtube.com/@startupventura" aria-label="Startup Ventura on YouTube" rel="noopener" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2C2 8.9 2 12 2 12s0 3.1.4 4.8a2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.2V8.8l5.4 3.2L10 15.2Z"/></svg></a>
     </div></div>
-    <div class="footer-col footer-col--long"><p class="footer-col__title">Explore</p><ul><li><a href="program.html">The Program</a></li><li><a href="why-ventura-county.html">Why Ventura County</a></li><li><a href="ecosystem.html">Ecosystem Guide</a></li><li><a href="impact.html">Impact</a></li><li><a href="give.html">Give</a></li><li><a href="partner.html">Partner</a></li><li><a href="invest.html">Invest</a></li><li><a href="mentor.html">Mentor</a></li><li><a href="soft-landing.html">Soft Landing</a></li><li><a href="about.html">About</a></li><li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li><li><a href="resources.html">Founder Resources</a></li>${MENTOR_WALL_LIVE ? '<li><a href="mentors.html">Mentors</a></li>' : ''}<li><a href="faq.html">FAQ</a></li><li><a href="donor-wall.html">Donor Wall</a></li><li><a href="https://app.startupventura.com">Member portal</a></li><li class="footer-hiring"><a href="careers.html">Careers</a></li></ul></div>
-    <div class="footer-col"><p class="footer-col__title">Get in touch</p><ul><li><a href="contact.html">Contact us</a></li><li><a href="mailto:info@startupventura.com">info@startupventura.com</a></li><li><a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a></li><li><a href="press.html">Press &amp; media kit</a></li></ul></div>
-  </div><div class="footer-legal"><span>Startup Ventura is a 501(c)(3) nonprofit. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.</span><span>&copy; 2026 Startup Ventura</span><span class="footer-legal__links"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></span><span class="footer-legal__credit">Website by <a href="https://lukeerickson.com" target="_blank" rel="noopener">Luke Erickson</a> via <a href="https://thewebsitegrant.com" target="_blank" rel="noopener">The Website Grant</a></span></div></div>
+    <nav class="footer-nav" aria-label="Footer">
+      <div class="footer-col"><p class="footer-col__title">For founders</p><ul><li><a href="program.html">The Program</a></li><li><a href="soft-landing.html">Soft Landing</a></li><li><a href="resources.html">Founder Resources</a></li><li><a href="ecosystem.html">Ecosystem Guide</a></li><li><a href="events.html">Events</a></li><li><a href="faq.html">FAQ</a></li><li><a href="https://app.startupventura.com">Member portal</a></li></ul></div>
+      <div class="footer-col"><p class="footer-col__title">Get involved</p><ul><li><a href="give.html">Give</a></li><li><a href="partner.html">Partner</a></li><li><a href="mentor.html">Mentor</a></li><li><a href="invest.html">Invest</a></li>${MENTOR_WALL_LIVE ? '<li><a href="mentors.html">Mentors</a></li>' : ''}<li><a href="donor-wall.html">Donor Wall</a></li></ul></div>
+      <div class="footer-col footer-col--split"><p class="footer-col__title">Organization</p><ul><li><a href="about.html">About</a></li><li><a href="why-ventura-county.html">Why Ventura County</a></li><li><a href="impact.html">Impact</a></li><li><a href="news.html">News</a></li><li><a href="press.html">Press &amp; media kit</a></li><li><a href="careers.html">Careers</a></li></ul></div>
+      <div class="footer-col footer-col--contact"><p class="footer-col__title">Stay in touch</p><ul><li><a href="contact.html">Contact us</a></li><li><a href="mailto:info@startupventura.com">info@startupventura.com</a></li><li><a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a></li></ul></div>
+    </nav>
+  </div><div class="footer-base"><div class="footer-trust">${candidSeal()}${chamberBadge()}</div><div class="footer-legal"><span>Startup Ventura is a 501(c)(3) nonprofit. EIN 39-2204612. Gifts are tax-deductible to the extent allowed by law.</span><span>&copy; 2026 Startup Ventura</span><span class="footer-legal__links"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></span><span class="footer-legal__credit">Website by <a href="https://lukeerickson.com" target="_blank" rel="noopener">Luke Erickson</a> via <a href="https://thewebsitegrant.com" target="_blank" rel="noopener">The Website Grant</a></span></div></div></div>
 </footer>`;
 
 const crumbs = (trail) => `<nav class="breadcrumbs wrap" aria-label="Breadcrumb"><ol>${trail.map((t, i) => `<li>${t[1] && i < trail.length - 1 ? `<a href="${t[1]}">${t[0]}</a>` : `<span aria-current="page">${t[0]}</span>`}</li>`).join('')}</ol></nav>`;
@@ -737,7 +742,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=99">
+<link rel="stylesheet" href="${A}/css/main.css?v=100">
 ${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1990,7 +1995,7 @@ ${gsScreen('gift', 'learn', 'Your gift funds our <span class="gs-grad">inaugural
 </main></div>`;
 page('give.html', { title: 'Give', stage: true, body: giveStage() });
 
-// DONOR WALL — data-driven recognition page (linked from the footer Explore list
+// DONOR WALL — data-driven recognition page (linked from the footer
 // only, intentionally not in the top nav). To add a donor: one quoted name in the
 // matching tier array below (mirror inc/helpers.php sv_donors()).
 const donors = {
