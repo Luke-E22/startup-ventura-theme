@@ -5,6 +5,9 @@
 name: Nightly site rebuild
 on:
   schedule:
+    # GitHub often starts scheduled runs hours late (9:30 AM to 1:30 PM Pacific in December
+    # 2026), so a run soon after midnight Pacific makes dated changes show by morning.
+    - cron: '10 8 * * *' # 12:10 AM Pacific in winter, 1:10 AM in summer
     - cron: '0 13 * * *' # 6:00 AM Pacific during PDT
   workflow_dispatch: {}
 jobs:

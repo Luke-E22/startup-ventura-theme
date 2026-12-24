@@ -574,7 +574,7 @@ canvas.hero-bg-img{display:block}
 .tier--legacy{border:2px solid var(--coral);background:linear-gradient(180deg,#fff 0%,#FFF6F3 100%);box-shadow:var(--shadow-lg);transform:translateY(-6px)}
 .tier--legacy:hover{transform:translateY(-10px)}
 .tier--legacy .tier__price{color:var(--coral-deep)}
-.tier__ribbon{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--coral);color:#fff;font-family:var(--font-mono);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.tier__ribbon{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#C4432B;color:#fff;font-family:var(--font-mono);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
 
 /* =========================================================================
    PROCESS STEPS (01–05)
@@ -676,7 +676,7 @@ picture{display:contents}
 .portfolio-list li:first-child{border-top:0;padding-top:0}
 .portfolio-list strong{color:var(--navy);font-weight:700}
 .portfolio-list span{grid-column:1;color:var(--muted)}
-.portfolio-src{grid-row:1/span 2;align-self:start;color:var(--steel);text-decoration:none;font-size:13px}
+.portfolio-src{grid-row:1/span 2;align-self:start;color:var(--blue);text-decoration:none;font-size:13px}
 .portfolio-src:hover{color:var(--blue)}
 .partner-group + .partner-group{margin-top:40px}
 .partner-group__label{text-align:center;margin:0 0 20px}
@@ -776,7 +776,7 @@ picture{display:contents}
 .form{display:grid;gap:18px;max-width:560px}
 .form .field{display:grid;gap:7px}
 .form label{font-weight:600;font-size:15px}
-.form .req{color:var(--coral-deep)}
+.form .req{color:#C4432B}
 .form input,.form textarea,.form select{font-family:var(--font-body);font-size:16px;padding:13px 15px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;color:var(--ink);width:100%}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--blue);box-shadow:var(--ring)}
 .form textarea{min-height:140px;resize:vertical}
@@ -954,7 +954,7 @@ picture{display:contents}
 .thankyou{padding-block:clamp(48px,10vh,120px);background:linear-gradient(180deg,var(--sky-pale) 0%,#fff 70%)}
 .thankyou .wave-rule{margin-inline:auto} /* svg is display:block, so center it explicitly */
 .thankyou .display{margin-top:6px}
-.thankyou__again{margin-top:30px;display:inline-block;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
+.thankyou__again{margin-top:30px;display:inline-block;min-height:44px;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
 .thankyou__again:hover{color:var(--navy);border-color:var(--navy)}
 .thankyou__again:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
@@ -989,7 +989,7 @@ picture{display:contents}
 @media (max-width:940px){
   :root{--header-h:64px;--wave-h:40vh}
   .site-header__inner{display:flex;justify-content:space-between} /* logo left, hamburger right */
-  .site-brand{margin-inline:0}
+  .site-brand{margin-inline:0;min-height:44px}
   .primary-nav{display:none}
   .menu-toggle{display:inline-flex}
   .header-cta .btn--give{display:none}

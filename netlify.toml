@@ -21,6 +21,23 @@
 # Cache policy. Static assets are content-addressed by a ?v= query on CSS/JS and
 # by stable filenames for images/fonts, so they are safe to cache for a year.
 # HTML must always revalidate so content edits go live on the next deploy.
+# Security headers on every response (2026-12-24). They stop other sites from framing these
+# pages, stop browsers from guessing file types, limit what is sent to other sites in the
+# Referer header, and switch off device features the site never uses.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# The impact calculator is a file the Impact page shows in a frame. Keep it out of search results.
+[[headers]]
+  for = "/assets/impact-calculator.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

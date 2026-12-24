@@ -79,6 +79,11 @@ a{color:inherit}
 .gs-foot{display:flex;flex-direction:column;gap:10px}
 .gs-small{font-size:15px;line-height:1.5;color:#A9C0CD;max-width:78ch}
 
+.gs-skip{position:absolute;left:12px;top:-60px;z-index:5;padding:12px 18px;border-radius:999px;background:var(--strong);color:var(--bg);font-weight:700;text-decoration:none}
+.gs-skip:focus{top:12px}
+/* a link to a screen lands at the top of the page, clear of the bar */
+.gs-screen{scroll-margin-top:140px}
+
 /* ---------- buttons and links ---------- */
 .gs-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:14px 28px;border:1px solid transparent;border-radius:999px;font:800 18px/1.15 var(--display);letter-spacing:-.01em;text-align:center;text-decoration:none;transition:background-color .16s,border-color .16s,color .16s,transform .09s ease-out}
 .gs-btn:focus-visible{border-radius:999px}
