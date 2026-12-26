@@ -74,9 +74,13 @@ const GIVE_ZEFFY_ATTRS = `href="${ZEFFY}" target="_blank" rel="noopener"`;
 const HOLIDAY_UNTIL = '2027-01-01T00:00:00-08:00';
 const HOLIDAY_UNTIL_MS = Date.parse(HOLIDAY_UNTIL);
 const HOLIDAY = process.env.HOLIDAY !== undefined ? process.env.HOLIDAY === '1' : Date.now() < HOLIDAY_UNTIL_MS;
+// The decorations (ribbons, bows, the strings of lights, the ring of lights round the pop-up) came
+// down on 2026-12-25 at Luke's request. The year-end giving wording and the pop-up that opens
+// once for a new visitor still follow HOLIDAY. Set this to HOLIDAY to hang them again next year.
+const HOLIDAY_DECOR = false;
 const giftBow = (cls = 'giftwrap__bow') => `<svg class="${cls}" viewBox="0 0 56 34" aria-hidden="true" focusable="false"><path d="M27 17 15 32l5.5-1.2 2 3.200L30 19z" fill="#D9A93A"/><path d="M29 17l12 15-5.500-1.200-2 3.200L26 19z" fill="#E3B84E"/><path d="M28 15C21 3 7 0 3.500 7.500 0 15.500 13 20.500 28 15z" fill="#F2CC6B"/><path d="M28 15C35 3 49 0 52.500 7.500 56 15.500 43 20.500 28 15z" fill="#F2CC6B"/><path d="M27 14.500C21.500 8.500 13 6.500 10 10c-2 3.500 6 6 17 4.500z" fill="#C9982E"/><path d="M29 14.500C34.500 8.500 43 6.500 46 10c2 3.500-6 6-17 4.500z" fill="#C9982E"/><rect x="23" y="10" width="10" height="10" rx="3" fill="#F7DC8E" stroke="#C9982E"/></svg>`;
 // The ribbon and bow on a Give button or the pop-up's Give card.
-const giftWrap = () => HOLIDAY ? `<span class="giftwrap" aria-hidden="true"><span class="giftwrap__ribbon"></span>${giftBow()}</span>` : '';
+const giftWrap = () => HOLIDAY_DECOR ? `<span class="giftwrap" aria-hidden="true"><span class="giftwrap__ribbon"></span>${giftBow()}</span>` : '';
 const waveRule = '<svg class="wave-rule" width="64" height="10" viewBox="0 0 64 10" fill="none" aria-hidden="true"><path d="M1 5C9 1 15 9 23 5C31 1 37 9 45 5C53 1 59 9 63 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const band = (d, f, extra = '') => `<div class="band"><svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="${d}" fill="${f}"/></svg>${extra}</div>`;
 const WAVE_BANDS = [
@@ -93,7 +97,7 @@ ${waveCrest}
 const waveDivider = `<div class="wave-divider" aria-hidden="true"><svg viewBox="0 0 1440 70" preserveAspectRatio="none" width="100%" height="64"><path d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30 L1440,70 L0,70 Z" fill="#78B4D8" opacity=".20"></path><path d="M0,42 C300,16 560,64 840,42 C1080,22 1260,56 1440,38 L1440,70 L0,70 Z" fill="#5484A8" opacity=".18"></path><path class="crest-path" d="M0,32 C300,6 560,56 840,33 C1080,14 1260,50 1440,30" fill="none" stroke="#FF8A80" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></div>`;
 
 const give = (loc, cls = '', note = '', label = 'Give', direct = false) =>
-  `<a class="btn btn--give${cls ? ' ' + cls : ''}${HOLIDAY && !cls.includes('btn--full') ? ' btn--gift' : ''}" ${direct ? GIVE_ZEFFY_ATTRS : 'href="give.html"'} data-cta="give" data-cta-location="${loc}">${cls.includes('btn--full') ? '' : giftWrap()}${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
+  `<a class="btn btn--give${cls ? ' ' + cls : ''}${HOLIDAY_DECOR && !cls.includes('btn--full') ? ' btn--gift' : ''}" ${direct ? GIVE_ZEFFY_ATTRS : 'href="give.html"'} data-cta="give" data-cta-location="${loc}">${cls.includes('btn--full') ? '' : giftWrap()}${label}</a>${note ? `<p class="cta-note give-note">${note}</p>` : ''}`;
 const apply = (label = AP.btn, cls = 'btn--outline', loc = '') => `<a class="btn ${cls}" href="apply.html" data-cta="apply"${loc ? ` data-cta-location="${loc}"` : ''}>${label}</a>`;
 // Member portal. Mentor applications run there (since 2026-12-09): the link opens the portal's
 // create-account tab and carries the visitor on to the mentor application once signed in.
@@ -298,7 +302,7 @@ const LIGHT_DELAYS = ['0s', '-1.1s', '-2.7s', '-0.6s', '-3.9s', '-2.1s', '-1.5s'
 // 24 swags of 96px cover a 2304px band; bulbs cycle gold, coral-light, sky. During the year-end
 // accents (HOLIDAY) the string also hangs on the photo reel, the Give page hero and the Events
 // header. (The pop-up has a string of its own, all the way around it: GI_RING.)
-const seasonLights = (mod = '') => SEASON === 'christmas' || HOLIDAY ? `<svg class="sv-lights${mod}" height="34" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<g transform="translate(${i * 96} 0)" style="--d:${LIGHT_DELAYS[i % LIGHT_DELAYS.length]}"><path d="M0 6Q48 30 96 6"/><circle cx="24" cy="19.5" r="3.5" fill="#E3BE6A"/><circle cx="48" cy="22.5" r="3.5" fill="#FF8A80"/><circle cx="72" cy="19.5" r="3.5" fill="#78B4D8"/></g>`).join('')}</svg>` : '';
+const seasonLights = (mod = '') => SEASON === 'christmas' || HOLIDAY_DECOR ? `<svg class="sv-lights${mod}" height="34" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<g transform="translate(${i * 96} 0)" style="--d:${LIGHT_DELAYS[i % LIGHT_DELAYS.length]}"><path d="M0 6Q48 30 96 6"/><circle cx="24" cy="19.5" r="3.5" fill="#E3BE6A"/><circle cx="48" cy="22.5" r="3.5" fill="#FF8A80"/><circle cx="72" cy="19.5" r="3.5" fill="#78B4D8"/></g>`).join('')}</svg>` : '';
 const seasonMark = () => SEASON ? SEASON_MARK[SEASON] : '';
 const seasonFoot = () => SEASON ? `<p class="season-foot">${SEASON_FOOT[SEASON].svg}<span>${SEASON_FOOT[SEASON].text}</span></p>` : '';
 const seasonNote = () => SEASON ? `<div class="season-note">${SEASON_MOTIF[SEASON]}<p class="eyebrow">${SEASON_NOTE[SEASON].eyebrow}</p><p class="season-note__text">${SEASON_NOTE[SEASON].text}</p></div>` : '';
@@ -338,7 +342,7 @@ ${statusBar()}
     </a>
     <div class="nav-right">
       <div class="primary-nav primary-nav--right">${navList(NAV.slice(NAV_SPLIT), file)}</div>
-      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="header">${HOLIDAY ? giftBow('header-cta__bow') : ''}Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
+      <div class="header-cta">${BENEFIT_LIVE ? `<a class="header-cta__benefit" href="benefit.html"${file === 'benefit.html' ? ' aria-current="page"' : ''} data-cta="benefit-details" data-cta-location="header">${BENEFIT_DAY_SHORT} Benefit</a>` : `${SHOW_HEADER_GIVE ? `<a class="header-cta__give" href="give.html"${file === 'give.html' ? ' aria-current="page"' : ''} data-cta="give" data-cta-location="header">${HOLIDAY_DECOR ? giftBow('header-cta__bow') : ''}Give</a>` : ''}<a class="header-cta__mentor" href="mentor.html"${file === 'mentor.html' ? ' aria-current="page"' : ''} data-cta="mentor" data-cta-location="header">Mentor</a>`}${apply('Apply', 'btn--primary header-cta__apply')}
         <button class="menu-toggle" type="button" aria-controls="sv-mobile-menu" aria-expanded="false"><span class="sr-only">Menu</span><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
       </div>
     </div>
@@ -668,14 +672,14 @@ const GET_INVOLVED = [
     icon: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2l8 5H4z"/>' },
 ];
 const giModal = (file, auto = false) => `<div class="gi-modal" id="sv-gi-modal" role="dialog" aria-modal="true" aria-labelledby="sv-gi-heading"${auto ? ` data-gi-auto="${HOLIDAY_UNTIL_MS}"` : ''} hidden>
-  ${HOLIDAY ? '<div class="gi-modal__wrap">' : ''}<div class="gi-modal__card">
+  ${HOLIDAY_DECOR ? '<div class="gi-modal__wrap">' : ''}<div class="gi-modal__card">
     <button class="gi-modal__close" type="button" aria-label="Close">&times;</button>
     <h2 class="gi-modal__heading" id="sv-gi-heading">How do you want to get involved?</h2>
     <p class="gi-modal__sub">Pick the one that fits you.</p>
     <div class="gi-modal__grid">
-      ${(HOLIDAY ? [...GET_INVOLVED].sort((a, b) => (b.href === 'give.html') - (a.href === 'give.html')) : GET_INVOLVED).filter((o) => o.href !== file).map((o) => { const gift = HOLIDAY && o.href === 'give.html'; return `<a class="gi-card${gift ? ' gi-card--gift' : ''}" href="${o.href}" data-gi="${o.title}">${gift ? giftWrap() : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o.icon}</svg><span class="gi-card__title">${o.title}${gift ? ' <em class="gi-tag">Year-end giving</em>' : ''}</span><span class="gi-card__desc">${gift ? GI_GIVE_YEAR_END : o.desc}</span></a>`; }).join('\n      ')}
+      ${(HOLIDAY ? [...GET_INVOLVED].sort((a, b) => (b.href === 'give.html') - (a.href === 'give.html')) : GET_INVOLVED).filter((o) => o.href !== file).map((o) => { const gift = HOLIDAY_DECOR && o.href === 'give.html'; return `<a class="gi-card${gift ? ' gi-card--gift' : ''}" href="${o.href}" data-gi="${o.title}">${gift ? giftWrap() : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o.icon}</svg><span class="gi-card__title">${o.title}${gift ? ' <em class="gi-tag">Year-end giving</em>' : ''}</span><span class="gi-card__desc">${gift ? GI_GIVE_YEAR_END : o.desc}</span></a>`; }).join('\n      ')}
     </div>
-  </div>${HOLIDAY ? `${GI_RING}</div>` : ''}
+  </div>${HOLIDAY_DECOR ? `${GI_RING}</div>` : ''}
 </div>`;
 
 // "Start Local Stay Local": the monthly newsletter block, rendered on every page
@@ -755,9 +759,9 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=101">
-${SEASON || HOLIDAY ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
-<body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY ? ' data-holiday' : ''}>${HOLIDAY ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
+<link rel="stylesheet" href="${A}/css/main.css?v=102">
+${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
+<body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
 ${header(overHero, file)}
 ${crumbsTrail ? crumbs(crumbsTrail) : ''}
@@ -766,7 +770,7 @@ ${newsletter}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=57"></script>${SEASON || HOLIDAY ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=57"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -1314,7 +1318,7 @@ const BENEFIT_REEL = ['laughing', 'room', 'crowd', 'bar', 'speakerA', 'hug', 'wi
 const BENEFIT_VIDEO = { id: 'RGrrrQZvBgk', length: '0:23', title: 'Startup Ventura Annual Benefit 2026 video' };
 const reelIcon = (d) => `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 // loc: the page, for click tracking. sponsors: add the "See the sponsors" link to /benefit.
-const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section reel-band" aria-labelledby="reel-h">${HOLIDAY ? seasonLights() : ''}<div class="wrap reel-band__grid">
+const benefitReel = (loc, { sponsors = true } = {}) => `<section class="section reel-band" aria-labelledby="reel-h">${HOLIDAY_DECOR ? seasonLights() : ''}<div class="wrap reel-band__grid">
   <div class="reel-band__media"><div class="reel" data-reel role="group" aria-roledescription="carousel" aria-label="Photos from the 2026 Annual Benefit">
     ${BENEFIT_REEL.map(([file, alt], i) => { const src = `${A}/img/event/${file}`; const set = `${src}-640.webp 640w, ${src}-1086.webp 1086w`; return `<figure class="reel__slide${i ? '' : ' is-active'}"><img ${i ? `data-src="${src}-1086.webp" data-srcset="${set}"` : `src="${src}-1086.webp" srcset="${set}"`} sizes="(max-width:900px) 92vw, 620px" width="1086" height="724" alt="${alt}" loading="lazy" decoding="async"></figure>`; }).join('')}
     <div class="reel__bars" aria-hidden="true">${BENEFIT_REEL.map((_, i) => `<span${i ? '' : ' class="is-on"'}><i></i></span>`).join('')}</div>
@@ -1405,7 +1409,7 @@ const HERO_SLIDES = [
     copy: (first) => `<p class="eyebrow">${BENEFIT.name}</p><div class="hero-h-wrap">${benefitHeadline(first ? 'h1' : 'h2', '', 'display hero-h').replace(/<\/span> <span/g, ' </span><span')}${benefitSticker('hero-sticker')}</div><p class="sub">${heroPieces([`${BENEFIT_DAY} &middot;`, `${BENEFIT_HOURS} &middot;`, BENEFIT_PLACE])}</p><div class="cta-row">${benefitRsvp('home-hero-benefit')}<a class="btn btn--ghost" href="benefit.html" data-cta="benefit-details" data-cta-location="home-hero-benefit">Event details</a></div>` }] : []),
   { key: 'founders', label: 'Founders', preload: HERO_FOUNDERS_SET,
     photo: (first) => first ? pic(`${A}/img/hero.jpg`, { cls: 'hero-bg-img', w: 1600, h: 1060, alt: 'Ventura, California', sizes: '100vw', eager: true }) : heroLazy('founders', `${A}/img/hero-960.webp`, HERO_FOUNDERS_SET),
-    copy: (first) => `<p class="eyebrow">Spring 2027 cohort &middot; ${AP.eyebrow}</p>${first ? '<h1 class="display">Great founders grow up <span class="coral">here.</span></h1><p class="sub">A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.</p>' : `<h2 class="display hero-h">${heroPieces(['Great', 'founders', 'grow', 'up', '<span class="coral">here.</span>'])}</h2><p class="sub">${heroWords('A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.')}</p>`}<div class="cta-row">${apply(AP.btn, 'btn--primary', 'home-hero-founders')}<a class="btn btn--ghost" href="contact.html" data-gi-open data-cta="get-involved" data-cta-location="home-hero-founders">Get involved</a></div>` },
+    copy: (first) => `<p class="eyebrow hero-when">Spring 2027 cohort &middot; ${AP.eyebrow}</p>${first ? '<h1 class="display">Great founders grow up <span class="coral">here.</span></h1><p class="sub">A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.</p>' : `<h2 class="display hero-h">${heroPieces(['Great', 'founders', 'grow', 'up', '<span class="coral">here.</span>'])}</h2><p class="sub">${heroWords('A 12-week accelerator for Ventura County founders. Free, no equity. One in-person day a week, the rest remote.')}</p>`}<div class="cta-row">${apply(AP.btn, 'btn--primary', 'home-hero-founders')}<a class="btn btn--ghost" href="contact.html" data-gi-open data-cta="get-involved" data-cta-location="home-hero-founders">Get involved</a></div>` },
   { key: 'film', label: 'Our approach', plain: true,
     // No photo: a navy backdrop, with the video's poster as a card beside the copy (under it on narrower
     // screens). The card repeats the button, so it is kept out of the tab order and away from screen readers.

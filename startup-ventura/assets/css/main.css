@@ -260,6 +260,8 @@ p.center{margin-inline:auto}
 .hero .wave{z-index:2}
 .hero-inner{position:relative;z-index:10;width:100%;max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter);padding-top:var(--header-h)}
 .hero .eyebrow{color:var(--coral-light);margin-bottom:22px}
+/* On phones the bar above the header already gives the application date (Luke, 2026-12-25). */
+@media (max-width:700px){.hero .hero-when{display:none}}
 .hero h1{color:#fff;max-width:15ch;text-shadow:0 2px 30px rgba(8,18,26,.35)}
 .hero h1 .coral{color:var(--coral-key)}
 .hero .sub{margin-top:24px;max-width:560px;font-size:clamp(16px,1.7vw,19px);line-height:1.5;color:#d7e3ec}
