@@ -1095,12 +1095,13 @@ const postBody = (p, forFeed = false) => {
   if (fig) blocks.splice(1, 0, fig);
   return blocks.join('') + (p.extra || '');
 };
-// The Ventura Breeze front page, photographed by Luke (2026-12-26). The same photo is the post's
-// card picture and the figure in its text; ventura-breeze-front-page.jpg in img/og is the top of
-// it (masthead and headline) cut to 1200 by 630 for link previews.
-const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page';
+// The Ventura Breeze front page: the clean copy Luke supplied (2026-12-26), in place of his photo of
+// the paper. The same picture is the post's card and the figure in its text;
+// ventura-breeze-front-page-2.jpg in img/og is the top of it (masthead and headline) cut to 1200 by
+// 630 for link previews. Files under assets/ are cached for a year, so a new picture needs a new name.
+const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page-2';
 const BREEZE_ALT = 'Front page of the Ventura Breeze with the headline Startup Ventura Seeks Local Entrepreneurs.';
-const breezeFigure = `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 744, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`;
+const breezeFigure = `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 759, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`;
 // The recap's gallery, in the order of the evening: arriving and talking, the talks and the people
 // listening, then the rooftop afterward. No similar photos sit side by side in rows of three
 // (desktop) or two (phones). Its hero is the wide photo, so wide stays out of this list.
@@ -1125,7 +1126,7 @@ const newsPosts = [
     seoDesc: 'The Ventura Breeze covers Startup Ventura\'s free 12-week accelerator. Applications for the first cohort open January 11, 2027.',
     subhead: 'The Ventura Breeze features our free, 12-week accelerator for 5 to 10 early-stage companies',
     date: 'December 23, 2026', published: '2026-12-26T19:45:00-08:00', img: `${A}/${BREEZE_PHOTO}.jpg`,
-    alt: BREEZE_ALT, imgTop: true, shareImg: 'og/ventura-breeze-front-page.jpg',
+    alt: BREEZE_ALT, imgTop: true, shareImg: 'og/ventura-breeze-front-page-2.jpg',
     excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
     noHero: true, figure: breezeFigure, figureIsImg: true, bandPhoto: 'phoneUp',
     source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs' },
