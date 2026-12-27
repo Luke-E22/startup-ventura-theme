@@ -1037,7 +1037,7 @@ const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page';
 const BREEZE_ALT = 'Front page of the Ventura Breeze with the headline Startup Ventura Seeks Local Entrepreneurs.';
 const BREEZE_HAS_PHOTO = ['.jpg', '-760.jpg', '-760.webp', '-360.webp'].every((s) => fs.existsSync(path.join(OUT, A, BREEZE_PHOTO + s)));
 const breezeFigure = BREEZE_HAS_PHOTO
-  ? `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`
+  ? `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 744, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`
   : '';
 const breezeSlot = BREEZE_HAS_PHOTO || process.env.NETLIFY
   ? ''
@@ -1053,7 +1053,7 @@ const newsPosts = [
     seoTitle: 'Startup Ventura on the Front Page of the Ventura Breeze',
     seoDesc: 'The Ventura Breeze covers Startup Ventura\'s free 12-week accelerator. Applications for the first cohort open January 11, 2027.',
     subhead: 'The Ventura Breeze features our free, 12-week accelerator for 5 to 10 early-stage companies',
-    date: 'December 23, 2026', published: '2026-12-26T18:40:00-08:00', img: `${A}/img/news/ventura-breeze-benefit.jpg`,
+    date: 'December 23, 2026', published: '2026-12-26T19:45:00-08:00', img: `${A}/img/news/ventura-breeze-benefit.jpg`,
     alt: `${EVENT_PHOTOS.speakerC[1]} at the Annual Benefit`,
     excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
     noHero: true, figure: breezeFigure, slot: breezeSlot,
