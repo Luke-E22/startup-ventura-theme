@@ -7,6 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
 import { APPS_PHASE, AP } from './apps-phase.mjs';
+import { visionTimeline } from './vision-timeline.mjs';
 
 // Home hero, Mentors slide. On since 2026-12-09: mentor applications opened at the Annual
 // Benefit and run in the member portal. Without a photo the slide uses the plain navy
@@ -2019,6 +2020,7 @@ page('why-ventura-county.html', {
 page('impact.html', {
   title: 'Impact', crumbsTrail: [['Home', 'index.html'], ['Impact', '']],
   body: pageHead('Impact', 'Funding to date, and the outcomes we will report.', 'Funding to date, the outcomes we will publish for every cohort, and a planning model you can adjust.') +
+    visionTimeline(A) +
     `<section class="section section--pale"><div class="wrap">${head('Traction to date', 'Funding and support so far.')}<ul class="stat-strip"><li class="stat-strip__item"><div class="stat-strip__num">2025</div><div class="stat-strip__label">City of Ventura funding approved through its Economic Development department</div></li><li class="stat-strip__item"><div class="stat-strip__num">Pending</div><div class="stat-strip__label">NSF ATE grant application with the Ventura County Community College District, up to $3M</div></li><li class="stat-strip__item"><div class="stat-strip__num">75</div><div class="stat-strip__label">supporters at the first Annual Benefit, November 2025, which raised $17,000</div></li></ul>
     <div class="impact-photos">${eventStrip(['wide', 'crowd', 'listening'])}</div>
     <div class="entry-content" style="margin-top:32px;max-width:72ch"><p>Candid awarded Startup Ventura its 2026 Platinum Seal of Transparency, the highest seal it grants. Programming is free for founders: no tuition and no equity. Contributions pay for the workshop series, the Spring 2027 cohort, and the mentors, events and investor introductions around them.</p></div></div></section>
