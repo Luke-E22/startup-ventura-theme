@@ -49,7 +49,7 @@ const FIRST_ACCESS = {
   listHead: ['First-access list', 'Get the link the day applications open.', 'Tell us what you are building. On January 11, 2027 we email you the application link.'],
   success: 'You are on the list. We will email you the application link the day applications open.',
   notify: 'You are on the list. We will email you the moment applications open.',
-  thanks: { title: 'You Are on the List', eyebrow: 'First Access', h1: 'You are on the list.',
+  thanks: { title: 'You Are on the List', eyebrow: 'First access', h1: 'You are on the list.',
     desc: 'You are on the first-access list for Startup Ventura\'s Spring 2027 accelerator cohort.',
     lede: 'Applications for the Spring 2027 cohort open January 11, 2027 and close late February 2027. We will email you the application link the day they open. That is all the list does. Until then: keep building.' },
   faqWhen: 'Applications for the Spring 2027 cohort open on January 11, 2027 and close in late February 2027. Join the <a href="apply.html">first-access list</a> and we will send the link the day applications open.',

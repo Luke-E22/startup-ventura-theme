@@ -88,7 +88,16 @@ p{max-width:72ch}
 .lede{font-size:clamp(17px,1.7vw,21px);line-height:1.55;color:var(--muted);max-width:65ch}
 .measure{max-width:68ch}
 .muted{color:var(--muted)}
-.eyebrow{font-family:var(--font-mono);font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);max-width:none}
+/* Labels above headings, and the coral period that ends a heading. The colors come from --label,
+   --label-flag, --stop and the flag's four stripes, set once for light and once for dark surfaces. */
+:root{--label:var(--blue);--label-flag:var(--navy);--stop:var(--coral-deep);--flag:linear-gradient(180deg,var(--sky) 0 25%,var(--steel) 25% 50%,var(--blue) 50% 75%,var(--navy) 75%)}
+.hero,.section--navy,.section-head--light,.mission-strip,.cta-band,.section--head-dark,.reel-band,.film-band,.newsletter,.benefit-card,.error404-hero{--label:var(--sky);--label-flag:#fff;--stop:var(--coral-key);--flag:linear-gradient(180deg,#fff 0 25%,var(--sky) 25% 50%,var(--steel) 50% 75%,var(--blue) 75%)}
+.eyebrow{font-weight:600;font-size:16px;line-height:1.35;color:var(--label);max-width:none}
+.stop{color:var(--stop)}
+.eyebrow--flag{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--label-flag)}
+.eyebrow--flag::before{content:'';flex:none;width:26px;height:20px;background:var(--flag)}
+.eyebrow.eyebrow--flag + :is(h1,h2,.mission){margin-top:0}
+:is(.mission-strip,.cta-band,.thankyou,.section-head--center) .eyebrow--flag{justify-content:center}
 .cta-note{max-width:none}
 .give-note{color:var(--muted)}
 /* Give page hero: air above the button and between the button and the note under it */
@@ -101,7 +110,6 @@ p{max-width:72ch}
 .candid-seal{display:inline-block;line-height:0}
 .candid-seal img{width:150px;height:auto;display:block}
 .give-seal{margin-bottom:18px}
-.wave-rule{color:var(--coral);margin:10px 0 4px;overflow:visible}
 
 /* ---------- layout ---------- */
 .wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
@@ -110,7 +118,6 @@ p{max-width:72ch}
 .section--pale{background:var(--sky-pale)}
 .section--paper{background:var(--paper)}
 .section--navy{background:var(--navy-deep);color:#eaf2f8}
-.section--navy .eyebrow{color:var(--coral-light)}
 /* Muted text on the navy band: #5A7180 on #1B2D37 is about 2.8:1, so these
    lift to #cfe0ea (about 10:1) and the trust icons use sky. */
 .section--navy .lede,.section--navy .trust li,.section--navy .give-note,.section--navy .muted{color:#cfe0ea}
@@ -155,13 +162,20 @@ p.center{margin-inline:auto}
 /* ---------- section header rhythm ---------- */
 .section-head{margin-bottom:clamp(28px,4vw,48px)}
 .section-head--center{text-align:center}
-.section-head--center .wave-rule{margin-inline:auto}
 .section-head__title{margin-top:6px}
 .section-head__intro{margin-top:16px}
 .section-head--center .section-head__intro{margin-inline:auto}
-.section-head--light .eyebrow{color:var(--coral-light)}
 .section-head--light .section-head__title{color:#fff}
 .section-head--light .section-head__intro{color:#cfe0ea}
+
+/* On a wide window the flag and its label sit in a column of their own, under a thin rule, and the
+   heading starts beside them. */
+@media (min-width:900px){
+  .section-head:has(> .eyebrow--flag){display:grid;grid-template-columns:minmax(200px,1fr) 3.2fr;column-gap:32px;border-top:1px solid color-mix(in srgb,var(--blue) 30%,transparent);padding-top:22px;text-align:left}
+  .section-head > .eyebrow--flag{grid-column:1;grid-row:1;align-self:start;justify-content:flex-start;margin:0;padding-top:10px}
+  .section-head:has(> .eyebrow--flag) > :not(.eyebrow--flag){grid-column:2}
+  .section-head--center:has(> .eyebrow--flag) .section-head__intro{margin-inline:0}
+}
 
 /* ---------- site header / nav ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--header-h);display:flex;align-items:center;background:var(--paper);border-bottom:1px solid var(--line);transition:background .25s,border-color .25s,box-shadow .25s}
@@ -259,7 +273,7 @@ p.center{margin-inline:auto}
   linear-gradient(to right, rgba(22,36,46,.70) 0%, rgba(22,36,46,.245) 50%, rgba(22,36,46,0) 100%)}
 .hero .wave{z-index:2}
 .hero-inner{position:relative;z-index:10;width:100%;max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter);padding-top:var(--header-h)}
-.hero .eyebrow{color:var(--coral-light);margin-bottom:22px}
+.hero .eyebrow{font-size:17px;color:#fff;margin-bottom:22px}
 /* On phones the bar above the header already gives the application date (Luke, 2026-12-25). */
 @media (max-width:700px){.hero .hero-when{display:none}}
 .hero h1{color:#fff;max-width:15ch;text-shadow:0 2px 30px rgba(8,18,26,.35)}
@@ -406,9 +420,9 @@ canvas.hero-bg-img{display:block}
    WAVE (shared geometry) — ported
    ========================================================================= */
 .wave{position:absolute;left:0;right:0;bottom:0;height:var(--wave-h);min-height:230px;pointer-events:none;overflow:hidden}
-.wave .band,.wave .crest{position:absolute;inset:0}
+.wave .band{position:absolute;inset:0}
 .wave svg{width:100%;height:100%;display:block}
-.wave .band1{z-index:1}.wave .band2{z-index:2}.wave .band3{z-index:3}.wave .band4{z-index:4}.wave .crest{z-index:5}
+.wave .band1{z-index:1}.wave .band2{z-index:2}.wave .band3{z-index:3}.wave .band4{z-index:4}
 /* slow ambient drift on the hero wave (disabled under reduced motion) */
 .hero .wave .band2{animation:drift 13s ease-in-out infinite alternate}
 .hero .wave .band1{animation:drift 17s ease-in-out infinite alternate-reverse}
@@ -417,8 +431,6 @@ canvas.hero-bg-img{display:block}
 /* divider wave (section seams) — shorter, stroke draws on scroll */
 .wave-divider{position:relative;line-height:0;height:64px;overflow:hidden}
 .wave-divider svg{width:100%;height:100%;display:block}
-.wave-divider .crest-path{stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 1.4s var(--ease)}
-.wave-divider.is-in .crest-path{stroke-dashoffset:0}
 .wave-footer{line-height:0}
 .wave-footer svg{width:100%;display:block}
 
@@ -430,8 +442,6 @@ canvas.hero-bg-img{display:block}
 .mission-strip{background:var(--navy);color:#fff;text-align:center;padding-block:clamp(44px,6vw,68px)}
 .mission-strip .mission{font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;line-height:1.2;font-size:clamp(22px,3vw,36px);max-width:58rem;margin-inline:auto}
 .mission-strip .mission .coral{color:var(--coral-light)}
-.mission-strip .eyebrow{color:var(--coral-light)}
-.mission-strip .wave-rule{margin-inline:auto}
 
 .card-grid{display:grid;gap:24px}
 .card-grid--2{grid-template-columns:repeat(2,1fr)}
@@ -478,7 +488,7 @@ canvas.hero-bg-img{display:block}
 .stat-strip__num{font-family:var(--font-mono);font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1;color:var(--coral-deep);letter-spacing:-.01em}
 .section--navy .stat-strip__num{color:var(--coral-light)}
 .stat-strip__label{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.4}
-.stat-strip__eyebrow{font-family:var(--font-mono);font-weight:700;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:0 0 12px;max-width:none}
+.stat-strip__eyebrow{font-weight:600;font-size:16px;line-height:1.35;color:var(--blue);margin:0 0 12px;max-width:none}
 .stat-strip__src{margin-top:12px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted);max-width:none}
 .stat-strip--proof .stat-strip__item{text-align:left;padding:22px}
 .stat-strip--proof .stat-strip__num{font-size:clamp(26px,3.2vw,38px)}
@@ -683,6 +693,7 @@ picture{display:contents}
 .partner-group + .partner-group{margin-top:40px}
 .partner-group__label{text-align:center;margin:0 0 20px}
 .partner-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(28px,5vw,64px)}
+@media (min-width:900px){.partner-group__label{text-align:left}.partner-row{justify-content:flex-start}}
 .partner{flex:0 0 160px;max-width:160px}
 .partner img{height:64px;width:100%;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .25s,opacity .25s}
 .partner:hover img{filter:grayscale(0);opacity:1}
@@ -751,8 +762,6 @@ picture{display:contents}
 .cta-band__title .coral{color:var(--coral-light)}
 .cta-band__actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .cta-band__note{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;color:#9fb6c6}
-/* The band eyebrow inherited --blue (#30609C) on navy-deep, about 2.2:1. */
-.cta-band .eyebrow{color:#9fb6c6}
 
 /* =========================================================================
    BREADCRUMBS
@@ -888,7 +897,7 @@ picture{display:contents}
 .post-card__more{margin-top:14px;font-weight:600;text-decoration:none}
 
 .single-post .entry-header{max-width:760px;margin:0 auto;text-align:center}
-.single-post .entry-meta{font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;color:var(--blue);text-transform:uppercase;margin-bottom:14px;max-width:none} /* override global p{max-width:72ch} so the centered date fills the header and aligns with the h1 */
+.single-post .entry-meta{font-weight:600;font-size:16px;line-height:1.35;color:var(--blue);margin-bottom:14px;max-width:none} /* override global p{max-width:72ch} so the centered date fills the header and aligns with the h1 */
 .single-post .entry-hero{margin:32px auto 0;max-width:1000px}
 .single-post .entry-hero img{width:100%;border-radius:var(--r);box-shadow:var(--shadow-md)}
 .entry-content{max-width:720px;margin:36px auto 0;font-size:1.075rem}
@@ -970,7 +979,6 @@ picture{display:contents}
 /* Thank-you (post-donation) page: full-viewport confetti + a celebratory layout. */
 #sv-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 .thankyou{padding-block:clamp(48px,10vh,120px);background:linear-gradient(180deg,var(--sky-pale) 0%,#fff 70%)}
-.thankyou .wave-rule{margin-inline:auto} /* svg is display:block, so center it explicitly */
 .thankyou .display{margin-top:6px}
 .thankyou__again{margin-top:30px;display:inline-block;min-height:44px;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted);cursor:pointer;transition:color .2s,border-color .2s}
 .thankyou__again:hover{color:var(--navy);border-color:var(--navy)}
@@ -1106,7 +1114,6 @@ picture{display:contents}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .js .reveal{opacity:1;transform:none}
   .primary-nav .sub-menu,.primary-nav .dropdown{transform:none}
-  .wave-divider .crest-path{stroke-dashoffset:0}
   .hero .wave .band1,.hero .wave .band2{animation:none}
   .btn--give.is-shine::after{display:none}
   .btn--rsvp{animation:none}
@@ -1251,7 +1258,6 @@ picture{display:contents}
 .section--head-dark .page-head-photo figcaption{z-index:1}
 .section--head-dark h1,.section--head-dark .lede{color:#fff}
 .section--head-dark .lede{color:#cfe0ea}
-.section--head-dark .eyebrow{color:var(--coral-light)}
 @media (max-width:860px){
   .section--head-photo{margin-top:10px;padding-top:0}
   .page-head-photo{position:relative;width:100%;height:clamp(170px,46vw,300px)}
@@ -1293,7 +1299,6 @@ picture{display:contents}
 /* ---------- Photo reel: Annual Benefit 2026 highlights (home, /benefit; main.js section 20) ---------- */
 .reel-band{background:var(--navy-deep);color:#fff}
 .reel-band__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.reel-band .eyebrow{color:var(--coral-light)}
 .reel-band__title{margin:14px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;color:#fff}
 .reel-band__text{margin:16px 0 0;max-width:44ch;font-size:clamp(16px,1.4vw,18px);line-height:1.55;color:rgba(255,255,255,.86)}
 .reel-band__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -1378,7 +1383,6 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 /* ---------- newsletter block: Start Local Stay Local (every page, above the footer) ---------- */
 .newsletter{background:var(--navy);color:#fff;padding-block:clamp(40px,5vw,64px);position:relative;border-top:1px solid rgba(255,255,255,.08)}
 .newsletter__inner{display:grid;gap:28px;align-items:center}
-.newsletter .eyebrow{color:var(--coral-light)}
 .newsletter__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;line-height:1.12;font-size:clamp(22px,2.6vw,32px);color:#fff;margin-top:10px;max-width:22ch}
 .newsletter__line{color:#cfe0ea;font-size:15.5px;margin-top:10px;max-width:48ch}
 .newsletter__fields{display:grid;gap:12px}
@@ -1419,16 +1423,16 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
    ANNUAL BENEFIT 2026 (added 2026-11-12): event page (/benefit), site-wide
    pop-up and the Zeffy RSVP modal (the home hero tab is with the hero rules). Tokens only; translucent
    layers are mixed from tokens. Coral stays on Give and sponsor buttons (and
-   the theme's own wave rule and tier accents).
+   the theme's own coral periods and tier accents).
    ========================================================================= */
 /* ---------- shared pieces ---------- */
 .benefit-pill{display:inline-flex;align-items:center;background:var(--navy-deep);color:#fff;font-family:var(--font-mono);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;line-height:1;padding:13px 18px;border-radius:999px;box-shadow:var(--shadow-sm);max-width:none}
 .benefit-card{position:relative;background:var(--navy-deep);color:#fff;border-radius:var(--r-lg);padding:clamp(26px,4.4vw,52px);box-shadow:var(--shadow-lg)}
-.benefit-card .eyebrow{color:var(--sky)}
 .benefit-headline{font-family:var(--font-display);font-weight:900;letter-spacing:-.03em;line-height:.98;color:#fff;font-size:clamp(40px,6vw,68px);margin-top:12px}
 .benefit-headline span{display:block}
+.benefit-headline .stop{display:inline}
 .benefit-headline .benefit-headline__news{color:var(--sky)}
-.benefit-card .wave-rule{margin:22px 0 14px}
+.benefit-when + .benefit-card__line{margin-top:22px}
 .benefit-card__line{font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:var(--sky-pale);max-width:46ch}
 .benefit-card__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 
@@ -1486,7 +1490,6 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 .benefit-details{padding-top:clamp(28px,4vw,52px)}
 .benefit-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .benefit-detail{background:var(--sky-pale);border-radius:var(--r);padding:24px}
-.benefit-detail .eyebrow{font-size:11.5px}
 .benefit-detail__title{font-size:1.35rem;line-height:1.25;letter-spacing:-.01em;margin:8px 0 6px}
 .benefit-detail__links{margin-top:10px;font-size:15px}
 .benefit-detail__links a{font-weight:600}
@@ -1542,7 +1545,6 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .benefit-pop__body{padding:clamp(24px,4vw,48px);padding-top:clamp(50px,5vw,58px)}
 .benefit-pop__title{font-family:var(--font-display);font-weight:900;font-size:clamp(28px,3.6vw,46px);line-height:1;letter-spacing:-.03em;color:var(--navy);margin-top:10px}
 .benefit-pop__title span{color:var(--blue)}
-.benefit-pop .wave-rule{margin:18px 0 12px}
 .benefit-pop__lede{color:var(--muted);font-size:16.5px}
 .benefit-pop__facts{list-style:none;display:grid;gap:6px;margin-top:16px;font-size:15.5px;color:var(--ink)}
 .benefit-pop__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -1646,7 +1648,6 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .btn--play svg{flex:none}
 .film-band{background:var(--navy-deep);color:#fff}
 .film-band__grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.film-band .eyebrow{color:var(--coral-light)}
 .film-band__title{margin:14px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.02em;color:#fff;text-wrap:balance}
 .film-band__text{margin:16px 0 0;max-width:44ch;font-size:clamp(16px,1.4vw,18px);line-height:1.55;color:rgba(255,255,255,.86)}
 .film-band__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
