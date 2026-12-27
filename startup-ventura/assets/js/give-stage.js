@@ -9,6 +9,26 @@
 	var names = screens.map(function (s) { return s.dataset.screen; });
 	var back = root.querySelector('[data-back]'), close = root.querySelector('[data-close]');
 	var trail = []; // the screens behind this one, in this visit
+	var photos = {}; // each screen's photo, by the screen's name
+	[].slice.call(root.querySelectorAll('.gs-photo')).forEach(function (f) { photos[f.dataset.for] = f; });
+	// A photo loads when its screen opens, or a moment sooner, when a pointer or focus lands on the
+	// link to it. It fades in once it is ready, and the photo before it fades out.
+	function warm(name) { var f = photos[name]; if (f) { f.querySelector('img').loading = 'eager'; } }
+	function showPhoto(name) {
+		Object.keys(photos).forEach(function (n) {
+			var f = photos[n], img = f.querySelector('img');
+			if (n !== name) {
+				if (f.hidden) { return; }
+				f.classList.remove('is-on');
+				setTimeout(function () { if (!f.classList.contains('is-on')) { f.hidden = root.dataset.at !== n; } }, 450);
+				return;
+			}
+			f.hidden = false;
+			warm(n);
+			var on = function () { if (root.dataset.at === n) { f.classList.add('is-on'); } };
+			if (img.complete && img.naturalWidth) { void f.offsetWidth; on(); } else { img.addEventListener('load', on, { once: true }); }
+		});
+	}
 	function wanted() { var h = location.hash.slice(1); return names.indexOf(h) > -1 ? h : 'welcome'; }
 	function show() {
 		var next = wanted(), at = trail[trail.length - 1], first = !trail.length;
@@ -18,6 +38,7 @@
 		root.dataset.dir = first ? 'first' : backward ? 'back' : 'fwd';
 		root.dataset.at = next;
 		screens.forEach(function (s) { s.classList.toggle('is-on', s.dataset.screen === next); });
+		showPhoto(next);
 		back.hidden = next === 'welcome';
 		window.scrollTo(0, 0);
 		if (!first) { root.querySelector('.is-on .gs-h').focus({ preventScroll: true }); }
@@ -34,6 +55,12 @@
 	try { var r = new URL(document.referrer); if (r.origin === location.origin && r.pathname !== location.pathname) { close.href = r.href; } } catch (err) {}
 	// A line with an end date goes when the date passes, even if the site has not been rebuilt.
 	[].slice.call(root.querySelectorAll('[data-until]')).forEach(function (el) { if (Date.now() >= +el.dataset.until) { el.parentNode.removeChild(el); } });
+	['pointerover', 'touchstart', 'focusin'].forEach(function (type) {
+		root.addEventListener(type, function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { warm(a.getAttribute('href').slice(1)); } }, { passive: true });
+	});
+	function bar() { root.classList.toggle('is-scrolled', window.scrollY > 8); }
+	window.addEventListener('scroll', bar, { passive: true });
+	bar();
 	window.addEventListener('hashchange', show);
 	show();
 })();

@@ -749,11 +749,11 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/give-stage.css?v=2">
+<link rel="stylesheet" href="${A}/css/give-stage.css?v=3">
 <script>document.documentElement.className='js'</script>${analyticsHead()}</head>
 <body>
 ${analyticsBody()}${body}
-<script src="${A}/js/give-stage.js?v=1"></script>
+<script src="${A}/js/give-stage.js?v=2"></script>
 <script src="${A}/js/main.js?v=57"></script>
 </body></html>`);
     return;
@@ -2124,8 +2124,26 @@ const gsOut = (label, href, loc, cls = 'gs-btn gs-btn--give') => `<a class="${cl
 const gsNow = (loc) => `<a class="gs-btn gs-btn--give" href="#ways" data-cta="give-step" data-cta-location="${loc}">Give now</a>`;
 const gsLuke = '<a href="mailto:luke@startupventura.com">luke@startupventura.com</a>';
 const GS_ZEFFY_NOTE = 'Opens Zeffy, our donation processor, in a new tab. Zeffy suggests an optional contribution to itself at checkout, which you can change.';
+// One benefit photo a screen, never the same one twice (page() checks). kind is where it sits on a
+// wide window: tall (beside the heading, tiles under it), short (above a long screen) or side (down
+// the right, beside a panel). focus and phone are the CSS object-position the crop holds on to.
+// width and top move the photo on a wide window, to keep faces clear of the heading and the caption.
+// give-stage.js shows a screen's photo with its screen, and loads it then and not before.
+const GS_PHOTOS = {
+  welcome: { key: 'laughing', kind: 'tall', focus: '66% 22%', phone: '58% 0' },
+  ways: { key: 'stringLightLaugh', kind: 'short', focus: '30% 0', phone: '60% 30%', width: '42%', top: '34px' },
+  fund: { key: 'closeTalk', kind: 'side', focus: '11% 50%', phone: '40% 30%' },
+  check: { key: 'tableGroup', kind: 'side', focus: '92% 50%', phone: '80% 20%', top: '44px' },
+  other: { key: 'lukeWindow', kind: 'side', focus: '40% 50%', phone: '50% 30%' },
+  levels: { key: 'tableTalk', kind: 'tall', focus: '50% 30%', phone: '50% 30%' },
+  'for-me': { key: 'smilingCrowd', kind: 'short', focus: '50% 36%', phone: '45% 40%', top: '44px' },
+  'for-business': { key: 'listeningCrowd', kind: 'short', focus: '50% 30%', phone: '60% 40%', top: '56px' },
+  learn: { key: 'pizzaCrowd', kind: 'tall', focus: '60% 40%', phone: '55% 30%' },
+  gift: { key: 'fullRoom', kind: 'side', focus: '55% 50%', phone: '45% 40%', width: '43%' },
+};
+const gsPhoto = (id) => { const { key, kind, focus, phone, width, top } = GS_PHOTOS[id]; const first = id === 'welcome'; return `<figure class="gs-photo gs-photo--${kind}${first ? ' is-on' : ''}" data-for="${id}" style="--focus:${focus};--focus-phone:${phone}${width ? `;--w:${width}` : ''}${top ? `;--top:${top}` : ''}"${first ? '' : ' hidden'}>${eventImg(key, { sizes: `(max-width:820px) 84vw, ${kind === 'side' ? 75 : 64}vw`, eager: first })}<figcaption>${EVENT_CAPTION}</figcaption></figure>`; };
 // id: its address. up: the screen Back falls back to when there is no earlier screen in this visit.
-const gsScreen = (id, up, title, inner, { lead = '', long = false, h = 2 } = {}) => `<section class="gs-screen${long ? ' gs-screen--long' : ''}" id="${id}" data-screen="${id}" data-up="${up}" aria-labelledby="gs-${id}">
+const gsScreen = (id, up, title, inner, { lead = '', long = false, h = 2 } = {}) => `<section class="gs-screen${long ? ' gs-screen--long' : ''}" id="${id}" data-screen="${id}" data-up="${up}" data-photo="${GS_PHOTOS[id].kind}" aria-labelledby="gs-${id}">
   <div class="gs-head"><h${h} class="gs-h${h === 2 ? ' gs-h--q' : ''}" id="gs-${id}" tabindex="-1">${title}</h${h}>${lead ? `<p class="gs-lead">${lead}</p>` : ''}</div>
   ${inner}
 </section>`;
@@ -2133,7 +2151,7 @@ const gsLevels = (who) => `<div class="gs-levels">${tiers.map(([n, a, legacy, bs
   <div class="gs-notes"><p><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. It suggests an optional contribution to itself, which you can change. The card link opens our Stripe donation page, where you type the amount.</p><p><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>${who === 'business' ? `<p><strong>For organizations.</strong> Read <a href="partner.html">how partners work with us</a> or <a href="partner-foundations.html">the case for foundations and corporate giving</a>, or write to Luke Erickson, Executive Director, at ${gsLuke}.</p>` : `<p><strong>Questions?</strong> Write to Luke Erickson, Executive Director, at ${gsLuke}.</p>`}<p><strong>Gifts of any size are welcome.</strong> <a href="#ways" data-cta="give-step" data-cta-location="${who}-any-size">Choose how to give</a>.</p></div>`;
 const giveStage = () => `<a class="gs-skip" href="#main">Skip to content</a>
 <div class="gs" data-at="welcome">
-<figure class="gs-photo"><img src="${A}/img/event/benefit-2026-01-1086.webp" srcset="${A}/img/event/benefit-2026-01-640.webp 640w, ${A}/img/event/benefit-2026-01-1086.webp 1086w" sizes="(max-width:820px) 100vw, 64vw" width="1086" height="724" alt="${EVENT_PHOTOS.laughing[1]}" fetchpriority="high"><figcaption>${EVENT_CAPTION}</figcaption></figure>
+${Object.keys(GS_PHOTOS).map(gsPhoto).join('\n')}
 <header class="gs-top"><a class="gs-logo" href="index.html"><img src="${A}/img/logo-white-notag.png" alt="Startup Ventura, home"></a><div class="gs-top__end"><a class="gs-ctl" href="#welcome" data-back hidden>Back</a><a class="gs-ctl gs-ctl--x" href="index.html" data-close aria-label="Close and leave the Give page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div></header>
 <main class="gs-main" id="main">
 ${gsScreen('welcome', '', 'Thank you for considering <span class="gs-grad">a gift.</span>', `<ul class="gs-tiles">${gsTile('Give now', 'Card, check or donor-advised fund', '#ways', 'welcome-give-now', ' gs-tile--give')}${gsTile('See giving levels', 'From $1,000 to $25,000+', '#levels', 'welcome-levels')}${gsTile('Learn what we do', 'Our program and our impact', '#learn', 'welcome-learn')}</ul>
