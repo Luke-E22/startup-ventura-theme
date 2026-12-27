@@ -759,7 +759,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=103">
+<link rel="stylesheet" href="${A}/css/main.css?v=104">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1018,45 +1018,41 @@ const card = (href, eyebrow, title, text, link) => `<a class="card card--link" h
 //
 // Optional fields (2026-12-26): seoTitle and seoDesc (the <title> and the search description when
 // they differ from the headline and the card excerpt), subhead (a line under the headline),
-// noHero (no wide photo above the text; img still feeds the cards, the share image and the feed),
-// figure (a picture placed in the text column after the first paragraph), slot (what shows in its
-// place on a local build while the picture is missing) and source (the publication a reprinted
-// story came from, named in the page's structured data). A paragraph that starts with a block
-// tag (h2, figure, div, a list or its own <p>) is written as it is; the rest are wrapped in <p>.
+// noHero (no wide photo above the text; img still feeds the cards and the feed), imgTop (cards
+// crop img from its top edge, for a picture whose subject sits at the top), shareImg (a 1200 by
+// 630 crop for link previews in place of img), figure (a picture placed in the text column after
+// the first paragraph; the feed leaves it out when figureIsImg says it repeats img) and source
+// (the publication a reprinted story came from, named in the page's structured data). A paragraph
+// that starts with a block tag (h2, figure, div, a list or its own <p>) is written as it is; the
+// rest are wrapped in <p>.
 const postBlock = (t) => (/^<(h[2-6]|figure|div|ul|ol|p)\b/.test(t) ? t : `<p>${t}</p>`);
 const postBody = (p, forFeed = false) => {
   const blocks = p.paras.map(postBlock);
-  const fig = p.figure || (forFeed ? '' : p.slot || '');
+  const fig = forFeed && p.figureIsImg ? '' : p.figure || '';
   if (fig) blocks.splice(1, 0, fig);
   return blocks.join('') + (p.extra || '');
 };
-// The Ventura Breeze front page photo. Until its files are in img/news (the original plus the
-// -360 and -760 variants every news picture has), a local build shows a dashed box where it
-// goes and a Netlify build shows nothing, so the post is safe to publish either way.
+// The Ventura Breeze front page, photographed by Luke (2026-12-26). The same photo is the post's
+// card picture and the figure in its text; ventura-breeze-front-page.jpg in img/og is the top of
+// it (masthead and headline) cut to 1200 by 630 for link previews.
 const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page';
 const BREEZE_ALT = 'Front page of the Ventura Breeze with the headline Startup Ventura Seeks Local Entrepreneurs.';
-const BREEZE_HAS_PHOTO = ['.jpg', '-760.jpg', '-760.webp', '-360.webp'].every((s) => fs.existsSync(path.join(OUT, A, BREEZE_PHOTO + s)));
-const breezeFigure = BREEZE_HAS_PHOTO
-  ? `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 744, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`
-  : '';
-const breezeSlot = BREEZE_HAS_PHOTO || process.env.NETLIFY
-  ? ''
-  : `<div class="entry-slot" role="img" aria-label="${BREEZE_ALT}"><strong>Photo of the Ventura Breeze front page</strong><span>Preview only. The live site leaves this box out until the photo is added.</span></div>`;
+const breezeFigure = `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 744, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`;
 const newsPosts = [
   {
     // The Ventura Breeze story of December 23, 2026, reprinted as it ran (text supplied by Luke,
     // 2026-12-26). Keep the story's paragraphs word for word. The intro, the credit line and the
     // closing links are ours. The button takes its label from AP, so it reads "Apply now" from
-    // January 11 on. img is a benefit photo for the cards, the share image and the feed.
+    // January 11 on. img is the front page photo: cards show its top, the text shows all of it.
     file: 'news-ventura-breeze-front-page.html', crumb: 'Ventura Breeze',
     title: 'Startup Ventura Makes the Front Page as Applications Open January 11',
     seoTitle: 'Startup Ventura on the Front Page of the Ventura Breeze',
     seoDesc: 'The Ventura Breeze covers Startup Ventura\'s free 12-week accelerator. Applications for the first cohort open January 11, 2027.',
     subhead: 'The Ventura Breeze features our free, 12-week accelerator for 5 to 10 early-stage companies',
-    date: 'December 23, 2026', published: '2026-12-26T19:45:00-08:00', img: `${A}/img/news/ventura-breeze-benefit.jpg`,
-    alt: `${EVENT_PHOTOS.speakerC[1]} at the Annual Benefit`,
+    date: 'December 23, 2026', published: '2026-12-26T19:45:00-08:00', img: `${A}/${BREEZE_PHOTO}.jpg`,
+    alt: BREEZE_ALT, imgTop: true, shareImg: 'og/ventura-breeze-front-page.jpg',
     excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
-    noHero: true, figure: breezeFigure, slot: breezeSlot,
+    noHero: true, figure: breezeFigure, figureIsImg: true,
     source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs' },
     paras: [
       'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
@@ -1459,7 +1455,7 @@ const heroNewsPosts = newsPosts.filter((p) => !p.archived && !p.benefit).slice(0
 // News slide: the posts as a fan of cards (picture, date, title), each a link to its post.
 const heroNewsFan = () => `<div class="hero-fan">${heroNewsPosts.map((p, i) => {
   const img = p.img.replace(/\.jpg(\?.*)?$/, '');
-  return `<a class="hero-fan__card" href="${p.file}" data-cta="news-post" data-cta-location="home-hero-news-card-${i + 1}"><span class="hero-fan__pic">${heroLazy('news', `${img}-760.webp`, `${img}-360.webp 360w, ${img}-760.webp 760w`, ' data-hero-fit="card"')}</span><span class="hero-fan__date">${p.date}</span><span class="hero-fan__title">${p.title}</span></a>`;
+  return `<a class="hero-fan__card" href="${p.file}" data-cta="news-post" data-cta-location="home-hero-news-card-${i + 1}"><span class="hero-fan__pic${p.imgTop ? ' hero-fan__pic--top' : ''}">${heroLazy('news', `${img}-760.webp`, `${img}-360.webp 360w, ${img}-760.webp 760w`, ' data-hero-fit="card"')}</span><span class="hero-fan__date">${p.date}</span><span class="hero-fan__title">${p.title}</span></a>`;
 }).join('')}</div>`;
 // first: this slide is the one the page loads with.
 const HERO_SLIDES = [
@@ -1507,7 +1503,7 @@ page('index.html', {
   ${benefitReel('home')}
   <section class="section section--pale grain"><div class="wrap">${head('The Program', 'The on-ramp founders need.', 'Everything entrepreneurs would leave town to find: a true accelerator with a pathway to raising venture capital.')}<div class="card-grid card-grid--2">${card('accelerator.html', 'Spring 2027', '12-Week Accelerator', 'Twelve weeks of mentorship, investor introductions and workshops, ending in a Demo Day.', 'Explore the accelerator')}${card('workshops.html', 'Pre-accelerator', 'Workshop Series', 'Free sessions for early-stage founders and small businesses. Open to anyone.', 'Explore the workshops')}</div><div class="center" style="margin-top:32px">${apply(AP.btn, 'btn--outline btn--lg')}</div></div></section>
   <section class="section"><div class="wrap"><header class="section-head section-head--center"><p class="eyebrow">News &amp; Events</p>${waveRule}<h2 class="section-head__title display">Recent announcements.</h2></header>
-  <div class="post-grid">${newsPosts.filter((p) => !p.archived && !p.benefit).slice(0, 6).map((p) => `<article class="post-card"><a href="${p.file}" tabindex="-1" aria-hidden="true">${pic(p.img, { cls: 'post-card__thumb', alt: '', sizes: '(max-width:640px) 92vw, 360px' })}</a><div class="post-card__body"><p class="post-card__date">${p.date}</p><h2 class="post-card__title"><a href="${p.file}">${p.title}</a></h2><p class="post-card__excerpt">${p.excerpt}</p><a class="post-card__more" href="${p.file}">Read more &rarr;</a></div></article>`).join('')}</div>
+  <div class="post-grid">${newsPosts.filter((p) => !p.archived && !p.benefit).slice(0, 6).map((p) => `<article class="post-card"><a href="${p.file}" tabindex="-1" aria-hidden="true">${pic(p.img, { cls: `post-card__thumb${p.imgTop ? ' post-card__thumb--top' : ''}`, alt: '', sizes: '(max-width:640px) 92vw, 360px' })}</a><div class="post-card__body"><p class="post-card__date">${p.date}</p><h2 class="post-card__title"><a href="${p.file}">${p.title}</a></h2><p class="post-card__excerpt">${p.excerpt}</p><a class="post-card__more" href="${p.file}">Read more &rarr;</a></div></article>`).join('')}</div>
   <div class="btn-row" style="margin-top:30px"><a class="btn btn--blue" href="news.html">More news</a><a class="btn btn--outline" href="press.html">Press kit</a></div>
   </div></section>
   <section class="section"><div class="wrap"><header class="section-head section-head--center"><p class="eyebrow">In the room</p>${waveRule}<h2 class="section-head__title display">Guests and supporters, in their words.</h2></header>${testimonialGrid()}</div></section>
@@ -2204,7 +2200,7 @@ page('contact.html', {
 // filter bar splits announcements from press and media appearances.
 const MEDIA_POSTS = new Set(['news-ventura-breeze-front-page.html', 'news-conejo-valley-visionaries.html', 'news-pacific-coast-business-times.html', 'news-our-ventura-tv.html', 'news-the-hustle.html', 'news-launch-press.html', 'news-joe-knows-ventura.html']);
 const postKind = (p) => MEDIA_POSTS.has(p.file) ? 'media' : 'announcement';
-const newsCard = (p, featured = false) => `<article class="post-card${featured ? ' post-card--featured' : ''}" data-kind="${postKind(p)}"><a href="${p.file}" tabindex="-1" aria-hidden="true">${pic(p.img, { cls: 'post-card__thumb', alt: '', sizes: featured ? '(max-width:760px) 92vw, 560px' : '(max-width:640px) 92vw, 360px' })}</a><div class="post-card__body"><p class="post-card__date">${featured ? 'Latest &middot; ' : ''}${p.date}</p><h2 class="post-card__title"><a href="${p.file}">${p.title}</a></h2><p class="post-card__excerpt">${p.excerpt}</p><a class="post-card__more" href="${p.file}">Read more &rarr;</a></div></article>`;
+const newsCard = (p, featured = false) => `<article class="post-card${featured ? ' post-card--featured' : ''}" data-kind="${postKind(p)}"><a href="${p.file}" tabindex="-1" aria-hidden="true">${pic(p.img, { cls: `post-card__thumb${p.imgTop ? ' post-card__thumb--top' : ''}`, alt: '', sizes: featured ? '(max-width:760px) 92vw, 560px' : '(max-width:640px) 92vw, 360px' })}</a><div class="post-card__body"><p class="post-card__date">${featured ? 'Latest &middot; ' : ''}${p.date}</p><h2 class="post-card__title"><a href="${p.file}">${p.title}</a></h2><p class="post-card__excerpt">${p.excerpt}</p><a class="post-card__more" href="${p.file}">Read more &rarr;</a></div></article>`;
 page('news.html', {
   title: 'News', crumbsTrail: [['Home', 'index.html'], ['News', '']],
   body: `<section class="section"><div class="wrap"><header class="page-head"><p class="eyebrow">News &amp; Updates</p>${waveRule}<h1 class="display">News &amp; Updates</h1></header>
@@ -2233,12 +2229,13 @@ const newsArticleSchema = (p, canon, imgAbs) => ({
 
 newsPosts.filter(p => !p.custom && !p.archived).forEach(p => {
   const imgAbs = `${SITE}/assets/img/` + p.img.replace(/^.*\/img\//, '').replace(/\?.*$/, '');
+  const shareAbs = p.shareImg ? `${SITE}/assets/img/${p.shareImg}` : imgAbs;
   const canon = `${SITE}/${p.file}`;
   page(p.file, {
     title: p.seoTitle || p.title, desc: p.seoDesc || p.excerpt, ogType: 'article',
-    ogImage: imgAbs,
+    ogImage: shareAbs,
     article: { published: isoDate(p.date), author: 'Startup Ventura', section: 'News' },
-    jsonld: newsArticleSchema(p, canon, imgAbs),
+    jsonld: { ...newsArticleSchema(p, canon, imgAbs), ...(p.shareImg ? { image: [shareAbs, imgAbs] } : {}) },
     crumbsTrail: [['Home', 'index.html'], ['News', 'news.html'], [p.crumb, '']],
     body: `<section class="section"><div class="wrap"><article class="single-post">
     <header class="entry-header"><p class="entry-meta">News &middot; ${p.date}</p><h1 class="display">${p.title}</h1>${p.subhead ? `<p class="entry-sub">${p.subhead}</p>` : ''}</header>

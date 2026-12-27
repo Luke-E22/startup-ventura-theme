@@ -878,6 +878,8 @@ picture{display:contents}
 .post-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .2s var(--ease),box-shadow .2s}
 .post-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
 .post-card__thumb{aspect-ratio:16/10;object-fit:cover;width:100%;background:var(--sky-pale)}
+/* A card picture cropped from its top edge (a newspaper front page: masthead and headline). */
+.post-card__thumb--top,.hero-fan__pic--top .hero-fan__img{object-position:50% 0}
 .post-card__body{padding:22px;display:flex;flex-direction:column;flex:1}
 .post-card__date{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
 .post-card__title{font-size:1.25rem;margin:8px 0 10px}
@@ -899,14 +901,11 @@ picture{display:contents}
 .entry-content blockquote{border-left:4px solid var(--coral);padding-left:20px;font-family:var(--font-display);font-weight:800;font-size:1.3rem;color:var(--ink)}
 .entry-content a{font-weight:600}
 /* News post extras (2026-12-26): a line under the headline, a picture in the text column, the
-   credit line of a reprinted story and a closing row of links. .entry-slot is the dashed box a
-   local build shows while the picture is missing; a Netlify build never writes it. */
+   credit line of a reprinted story and a closing row of links. */
 .single-post .entry-sub{margin:16px auto 0;max-width:58ch;font-size:clamp(17px,1.7vw,21px);line-height:1.5;color:var(--muted)}
 .entry-figure{margin:1.6em auto 0;max-width:520px}
 .entry-figure img{display:block;width:100%;height:auto;border-radius:var(--r-sm);box-shadow:var(--shadow-md)}
 .entry-figure figcaption{margin-top:12px;max-width:none;text-align:center;font:700 11px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.entry-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:1.6em auto 0;max-width:420px;aspect-ratio:4/5;padding:24px;text-align:center;border:2px dashed var(--steel);border-radius:var(--r);background:var(--sky-pale);color:var(--ink)}
-.entry-slot span{max-width:30ch;font-size:.9rem;color:var(--muted)}
 .entry-content .entry-credit{max-width:none;padding-top:1.2em;border-top:1px solid var(--line);font-size:.95rem;color:var(--muted)}
 .entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:2em;padding-top:1.6em;border-top:1px solid var(--line)}
 .entry-content .entry-actions__link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
