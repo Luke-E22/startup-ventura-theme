@@ -6,23 +6,26 @@
 
 // What a US startup looks like at each funding round. These are national figures, not our cohort's.
 //   revenue: yearly revenue (trailing four quarters) at the time of the raise that puts a company in the
-//            top quarter (75th percentile). US tech companies that raised in 2024 and 2025. Silicon Valley
-//            Bank, State of the Markets H1 2026, page 28. Its medians: $220K, $2.5M, $6M, $14.6M, $22M.
+//            top 10% (90th percentile). US tech companies that raised in 2024 and 2025. Silicon Valley
+//            Bank, State of the Markets H1 2026, page 28. Luke chose the top 10% on 2026-12-27. The same
+//            page has the 75th percentile ($774K, $6.5M, $12.1M, $32.4M, $54.6M) and the medians
+//            ($220K, $2.5M, $6M, $14.6M, $22M).
 //   raise:   median round for software startups in the six months to July 2026. Carta, July 10, 2026.
-//   team:    Carta. Seed is a median and leaves out founders (H2 2025 pay report). B and D are 2025
-//            averages from the same report. A (15.6) and C (83.3) are 2024 averages (Carta, July 26, 2024).
+//   team:    typical, because nobody publishes the top 10% by round. Seed is a median without founders and
+//            Series D a 2025 average (Carta, H2 2025 pay report). A, B and C are the average of the medians
+//            in Fundraise Insider's Q1, Q2 and Q3 2026 reports: A 30, 26, 27; B 69, 62, 60; C 150, 110, 99.
 const ROUNDS = [
-  { name: 'Seed', short: 'Seed', revenue: 0.774, revenueText: '$774K', raise: '$4.1M', team: 4 },
-  { name: 'Series A', short: 'A', revenue: 6.5, revenueText: '$6.5M', raise: '$14.4M', team: 16 },
-  { name: 'Series B', short: 'B', revenue: 12.1, revenueText: '$12.1M', raise: '$25M', team: 45 },
-  { name: 'Series C', short: 'C', revenue: 32.4, revenueText: '$32.4M', raise: '$40M', team: 83 },
-  { name: 'Series D', short: 'D', revenue: 54.6, revenueText: '$54.6M', raise: '$63M', team: 131 },
+  { name: 'Seed', short: 'Seed', revenue: 3.6, revenueText: '$3.6M', raise: '$4.1M', team: 4 },
+  { name: 'Series A', short: 'A', revenue: 11.4, revenueText: '$11.4M', raise: '$14.4M', team: 28 },
+  { name: 'Series B', short: 'B', revenue: 28, revenueText: '$28M', raise: '$25M', team: 64 },
+  { name: 'Series C', short: 'C', revenue: 85.5, revenueText: '$85.5M', raise: '$40M', team: 120 },
+  { name: 'Series D', short: 'D', revenue: 163.7, revenueText: '$163.7M', raise: '$63M', team: 131 },
 ];
 const src = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
 const SVB = src('https://innovation.firstcitizens.com/content/dam/innovation/pdfs/trends-insights/state-of-the-markets-h1-2026.pdf', 'Silicon Valley Bank');
 const CARTA_RAISE = src('https://carta.com/data/linkedin-vc-fundraising-benchmarks-2026/', 'Carta');
-const TEAM_2024 = src('https://carta.com/data/linkedin-startup-smaller-teams-faster-2024/', '2024');
-const TEAM_2025 = src('https://carta.com/data/startup-compensation-h2-2025/', '2025');
+const CARTA_TEAM = src('https://carta.com/data/startup-compensation-h2-2025/', 'Carta');
+const FI_TEAM = src('https://fundraiseinsider.com/2026-q3-startup-funding-research-analysis/', 'Fundraise Insider');
 
 const STEPS = [
   { art: 'community', tag: 'Community', h: 'The community comes together.',
@@ -33,8 +36,8 @@ const STEPS = [
     p: 'Mentors coach them through the 12 weeks, and we introduce them to investors before Demo Day.',
     note: 'Founders raise from outside investors. Startup Ventura does not invest.' },
   { art: 'growth', tag: 'Growth', h: 'They grow revenue and hire.',
-    p: 'A typical startup raises $4.1 million in its seed round with a team of four. By Series D it raises $63 million and employs 131 people.',
-    note: `These are national figures. Our first cohort starts in Spring 2027. Revenue: ${SVB}, tech companies that raised in 2024 and 2025. Raise: ${CARTA_RAISE}, software startups, 2026. Team: Carta, ${TEAM_2024} and ${TEAM_2025}; the seed figure leaves out founders.` },
+    p: 'The top 10% of tech startups earn at least $3.6 million a year when they raise a seed round, and $163.7 million by Series D. A typical team grows from four people to 131.',
+    note: `These are national figures. Our first cohort starts in Spring 2027. Revenue: ${SVB}, tech companies that raised in 2024 and 2025. Raise: ${CARTA_RAISE}, software startups, 2026. Team: ${CARTA_TEAM} for seed (without founders) and Series D, 2025; ${FI_TEAM} for Series A to C, 2026.` },
   { art: 'scale', tag: 'Scale', h: 'A few grow large.',
     p: 'Most startups stay small. A few go on to employ thousands of people.' },
   { art: 'home', tag: 'Home', h: 'People can afford to stay.',
@@ -42,7 +45,7 @@ const STEPS = [
 ];
 
 const roundsTable = `<table class="vz-table"><caption>US startups by funding round</caption>
-      <thead><tr><th scope="col">Round</th><th scope="col">Yearly revenue, top quarter</th><th scope="col">Typical raise</th><th scope="col">Typical team</th></tr></thead>
+      <thead><tr><th scope="col">Round</th><th scope="col">Yearly revenue, top 10%</th><th scope="col">Typical raise</th><th scope="col">Typical team</th></tr></thead>
       <tbody>${ROUNDS.map((r) => `<tr><th scope="row">${r.name}</th><td>${r.revenueText} or more</td><td>${r.raise}</td><td>${r.team} people</td></tr>`).join('')}</tbody></table>`;
 
 const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -63,4 +66,4 @@ ${STEPS.map((s, i) => `    <div class="vz-slide" role="group" aria-roledescripti
     <button class="vz-arrow" type="button" data-vz-next aria-label="Next step">${arrow('M5 12h14M13 6l6 6-6 6')}</button>
   </div>
 </section>
-<script src="${A}/js/vision.js?v=1" onerror="document.getElementById('vision').classList.remove('is-live')"></script>`;
+<script src="${A}/js/vision.js?v=2" onerror="document.getElementById('vision').classList.remove('is-live')"></script>`;

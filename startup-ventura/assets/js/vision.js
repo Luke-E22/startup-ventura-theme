@@ -75,7 +75,7 @@
   // Bars are yearly revenue, drawn to scale. Numbers and sources: preview/vision-timeline.mjs.
   function artGrowth() {
     var rounds = JSON.parse(root.dataset.rounds), o = '', base = 184, top = rounds[rounds.length - 1][1];
-    o += label(30, 14, 'Yearly revenue, top quarter', .4, 'start') + P('M30,' + base + ' H450', .1, 'ln--soft', 1);
+    o += label(30, 14, 'Yearly revenue, top 10%', .4, 'start') + P('M30,' + base + ' H450', .1, 'ln--soft', 1);
     o += label(30, 244, 'Typical raise', 1.1, 'start', 'lbl--sky') + label(30, 308, 'Typical team', 1.4, 'start', 'lbl--hi');
     rounds.forEach(function (r, i) {
       var x = 72 + i * 84, h = +(r[1] / top * 126).toFixed(1), d = .5 + i * .22;
