@@ -359,14 +359,18 @@ const BAND_NOTE_GIVE = 'Funds the inaugural Spring 2027 cohort. EIN 39-2204612.'
 const BAND_NOTE_FOUNDER = 'Free for founders: no tuition, no fees, no equity.';
 // secondary: 'none' | 'apply' | 'partner' | 'session' put Give first. 'founder' and
 // 'contact' put the reader's own action first (white) with Give as the coral secondary.
-const ctaBand = (heading, secondary = 'none', note, eyebrow) => {
+// photo: an EVENT_PHOTOS key for the dimmed picture behind the band. Pick one the page does not
+// show higher up (page() stops the build if a photo appears twice). Since 2026-12-26 founder pages
+// use smilingCrowd, partner, city and foundation pages phoneUp, giving pages and news fullRoom,
+// and FAQ and Contact keep wide.
+const ctaBand = (heading, secondary = 'none', { note, eyebrow, photo = 'wide' } = {}) => {
   const founderFirst = secondary === 'founder' || secondary === 'contact';
   const own = secondary === 'founder' ? apply(AP.btn, 'btn--light btn--lg') : secondary === 'contact' ? '<a class="btn btn--light btn--lg" href="contact.html" data-cta="contact" data-cta-location="band">Ask us</a>' : '';
   const actions = founderFirst
     ? `${own}${give('band')}`
     : `${give('band', 'btn--lg')}${secondary === 'apply' ? apply(AP.btn, 'btn--ghost') : secondary === 'partner' ? partnerBtn('Partner with us', 'btn--ghost') : secondary === 'session' ? '<a class="btn btn--ghost" href="#session" data-cta="session" data-cta-location="band">Request a working session</a>' : ''}`;
   const n = note || (secondary === 'founder' ? BAND_NOTE_FOUNDER : SEASON === 'christmas' || HOLIDAY ? BAND_NOTE_YEAR_END : BAND_NOTE_GIVE);
-  return `<section class="section cta-band cta-band--photo">${eventImg('wide', { cls: 'cta-band__photo', sizes: '100vw', alt: '' })}${waveFull}${seasonLights()}
+  return `<section class="section cta-band cta-band--photo">${eventImg(photo, { cls: `cta-band__photo${photo === 'phoneUp' ? ' cta-band__photo--dark' : ''}`, sizes: '(max-width:700px) 84vw, 100vw', alt: '' })}${waveFull}${seasonLights()}
   <div class="wrap cta-band__inner"><p class="eyebrow">${eyebrow || (founderFirst ? 'Next step' : SEASON === 'christmas' || HOLIDAY ? 'Year-end giving' : 'Fund the first cohort')}</p>${waveRule}<h2 class="cta-band__title">${heading}</h2>
   <div class="cta-band__actions">${actions}</div>
   <p class="cta-band__note">${n}</p></div></section>`;
@@ -712,6 +716,11 @@ const page = (file, { title, titleExact, overHero = false, body, crumbsTrail, de
   // headlines (news posts, guides) carry the title alone so the words that
   // matter are not truncated.
   const fullTitle = titleExact || (`${title} | Startup Ventura`.length <= 60 ? `${title} | Startup Ventura` : title);
+  // No benefit photo twice on one page, and no two of the same moment. The recap picture is photo 11.
+  const shown = (body.match(/<img\b[^>]*>/g) || []).filter((t) => !/class="(?:post-card__thumb|hero-fan__img)/.test(t))
+    .map((t) => (t.match(/\b(?:data-)?src="[^"]*(benefit-2026-(?:\d\d|recap))/) || [])[1]).filter(Boolean).map((k) => k.replace('recap', '11'));
+  const twice = shown.find((k, i) => shown.indexOf(k) !== i) || (shown.includes('benefit-2026-09') && shown.includes('benefit-2026-26') ? 'the lights and handTalk pair' : '');
+  if (twice) throw new Error(`${file} shows ${twice} twice; give the page or its closing band another EVENT_PHOTOS key`);
   // Every page gets a canonical: the home root, an explicit pretty route, or its real .html URL.
   const canon = canonical || (file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`);
   PAGE_MANIFEST.push({ file, canonical: canon, robots: robots || '' });
@@ -759,7 +768,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=104">
+<link rel="stylesheet" href="${A}/css/main.css?v=105">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -980,8 +989,12 @@ const NF_SCRIPT = `<script>document.addEventListener('submit',function(e){var f=
 
 // Annual Benefit 2026 photos (img/event/benefit-2026-NN.jpg, WebP sizes from
 // scripts/benefit-reel-images.mjs), by a short key: [file, alt]. Added across the site on
-// 2026-12-11 after a photo audit. They are photos of the benefit, so every caption says so:
-// on program pages nobody should read them as cohort sessions.
+// 2026-12-11 after a photo audit, and extended on 2026-12-26 with more photos of the same night
+// (13 and up; the numbers that are missing were not placed). They are photos of the benefit, so
+// every caption says so: on program pages nobody should read them as cohort sessions.
+// Rules for this list: name nobody but Luke Erickson and Mayor Doug Halter, and never take a name
+// from a badge. No guest's close-up as a page header. No photo twice on a page (page() checks),
+// and no two of the same moment: lights and handTalk are the pair in this list.
 const EVENT_PHOTOS = {
   laughing: ['benefit-2026-01', 'Guests laughing together at the bar at the Annual Benefit'],
   room: ['benefit-2026-02', 'A speaker holds up a page while addressing guests under string lights'],
@@ -995,18 +1008,67 @@ const EVENT_PHOTOS = {
   banner: ['benefit-2026-10', 'Luke Erickson and two guests in front of the Startup Ventura banner'],
   wide: ['benefit-2026-11', 'Guests fill the rooftop room under a screen that lists the speakers'],
   listening: ['benefit-2026-12', 'A guest holding a beer listens in conversation'],
+  fullRoom: ['benefit-2026-13', 'Guests fill the rooftop room, standing and seated, facing the speaker'],
+  smilingCrowd: ['benefit-2026-14', 'Guests at a long table and standing behind it smile toward the speaker'],
+  phoneUp: ['benefit-2026-15', 'A guest holds up a phone to film two speakers at the front of the room'],
+  stringLightLaugh: ['benefit-2026-16', 'Three guests laugh together under string lights'],
+  tableTalk: ['benefit-2026-17', 'Four guests talk over pizza at a table while others mingle behind them'],
+  lukeMic: ['benefit-2026-18', 'Luke Erickson speaks into a microphone'],
+  whiteShirtMic: ['benefit-2026-19', 'Mayor Doug Halter, in a white shirt, holds the microphone'],
+  barWide: ['benefit-2026-20', 'Guests talk in groups along the bar under rows of string lights'],
+  pizzaCrowd: ['benefit-2026-21', 'Guests gather by tables of pizza on the rooftop'],
+  barGroup: ['benefit-2026-22', 'Guests lean on the bar in conversation'],
+  circleTalk: ['benefit-2026-23', 'A group of guests share a conversation, drinks in hand'],
+  holidaySweater: ['benefit-2026-24', 'Three guests talk, one in a green holiday sweater'],
+  closeTalk: ['benefit-2026-25', 'Two guests in conversation with the crowd behind them'],
+  handTalk: ['benefit-2026-26', 'A guest makes a point with a hand gesture while two others listen'],
+  barFriends: ['benefit-2026-27', 'Two guests share a laugh by the window'],
+  listeningCrowd: ['benefit-2026-31', 'Rows of guests stand listening to a speaker'],
+  lukeAndGuest: ['benefit-2026-32', 'Luke Erickson reads from a page beside a smiling guest at the front of the room'],
+  lukeWindow: ['benefit-2026-33', 'Luke Erickson speaks into a microphone in front of tall windows'],
+  highTable: ['benefit-2026-36', 'Guests stand around a high table by the windows at night'],
+  tapWallTalk: ['benefit-2026-38', 'Guests talk in a small group in front of the tap wall'],
+  tableGroup: ['benefit-2026-39', 'Guests seated and standing around a table, one smiling'],
+  eveningCrowd: ['benefit-2026-40', 'Guests stand in groups on the rooftop at night'],
+};
+// Pixel size from the file header (JPEG, PNG, WebP), for the feed (email clients such
+// as Outlook ignore CSS max-width and need width and height) and for the srcset of event photos.
+const imgSize = (file) => {
+  const b = fs.readFileSync(file);
+  if (b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return { w: 1 + (n & 0x3fff), h: 1 + ((n >> 14) & 0x3fff) }; }
+    if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i < b.length - 9;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  throw new Error(`cannot read the pixel size of ${file}`);
 };
 const EVENT_CAPTION = 'Annual Benefit, December 2026';
-const eventImg = (key, { cls = '', sizes = '(max-width:900px) 92vw, 560px', eager = false, alt } = {}) => { const [file, a] = EVENT_PHOTOS[key]; const src = `${A}/img/event/${file}`; return `<img${cls ? ` class="${cls}"` : ''} src="${src}-1086.webp" srcset="${src}-640.webp 640w, ${src}-1086.webp 1086w" sizes="${sizes}" width="1086" height="724" alt="${alt === undefined ? a : alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`; };
+// The srcset lists every WebP size on disk with its real width. The 1600 file is optional (photo 03
+// has none, phoneUp's is 1490 wide). The sizes given here for phones stay a little under the true
+// width, so a phone keeps the 1086 file and the 1600 one goes to laptops and larger screens.
+const eventSet = (file) => [640, 1086, 1600].map((w) => `${file}-${w}.webp`).filter((f, i) => i < 2 || fs.existsSync(path.join(OUT, A, 'img/event', f))).map((f) => `${A}/img/event/${f} ${imgSize(path.join(OUT, A, 'img/event', f)).w}w`).join(', ');
+const eventImg = (key, { cls = '', sizes = '(max-width:900px) 92vw, 560px', eager = false, alt } = {}) => { const [file, a] = EVENT_PHOTOS[key]; const src = `${A}/img/event/${file}`; return `<img${cls ? ` class="${cls}"` : ''} src="${src}-1086.webp" srcset="${eventSet(file)}" sizes="${sizes}" width="1086" height="724" alt="${alt === undefined ? a : alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`; };
 // A framed photo with its caption.
 const eventPhoto = (key, { cls = '', sizes, caption = EVENT_CAPTION } = {}) => `<figure class="photo-frame${cls ? ' ' + cls : ''}">${eventImg(key, { sizes })}${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
 // Three photos in a row, one caption under them.
-const eventStrip = (keys, caption = EVENT_CAPTION) => `<div class="photo-strip">${keys.map((k) => `<figure class="photo-strip__item">${eventImg(k, { sizes: '(max-width:700px) 92vw, 360px' })}</figure>`).join('')}</div><p class="photo-strip__caption">${caption}</p>`;
+const eventStrip = (keys, caption = EVENT_CAPTION) => `<div class="photo-strip">${keys.map((k, i) => `<figure class="photo-strip__item">${eventImg(k, { sizes: `(max-width:700px) ${i ? 46 : 92}vw, 360px` })}</figure>`).join('')}</div><p class="photo-strip__caption">${caption}</p>`;
 // Page header. opts.photo (a key above) puts a photo on the right that fades into the page
 // (a band above the text on narrow screens). opts.dark runs the photo full width under a navy
 // gradient with white text. A header with a photo uses the full wrap, whatever narrow says.
 // caption: the line over a head photo. It defaults to the event line; pass one to name who is in the photo.
-const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false, caption = EVENT_CAPTION } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo">${eventImg(photo, { sizes: dark ? '100vw' : '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${caption}</figcaption></figure>` : ''}${dark && HOLIDAY ? seasonLights() : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
+// focus: the CSS object-position the crop holds on to (it is 50% 30% otherwise). tall: a taller
+// band on phones, for a photo with people at its top and bottom edges.
+const pageHead = (e, h, lede, narrow = false, { photo = '', dark = false, caption = EVENT_CAPTION, focus = '', tall = false } = {}) => `<section class="section section--head${photo ? ` section--head-photo${dark ? ' section--head-dark' : ''}` : ''}">${photo ? `<figure class="page-head-photo${tall ? ' page-head-photo--tall' : ''}"${focus ? ` style="--focus:${focus}"` : ''}>${eventImg(photo, { sizes: dark ? '(max-width:700px) 84vw, 100vw' : '(max-width:860px) 84vw, 52vw', eager: true })}<figcaption>${caption}</figcaption></figure>` : ''}${dark && HOLIDAY ? seasonLights() : ''}<div class="wrap${narrow && !photo ? ' wrap--narrow' : ''}"><header class="page-head"><p class="eyebrow">${e}</p>${waveRule}<h1 class="display">${h}</h1><p class="lede">${lede}</p></header></div></section>`;
 const card = (href, eyebrow, title, text, link) => `<a class="card card--link" href="${href}"><div class="card__body">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h3 class="card__title">${title}</h3><p class="card__text">${text}</p><span class="card__link">${link}</span></div></a>`;
 
 // News data lives above the pages: the homepage "News & Events" section and
@@ -1021,7 +1083,8 @@ const card = (href, eyebrow, title, text, link) => `<a class="card card--link" h
 // noHero (no wide photo above the text; img still feeds the cards and the feed), imgTop (cards
 // crop img from its top edge, for a picture whose subject sits at the top), shareImg (a 1200 by
 // 630 crop for link previews in place of img), figure (a picture placed in the text column after
-// the first paragraph; the feed leaves it out when figureIsImg says it repeats img) and source
+// the first paragraph; the feed leaves it out when figureIsImg says it repeats img), bandPhoto
+// (the EVENT_PHOTOS key behind the closing band, for a post that shows fullRoom itself) and source
 // (the publication a reprinted story came from, named in the page's structured data). A paragraph
 // that starts with a block tag (h2, figure, div, a list or its own <p>) is written as it is; the
 // rest are wrapped in <p>.
@@ -1038,11 +1101,23 @@ const postBody = (p, forFeed = false) => {
 const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page';
 const BREEZE_ALT = 'Front page of the Ventura Breeze with the headline Startup Ventura Seeks Local Entrepreneurs.';
 const breezeFigure = `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, w: 760, h: 744, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`;
+// The recap's gallery, in the order of the evening: arriving and talking, the talks and the people
+// listening, then the rooftop afterward. No similar photos sit side by side in rows of three
+// (desktop) or two (phones). Its hero is the wide photo, so wide stays out of this list.
+const RECAP_GALLERY = [
+  'barWide', 'stringLightLaugh', 'pizzaCrowd', 'tableTalk', 'bar', 'hug', 'circleTalk', 'banner', 'holidaySweater', 'closeTalk', 'tapWallTalk', 'barGroup',
+  'lukeMic', 'fullRoom', 'whiteShirtMic', 'room', 'speakerA', 'smilingCrowd', 'listeningCrowd', 'lukeAndGuest', 'speakerB', 'tableGroup', 'speakerC', 'crowd',
+  'lights', 'barFriends', 'eveningCrowd', 'laughing', 'highTable', 'listening',
+];
+// Our own photos inside the Ventura Breeze story. They did not run in the paper, so each caption
+// names the event, the date and Startup Ventura.
+const NIGHT = 'Annual Benefit, December 9, 2026. Photo: Startup Ventura';
+const entryPhoto = (key, caption = NIGHT) => `<figure class="entry-figure entry-figure--wide">${eventImg(key, { sizes: '(max-width:780px) 92vw, 720px' })}<figcaption>${caption}</figcaption></figure>`;
 const newsPosts = [
   {
     // The Ventura Breeze story of December 23, 2026, reprinted as it ran (text supplied by Luke,
-    // 2026-12-26). Keep the story's paragraphs word for word. The intro, the credit line and the
-    // closing links are ours. The button takes its label from AP, so it reads "Apply now" from
+    // 2026-12-26). Keep the story's paragraphs word for word. The intro, the credit line, the
+    // benefit photos between the paragraphs and the closing links are ours. The button takes its label from AP, so it reads "Apply now" from
     // January 11 on. img is the front page photo: cards show its top, the text shows all of it.
     file: 'news-ventura-breeze-front-page.html', crumb: 'Ventura Breeze',
     title: 'Startup Ventura Makes the Front Page as Applications Open January 11',
@@ -1052,20 +1127,25 @@ const newsPosts = [
     date: 'December 23, 2026', published: '2026-12-26T19:45:00-08:00', img: `${A}/${BREEZE_PHOTO}.jpg`,
     alt: BREEZE_ALT, imgTop: true, shareImg: 'og/ventura-breeze-front-page.jpg',
     excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
-    noHero: true, figure: breezeFigure, figureIsImg: true,
+    noHero: true, figure: breezeFigure, figureIsImg: true, bandPhoto: 'phoneUp',
     source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs' },
     paras: [
       'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
       '<p class="entry-credit">Originally published by the <a href="https://venturabreeze.com" target="_blank" rel="noopener">Ventura Breeze</a>, Vol. 20, No. 7, under the headline &ldquo;Startup Ventura Seeks Local Entrepreneurs.&rdquo;</p>',
       'Startup Ventura, a Ventura County nonprofit business accelerator, will open applications January 11, 2027, for its inaugural Spring 2027 cohort. The announcement was made at the organization&rsquo;s Annual Benefit on December 9, where more than 100 founders, mentors, sponsors and community leaders gathered at Transmission Brewing in Ventura.',
+      entryPhoto('fullRoom'),
       'Ventura Mayor Doug Halter, Deputy Mayor Ryyn Schumacher and Councilmember Alex Mangone attended the event, one day after the City Council elected Halter and Schumacher to their new leadership roles.',
+      entryPhoto('whiteShirtMic', `Mayor Doug Halter at the ${NIGHT}`),
       'The 12-week accelerator is free for accepted participants, with no tuition, fees or equity required. Designed with input from national accelerator organizations such as Plug and Play, the program is supported by donors, community partners and the City of Ventura.',
       'The hybrid program will meet in person one day a week in Ventura County, with remaining sessions held remotely. Between five and 10 companies will be selected. Participants will receive mentorship from experienced business operators, introductions to potential investors, weekly Lunch &amp; Learn sessions and an opportunity to present their businesses at a Demo Day before invited investors, partners and community members.',
       'Early-stage entrepreneurs based in or building businesses in Ventura County are eligible, from those with an initial idea to companies already generating revenue. Startup Ventura expects the first cohort to include businesses in industries with an established presence in the county, including biotechnology, defense, artificial intelligence and software.',
       '&ldquo;Ventura County raises incredible talent, and for too long the best of it has had to leave to build something big,&rdquo; said Luke Erickson, founder and executive director of Startup Ventura. &ldquo;Seeing more than 100 people, including our new mayor and city leaders, show up for these founders tells me this community is ready. On January 11, we start finding the companies that will stay and grow here.&rdquo;',
+      entryPhoto('lukeMic', `Luke Erickson at the ${NIGHT}`),
       'Applications open January 11 and close in late February 2027. Founders can join the first-access list to receive the application link at <a href="accelerator.html">startupventura.com/accelerator.html</a>. Mentor applications are also being accepted.',
       'Nu-Line Partners Inc. was the title sponsor of the Annual Benefit. Additional sponsors included Plug and Play, gener8tor, Ventura County Credit Union, Paylocity, Marsh Agency and VensureHR. Ticket sales and sponsorships help fund the inaugural accelerator cohort.',
       'For more information, visit <a href="index.html">startupventura.com</a>.',
+      `<div class="entry-strip">${eventStrip(['stringLightLaugh', 'tableTalk', 'smilingCrowd'], NIGHT.replace('. Photo', '. Photos'))}</div>`,
+      '<p class="entry-more"><a href="news-annual-benefit-2026-recap.html">See more photos from the night</a></p>',
       '<h2>About Startup Ventura</h2>',
       'Startup Ventura is a 501(c)(3) nonprofit based in Ventura that helps entrepreneurs launch and grow companies in Ventura County. Its free, no-equity accelerator provides local founders with mentorship, connections to capital and business resources.',
     ],
@@ -1084,7 +1164,7 @@ const newsPosts = [
       `Mentor applications are open: <a href="${PORTAL_MENTOR}">apply to mentor</a> in the member portal. ${AP.founderFaq}`,
       'If you could not be there, you can still back the first cohort. <a href="give.html">Give to Startup Ventura</a>.',
     ],
-    extra: `<div class="entry-gallery entry-gallery--wide">${['laughing', 'wide', 'crowd', 'room', 'bar', 'hug', 'lights', 'speakerA', 'listening', 'speakerB', 'banner', 'speakerC'].map((k) => eventImg(k, { sizes: '(max-width:700px) 46vw, 240px' })).join('')}</div>`,
+    extra: `<div class="entry-gallery entry-gallery--wide">${RECAP_GALLERY.map((k) => eventImg(k, { sizes: '(max-width:700px) 46vw, 240px' })).join('')}</div>`, bandPhoto: 'phoneUp',
   },
   {
     // benefit: true keeps this invitation, now past, off the home page (the hero's News slide and
@@ -1357,15 +1437,16 @@ const initialsOf = (n) => n.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(
 const mentorCard = (m) => `<article class="mentor-card" data-role="${m.role.toLowerCase()}"><div class="mentor-card__media">${m.img ? `<img src="${A}/img/${m.img}" width="400" height="400" alt="${esc(m.name)}" loading="lazy" decoding="async">` : `<div class="mentor-card__initials" aria-hidden="true">${initialsOf(m.name)}</div>`}</div><h3 class="mentor-card__name">${m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}</h3>${m.credential ? `<p class="mentor-card__cred">${esc(m.credential)}</p>` : ''}<p class="mentor-card__tags"><span class="mentor-tag">${esc(m.role)}</span>${m.affiliation && m.affiliation !== 'Startup Ventura' ? `<span class="mentor-tag">${esc(m.affiliation)}</span>` : ''}</p></article>`;
 const mentorStrip = () => `<section class="section"><div class="wrap">${headC('Who is in the room', 'Mentors, speakers and advisors.', 'Operators, founders and investors who mentor, speak and advise in the program.')}<div class="mentor-grid">${[...MENTORS].sort(byOrderThenName).slice(0, 8).map(mentorCard).join('')}</div><div class="btn-row" style="margin-top:32px"><a class="btn btn--outline" href="mentors.html">Meet the mentors</a><a class="btn btn--outline" href="about.html#board">Meet the board</a></div></div></section>`;
 
-// Annual Benefit 2026 highlight reel (added 2026-12-11): ten photos from the night that
+// Annual Benefit 2026 highlight reel (added 2026-12-11): thirteen photos from the night that
 // play like a reel (main.js section 20 fades from one to the next, fills the bars along the
 // top and runs the pause and arrow buttons), beside a Give button. It sits under the mission
 // line on the home page and on /benefit. Without JavaScript the first photo shows by itself.
 // Only the first photo loads with the page; the script fetches each next one just ahead of
 // its turn. Photos: startup-ventura/assets/img/event/benefit-2026-NN.jpg, WebP sizes built by
 // scripts/benefit-reel-images.mjs. To add a photo: add the file, run that script, add it to
-// EVENT_PHOTOS (by pageHead) and put its key in the list below.
-const BENEFIT_REEL = ['laughing', 'room', 'crowd', 'bar', 'speakerA', 'hug', 'wide', 'speakerB', 'listening', 'speakerC'].map((k) => EVENT_PHOTOS[k]);
+// EVENT_PHOTOS (by pageHead) and put its key in the list below. The wide photo is left out: the
+// recap's card on the home page uses it, and fullRoom shows the same room.
+const BENEFIT_REEL = ['laughing', 'room', 'crowd', 'stringLightLaugh', 'speakerA', 'hug', 'fullRoom', 'lukeMic', 'bar', 'speakerB', 'tableTalk', 'listening', 'speakerC'].map((k) => EVENT_PHOTOS[k]);
 // The benefit video (YouTube, 23 seconds, added 2026-12-11). The "Watch the video" button in the
 // reel is a plain link to YouTube; with JavaScript, main.js section 20 plays it in the frame
 // instead, from youtube-nocookie.com, and creates the player only on that press, so no page
@@ -1511,7 +1592,7 @@ page('index.html', {
   ${MENTOR_WALL_LIVE ? mentorStrip() : `<section class="section"><div class="wrap"><header class="section-head section-head--center"><p class="eyebrow">Who we are</p>${waveRule}<h2 class="section-head__title display">A board that has built and scaled companies.</h2></header>${boardGrid()}<div class="center" style="margin-top:32px"><a class="btn btn--outline" href="about.html">Meet the full board</a></div></div></section>`}
   ${waveDivider}
   <section class="section section--pale"><div class="wrap">${head('Why Ventura County', 'Great talent grows up here. Too much of it leaves.')}<p class="lede">People grow up and study here, then leave over housing costs and a lack of opportunity. High-growth companies create the jobs that let them stay.</p>${companyRow()}<div style="margin-top:28px"><a class="card__link" href="why-ventura-county.html" style="font-size:1.05rem">Read the full case</a> &nbsp;&middot;&nbsp; <a class="card__link" href="ecosystem.html" style="font-size:1.05rem">Explore the ecosystem guide</a></div></div></section>
-  ${ctaBand('Apply with your idea.', 'founder', AP.sentence)}`,
+  ${ctaBand('Apply with your idea.', 'founder', { note: AP.sentence, photo: 'smilingCrowd' })}`,
 });
 
 // PROGRAM
@@ -1523,7 +1604,7 @@ page('program.html', {
     <p>The program runs in two stages. The <a href="workshops.html">workshop series</a> comes first: free sessions on starting and growing a business. We are setting the first dates now. The <a href="accelerator.html">12-week accelerator</a> follows in Spring 2027, designed with national accelerator brands like Plug and Play. Founders get mentorship from operators who have built and scaled companies, weekly Lunch &amp; Learns, investor introductions, and a Demo Day in front of invited investors.</p>
     </div></div></section>
     <section class="section section--pale"><div class="wrap">${headC('Two stages', 'Workshops first, then the accelerator.')}<div class="card-grid card-grid--2">${card('accelerator.html', 'Spring 2027', '12-Week Accelerator', 'The flagship: a 12-week accelerator designed with national accelerator brands like Plug and Play, with mentorship, capital connections, workshops, and a Demo Day.', 'Explore the accelerator')}${card('workshops.html', 'Pre-accelerator', 'Workshop Series', 'Free sessions on starting and growing a business. The on-ramp to the accelerator.', 'Explore the workshops')}</div></div></section>` +
-    ctaBand(AP.band, 'founder'),
+    ctaBand(AP.band, 'founder', { photo: 'smilingCrowd' }),
 });
 
 // ACCELERATOR
@@ -1538,13 +1619,13 @@ page('accelerator.html', {
     <section class="section"><div class="wrap">${head('How we select', 'We pick founders, not decks.')}<p class="lede measure">A great founder with an early idea beats a polished deck and a mediocre team.</p><div class="steps"><div class="step"><div class="step__num">01</div><div class="step__content"><h3 class="step__title">Application</h3><p class="step__body">We weight the founder over the idea.</p></div></div><div class="step"><div class="step__num">02</div><div class="step__content"><h3 class="step__title">Screening Call</h3><p class="step__body">We listen for clarity, drive, and commitment.</p></div></div><div class="step"><div class="step__num">03</div><div class="step__content"><h3 class="step__title">Founder Deep-Dive</h3><p class="step__body">The core interview, where founder quality shows.</p></div></div></div><div class="entry-content" style="margin-top:28px;max-width:72ch"><p>We look for commitment to building in Ventura County, clarity about the problem and the customer, how fast you have executed so far, and how you take feedback. We prefer two or more founders with complementary skills. Traction helps, but it is not required.</p><p>Every applicant hears back. Decisions take four to six weeks from a complete application.</p></div></div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('After Demo Day', 'After Demo Day, the introductions continue.')}<div class="entry-content" style="margin-top:0"><p>Demo Day closes the 12 weeks: founders present in Ventura, roughly June or July 2027, to invited investors, partners, and City and County guests. We set the exact date with the program calendar. Presenting is part of the program; whether and when you raise is your call.</p><p>After Demo Day, your mentor relationships continue, you stay in the Startup Ventura founder community, and we keep making investor introductions.</p></div></div></section>
     <section class="section" id="applications"><div class="wrap wrap--narrow">${head('Applications', AP.head, AP.programSub)}<div class="btn-row" style="margin-top:8px;justify-content:flex-start"><a class="btn btn--blue btn--lg" href="apply.html" data-cta="apply">${AP.btn}</a><a class="btn btn--outline btn--lg" href="workshops.html">See the workshops</a></div></div></section>` +
-    ctaBand(AP.band, 'founder'),
+    ctaBand(AP.band, 'founder', { photo: 'smilingCrowd' }),
 });
 
 // WORKSHOPS
 page('workshops.html', {
   title: 'Workshop Series', crumbsTrail: [['Home', 'index.html'], ['The Program', 'program.html'], ['Workshop Series', '']],
-  body: pageHead('Workshop Series', 'Free workshops for founders and small businesses.', 'Free, practical workshops for Ventura County small businesses and early-stage founders. No pitch deck required, no cost to attend, and open to anyone, whether or not you ever apply to the accelerator.', true) +
+  body: pageHead('Workshop Series', 'Free workshops for founders and small businesses.', 'Free, practical workshops for Ventura County small businesses and early-stage founders. No pitch deck required, no cost to attend, and open to anyone, whether or not you ever apply to the accelerator.', true, { photo: 'smilingCrowd', focus: '0% 50%' }) +
     `<section class="section section--pale"><div class="wrap wrap--narrow"><div class="entry-content">
     <p>The workshop series is where Startup Ventura programming begins. We are setting session dates now. Each session covers one part of starting and growing a company, taught for Ventura County. Come with an idea, a side project, or a business that is already running; every session stands on its own, so you can attend one or work through the whole series.</p>
     <p>Workshops are free to attend, paid for by donors and community partners. The City of Ventura backs the program through its Economic Development department. Seats are limited and invitations go out by email first. The series is separate from the accelerator and has no bearing on selection. Many founders use it to get ready for the Spring 2027 accelerator cohort, which adds mentorship from experienced operators, capital connections, weekly Lunch &amp; Learns, and a Demo Day in front of invited investors.</p>
@@ -1553,7 +1634,7 @@ page('workshops.html', {
     <ol class="event-list">${workshopEvents.filter((e) => e.tag !== 'Community').map((e) => `<li class="event-row">${e.iso ? `<span class="event-row__date">${esc(e.date)}</span>` : `<span class="event-row__date${e.when ? '' : ' event-row__date--tbd'}">${esc(e.when || 'Date coming')}</span>`}<div><h3 class="event-row__title">${esc(e.title)}</h3>${e.desc ? `<p class="event-row__desc">${esc(e.desc)}</p>` : ''}</div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>
     <div class="center" style="margin-top:28px"><a class="btn btn--blue" href="workshop.html" data-cta="apply" data-cta-location="workshops">Get workshop invitations</a></div>
     </div></section>` +
-    ctaBand('Come to a workshop. Then build the company here.', 'founder'),
+    ctaBand('Come to a workshop. Then build the company here.', 'founder', { photo: 'phoneUp' }),
 });
 
 // FOUNDER RESOURCES — evergreen guides, one per workshop topic. Original
@@ -1634,7 +1715,7 @@ page('resources.html', {
   body: pageHead('Founder Resources', 'Practical guides for building here.', 'Free guides written for Ventura County founders and small businesses. Each pairs with a session in our workshop series: read the essentials now, then go deeper in the room.') +
     `<section class="section section--pale"><div class="wrap">${headC('The guides', 'Start with any of these.')}<div class="card-grid card-grid--3">${guides.map((g) => card(g.file, 'Founder Guide', g.title, g.summary, 'Read the guide')).join('')}</div>
     <p class="center muted" style="margin-top:30px">More guides publish as the workshop series runs. <a href="events.html">RSVP to a session</a> or <a href="contact.html">tell us what you want covered</a>.</p></div></section>` +
-    ctaBand('Help keep founder education free.', 'none', 'Gifts fund the workshops, the guides and the Spring 2027 cohort. EIN 39-2204612.'),
+    ctaBand('Help keep founder education free.', 'none', { note: 'Gifts fund the workshops, the guides and the Spring 2027 cohort. EIN 39-2204612.', photo: 'smilingCrowd' }),
 });
 
 // Individual guide pages (Article schema; workshop CTA at the end)
@@ -1653,7 +1734,7 @@ guides.forEach((g) => page(g.file, {
     `<section class="section"><div class="wrap wrap--narrow"><div class="entry-content">${g.body}</div>
     <div class="contact-card" style="margin-top:38px"><h3>Go deeper in person</h3><p>This guide pairs with &ldquo;${g.workshopTitle},&rdquo; a free Startup Ventura workshop. We are setting dates now. RSVP and we will email your invitation once the date is set.</p><p style="margin-top:14px"><a class="btn btn--blue" href="events.html">RSVP free</a> <a class="btn btn--outline" href="resources.html">More guides</a></p></div>
     </div></section>` +
-    ctaBand('Help keep founder education free.', 'none', 'Gifts fund the workshops, the guides and the Spring 2027 cohort. EIN 39-2204612.'),
+    ctaBand('Help keep founder education free.', 'none', { note: 'Gifts fund the workshops, the guides and the Spring 2027 cohort. EIN 39-2204612.', photo: 'smilingCrowd' }),
 }));
 
 // WHY VENTURA COUNTY
@@ -2008,8 +2089,8 @@ page('why-ventura-county.html', {
     <div class="stakes__beat"><div class="stakes__index" aria-hidden="true"></div><div><p class="stakes__sub">High-growth companies are the fix.</p><p class="stakes__text">Each new high-tech job supports about <span class="fig">five</span> more local jobs. <span class="stakes__src">Moretti, 2012</span></p></div></div></div></div></section>
     ${filmBand('why', `The commute &middot; ${FILM_COMMUTER.length} video`, '82,461 people leave Ventura County to go to work.', 'That is one in five of the workers who live here, and 66,180 of them work in Los Angeles County. Companies hire where they grow. In 70 seconds: how founders who build here can bring some of those jobs closer to home. <span class="film-band__src">U.S. Census Bureau, American Community Survey, 2016 to 2020, via California EDD</span>', FILM_COMMUTER)}
     <section class="section"><div class="wrap">${head('The Forecast', 'Cal Lutheran\'s economists see slow growth and more departures.')}<div class="entry-content" style="margin-top:0;max-width:72ch"><p>Health care is the only sector that has added jobs since 2007, and it pays 21 percent below the county average. The people leaving are mostly under 40 with incomes of $50,000 to $150,000; the people arriving are mostly over 65. Housing is the constraint. <span class="stakes__src">Cal Lutheran CERF, February 2026; KCLU</span></p></div><div style="margin-top:28px">${needStrip()}</div></div></section>
-    <section class="section section--pale"><div class="wrap">${head('The Opportunity', 'We can keep our best people here.')}<figure class="testimonial testimonial--feature"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">Luke and the team are building something from the ground up by bringing together education, capital, entrepreneurs, and government to create the kind of community where founders can actually succeed, where local innovation drives local jobs and we stop losing our best people to other cities.</blockquote><figcaption class="testimonial__attr">Rob Russel</figcaption></figure></div></section>` +
-    ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner'),
+    <section class="section section--pale"><div class="wrap">${head('The Opportunity', 'We can keep our best people here.')}${eventPhoto('fullRoom', { cls: 'why-photo', sizes: '(max-width:1200px) 92vw, 1048px' })}<figure class="testimonial testimonial--feature"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">Luke and the team are building something from the ground up by bringing together education, capital, entrepreneurs, and government to create the kind of community where founders can actually succeed, where local innovation drives local jobs and we stop losing our best people to other cities.</blockquote><figcaption class="testimonial__attr">Rob Russel</figcaption></figure></div></section>` +
+    ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
 });
 
 // IMPACT
@@ -2017,12 +2098,12 @@ page('impact.html', {
   title: 'Impact', crumbsTrail: [['Home', 'index.html'], ['Impact', '']],
   body: pageHead('Impact', 'Funding to date, and the outcomes we will report.', 'Funding to date, the outcomes we will publish for every cohort, and a planning model you can adjust.') +
     `<section class="section section--pale"><div class="wrap">${head('Traction to date', 'Funding and support so far.')}<ul class="stat-strip"><li class="stat-strip__item"><div class="stat-strip__num">2025</div><div class="stat-strip__label">City of Ventura funding approved through its Economic Development department</div></li><li class="stat-strip__item"><div class="stat-strip__num">Pending</div><div class="stat-strip__label">NSF ATE grant application with the Ventura County Community College District, up to $3M</div></li><li class="stat-strip__item"><div class="stat-strip__num">75</div><div class="stat-strip__label">supporters at the first Annual Benefit, November 2025, which raised $17,000</div></li></ul>
-    <div class="impact-photos">${eventStrip(['wide', 'crowd', 'listening'])}</div>
+    <div class="impact-photos">${eventStrip(['listeningCrowd', 'tableTalk', 'closeTalk'])}</div>
     <div class="entry-content" style="margin-top:32px;max-width:72ch"><p>Candid awarded Startup Ventura its 2026 Platinum Seal of Transparency, the highest seal it grants. Programming is free for founders: no tuition and no equity. Contributions pay for the workshop series, the Spring 2027 cohort, and the mentors, events and investor introductions around them.</p></div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${head('What we will report, and when', 'Five numbers for every cohort, once a year.')}<div class="entry-content" style="margin-top:0"><p>Starting with the Spring 2027 cohort, this page will publish actual outcomes: founders served, companies launched in Ventura County, jobs created at graduation and at 12 months, follow-on capital raised, and founders who remain in Ventura County. Reports go to every public and philanthropic partner once a year.</p><p></p></div></div></section>
     <section class="section section--pale" id="model"><div class="wrap"><header class="section-head section-head--left"><p class="eyebrow">Planning model (projection)</p>${waveRule}<h2 class="section-head__title display">Model your impact</h2><p class="section-head__intro lede">A planning model, not a report. Its figures are projections from the assumptions you set, such as cohort size and program cost. They are not results or guarantees. Adjust the inputs to explore the numbers.</p></header><iframe id="sv-impact-calc" src="${A}/impact-calculator.html" title="Startup Ventura Impact Calculator" loading="lazy" style="width:100%;border:0;min-height:1200px;display:block"></iframe></div></section>
     <script>(function(){window.addEventListener('message',function(e){if(e.origin!==window.location.origin)return;if(e&&e.data&&e.data.type==='sv-impact-calc-height'){var f=document.getElementById('sv-impact-calc');if(f)f.style.height=e.data.height+'px';}});})();</script>` +
-    ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner'),
+    ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
 });
 
 // GIVE: the guided page (2026-12-15). A dark stage with one question a screen, in the keynote look;
@@ -2092,7 +2173,7 @@ page('donor-wall.html', {
     `<section class="section section--tight"><div class="wrap">${MEAD_QUOTE}</div></section>
     <section class="section section--pale"><div class="wrap">${headC('Our donors', 'Every gift, every name.')}${donors.all.length ? `<ul class="donor-wall-list">${donors.all.map((n) => `<li class="donor-wall__name donor-wall__name--l${donors.Legacy.includes(n) || donors.Visionary.includes(n) ? 4 : donors.Principal.includes(n) ? 3 : donors.Catalyst.includes(n) ? 2 : 1}">${n}</li>`).join('')}</ul>` : `<p class="donor-all__empty center">Every donor&rsquo;s name is listed here. <a href="give.html">Yours belongs on this wall</a>.</p>`}<div class="btn-row" style="margin-top:36px"><a class="btn btn--outline" href="give.html">Join the Founder&rsquo;s Circle</a></div></div></section>
     <section class="section"><div class="wrap">${head('Founding Supporters', 'The partners who got this started.', 'Public and community partners whose early support launched Startup Ventura.')}<ul class="donor-partners">${donors.partners.map((p) => `<li>${p}</li>`).join('')}</ul></div></section>` +
-    ctaBand('Put your name behind Ventura County&rsquo;s founders.', 'none'),
+    ctaBand('Put your name behind Ventura County&rsquo;s founders.', 'none', { photo: 'fullRoom' }),
 });
 
 // 83 PALM — ARCHIVED (2026-10-25, per Luke). The concept page, its footer link,
@@ -2120,7 +2201,7 @@ page('partner.html', {
     </div></div></section>
     <section class="section section--tight"><div class="wrap">${partnerRow()}</div></section>
     <section class="section section--pale"><div class="wrap">${headC('Two cases', 'Pick the one written for you.')}<div class="card-grid card-grid--2">${card('partner-cities-county.html', 'Cities and the County', 'For Cities &amp; County', 'The ask: fund reserved cohort seats for founders from your jurisdiction and receive the outcomes once a year. The City of Ventura approved funding through its Economic Development department in 2025.', 'Read the case')}${card('partner-foundations.html', 'Philanthropy &amp; corporate', 'For Foundations &amp; Corporate Giving', 'The grant and sponsorship case, tied to the Founder&rsquo;s Circle levels.', 'Read the case')}</div></div></section>` +
-    bandWith(ctaBand('Fund the founders who will build companies here.', 'partner'), `${give('band', 'btn--lg')}<a class="btn btn--ghost" href="mailto:sponsor@startupventura.com" data-cta="partner" data-cta-location="band">Email the partnerships team</a>`),
+    bandWith(ctaBand('Fund the founders who will build companies here.', 'partner', { photo: 'phoneUp' }), `${give('band', 'btn--lg')}<a class="btn btn--ghost" href="mailto:sponsor@startupventura.com" data-cta="partner" data-cta-location="band">Email the partnerships team</a>`),
 });
 
 // PARTNER - CITIES & COUNTY
@@ -2148,18 +2229,18 @@ page('partner-cities-county.html', {
     </div></div></section>
     <section class="section"><div class="wrap">${head('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}<div style="margin-top:32px">${proofStrip()}</div><p class="eyebrow" style="margin-top:36px">The need</p><div style="margin-top:14px">${needStrip()}</div><div class="entry-content" style="margin-top:36px;max-width:72ch"><p><strong>Regional assets.</strong> The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p><p><a class="card__link" href="why-ventura-county.html">Read the full case for Ventura County</a></p></div></div></section>
     <section class="section section--pale" id="session"><div class="wrap wrap--narrow">${head('Talk to the person who runs it', 'Request a working session.', 'Luke Erickson, Chairman and Executive Director: <a href="mailto:luke@startupventura.com">luke@startupventura.com</a>. General inquiries: <a href="mailto:info@startupventura.com">info@startupventura.com</a>. <a href="' + A + '/docs/startup-ventura-brief-cities-county.pdf" download>Download the one-page brief (PDF)</a>.')}${form('partner-government', 'Request a working session', true, true, { phone: true, twoCol: true, interestLabel: 'What you need', interest: ['Staff report brief', 'Council or Board presentation', 'Partnership terms', 'A workshop in our city', 'Other'], msgLabel: 'Anything we should know', msgOptional: true })}</div></section>` +
-    bandWith(ctaBand('Keep the founders, the jobs, and the tax base local.', 'session', 'Figures current as of October 2026. Grant applications shown here are listed as applied for until an award is announced.', 'Next step'), `<a class="btn btn--light btn--lg" href="#session" data-cta="session" data-cta-location="band">Request a working session</a><a class="btn btn--ghost" href="${A}/docs/startup-ventura-brief-cities-county.pdf" data-cta="brief" data-cta-location="band">Download the one-page brief</a>`),
+    bandWith(ctaBand('Keep the founders, the jobs, and the tax base local.', 'session', { note: 'Figures current as of October 2026. Grant applications shown here are listed as applied for until an award is announced.', eyebrow: 'Next step', photo: 'phoneUp' }), `<a class="btn btn--light btn--lg" href="#session" data-cta="session" data-cta-location="band">Request a working session</a><a class="btn btn--ghost" href="${A}/docs/startup-ventura-brief-cities-county.pdf" data-cta="brief" data-cta-location="band">Download the one-page brief</a>`),
 });
 
 // PARTNER - FOUNDATIONS
 page('partner-foundations.html', {
   title: 'For Foundations & Corporate Giving', crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['For Foundations', '']],
-  body: `<section class="section section--head-photo"><figure class="page-head-photo">${eventImg('speakerA', { sizes: '(max-width:860px) 100vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure><div class="wrap"><header class="page-head"><p class="eyebrow">For Foundations &amp; Corporate Giving</p>${waveRule}<h1 class="display">Fund the Spring 2027 cohort, and put your name on it.</h1><p class="lede">A grant or sponsorship pays for the Spring 2027 cohort. We report five outcomes to every funder once a year: founders served, companies launched, jobs, follow-on capital and founders who stay.</p><div style="margin-top:24px">${candidSeal()}</div></header></div></section>
+  body: `<section class="section section--head-photo"><figure class="page-head-photo">${eventImg('speakerA', { sizes: '(max-width:860px) 84vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure><div class="wrap"><header class="page-head"><p class="eyebrow">For Foundations &amp; Corporate Giving</p>${waveRule}<h1 class="display">Fund the Spring 2027 cohort, and put your name on it.</h1><p class="lede">A grant or sponsorship pays for the Spring 2027 cohort. We report five outcomes to every funder once a year: founders served, companies launched, jobs, follow-on capital and founders who stay.</p><div style="margin-top:24px">${candidSeal()}</div></header></div></section>
     ${filmBand('foundations', `Our approach &middot; ${FILM.length} video`, 'See the program your grant pays for.', 'In 69 seconds: we select a few founders committed to building here, and give each company the help it needs to grow and hire in Ventura County.')}
     <section class="section section--pale"><div class="wrap">${head('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}<div style="margin-top:32px">${proofStrip()}</div></div></section>
     <section class="section"><div class="wrap">${head('Sponsorship levels', 'The Founder\'s Circle, built for partners.')}${tierGrid()}</div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('Become a sponsor', 'Start the conversation.')}<div id="sponsor-form" style="scroll-margin-top:110px">${form('partner-foundations', 'Ask about sponsorship', true)}</div></div></section>` +
-    bandWith(ctaBand('Put your name behind the inaugural cohort.', 'partner'), `${give('band', 'btn--lg')}<a class="btn btn--ghost" href="#sponsor-form" data-cta="sponsor" data-cta-location="band">Ask about sponsorship</a>`),
+    bandWith(ctaBand('Put your name behind the inaugural cohort.', 'partner', { photo: 'phoneUp' }), `${give('band', 'btn--lg')}<a class="btn btn--ghost" href="#sponsor-form" data-cta="sponsor" data-cta-location="band">Ask about sponsorship</a>`),
 });
 
 // ABOUT
@@ -2172,7 +2253,7 @@ page('about.html', {
     <section class="section section--tight section--pale"><div class="wrap" style="padding-top:26px">${MEAD_QUOTE}</div></section>
     <section class="section" id="board"><div class="wrap">${head('Board & Team', 'A board that has built and scaled companies.')}${boardGrid(true)}<p class="center" style="margin-top:32px"><a class="card__link" href="luke-erickson-executive-director.html">Read the announcement: Luke Erickson, Executive Director</a></p><p class="center" style="margin-top:14px"><a class="card__link" href="board-interest.html">Interested in serving on the board? Express interest</a></p></div></section>
     <section class="section section--pale section--tight"><div class="wrap"><header class="section-head section-head--center"><p class="eyebrow">At the table</p>${waveRule}<h2 class="section-head__title display">Partners &amp; supporters.</h2></header>${partnerRow()}</div></section>` +
-    ctaBand('Help us keep Ventura County the best place to live.', 'partner'),
+    ctaBand('Help us keep Ventura County the best place to live.', 'partner', { photo: 'phoneUp' }),
 });
 
 // CONTACT
@@ -2206,7 +2287,7 @@ page('news.html', {
   body: `<section class="section"><div class="wrap"><header class="page-head"><p class="eyebrow">News &amp; Updates</p>${waveRule}<h1 class="display">News &amp; Updates</h1></header>
   <div class="news-bar"><div class="news-filter" role="group" aria-label="Filter news"><button type="button" class="news-filter__btn is-active" data-filter="all" aria-pressed="true">All</button><button type="button" class="news-filter__btn" data-filter="announcement" aria-pressed="false">Announcements</button><button type="button" class="news-filter__btn" data-filter="media" aria-pressed="false">Press and media</button></div><a class="news-feed" href="feed.xml" type="application/rss+xml"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>RSS feed</a></div>
   <div class="post-grid post-grid--news">${newsPosts.filter(p => !p.archived).map((p, i) => newsCard(p, i === 0)).join('')}</div></div></section>` +
-    ctaBand('Help fund the inaugural cohort.', 'none'),
+    ctaBand('Help fund the inaugural cohort.', 'none', { photo: 'fullRoom' }),
 });
 
 // NewsArticle structured data for a news post — headline, dated + authored to the
@@ -2242,7 +2323,7 @@ newsPosts.filter(p => !p.custom && !p.archived).forEach(p => {
     ${p.noHero ? '' : `<div class="entry-hero">${pic(p.img, { alt: p.alt, sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>`}
     <div class="entry-content">${postBody(p)}</div>
   </article></div></section>` +
-      ctaBand('Help fund the inaugural cohort.', 'none'),
+      ctaBand('Help fund the inaugural cohort.', 'none', { photo: p.bandPhoto || 'fullRoom' }),
   });
 });
 
@@ -2303,7 +2384,7 @@ page('luke-erickson-executive-director.html', {
     <div class="entry-hero">${pic(`${A}/img/news/luke-erickson-portrait.jpg`, { alt: 'Luke Erickson, Founder and Executive Director of Startup Ventura.', sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>
     <div class="entry-content">${lukeParas.map(t => `<p>${t}</p>`).join('')}</div>
   </article></div></section>` +
-    ctaBand('Help fund the inaugural cohort.', 'none'),
+    ctaBand('Help fund the inaugural cohort.', 'none', { photo: 'fullRoom' }),
 });
 
 // Luke Erickson — evergreen Leadership profile page (the canonical "Luke Erickson"
@@ -2335,9 +2416,9 @@ page('lukeerickson.html', {
     </div>
   </div></section>
   <section class="section section--pale"><div class="wrap wrap--narrow">
-    <div class="entry-content">${lukeProfileParas.map(t => `<p>${t}</p>`).join('')}<p style="margin-top:8px"><a class="card__link" href="luke-erickson-executive-director.html">Read the announcement: Luke Erickson named Executive Director</a></p></div>
+    <div class="entry-content">${lukeProfileParas.map((t, i) => `<p>${t}</p>${i === 1 ? eventPhoto('lukeWindow', { cls: 'profile__photo', sizes: '(max-width:820px) 92vw, 720px' }) : ''}`).join('')}<p style="margin-top:8px"><a class="card__link" href="luke-erickson-executive-director.html">Read the announcement: Luke Erickson named Executive Director</a></p></div>
   </div></section>` +
-    ctaBand('Help keep Ventura County\'s founders building here.', 'partner'),
+    ctaBand('Help keep Ventura County\'s founders building here.', 'partner', { photo: 'phoneUp' }),
 });
 
 page('privacy.html', {
@@ -2438,12 +2519,12 @@ page('careers.html', {
   desc: 'Join the team building Ventura County’s startup accelerator. Open roles plus ways to mentor founders and volunteer your skills.',
   canonical: `${SITE}/careers`,
   jsonld: roles.filter(r => !r.archived).map(jobPostingSchema),
-  body: pageHead('Careers', 'Help build what founders build here.', 'Startup Ventura is a small team. If you want your work to keep talent, jobs and companies in Ventura County, we want to meet you.', true) +
+  body: pageHead('Careers', 'Help build what founders build here.', 'Startup Ventura is a small team. If you want your work to keep talent, jobs and companies in Ventura County, we want to meet you.', true, { photo: 'tableTalk', focus: '50% 0%', tall: true }) +
     `<section class="section section--pale"><div class="wrap wrap--narrow">${head('Open roles', 'We are hiring.', 'Click a role to read the full description. Do not see your exact fit? Apply below and tell us how you would help.')}<div class="roles">${roles.filter(r => !r.archived).map((r) => `<article class="role"><details class="role__d"><summary class="role__summary"><div class="role__head"><h3 class="role__title">${r.title}</h3><p class="role__meta">${r.meta}</p><p class="role__desc">${r.teaser}</p></div><span class="role__toggle" aria-hidden="true">Details</span></summary><div class="role__full">${r.full}</div></details><div class="role__actions"><a class="btn btn--outline role__apply" href="#apply" data-role="${r.title}">Apply for this role &darr;</a></div></article>`).join('')}</div></div></section>
     <section class="section" id="apply"><div class="wrap wrap--narrow">${head('Apply', 'Tell us about you.')}${form('careers', 'Submit application', false, true, { interest: [...roles.filter(r => !r.archived).map(r => r.title), 'General interest'], interestLabel: 'Role you are applying for', linkLabel: 'LinkedIn or resume link', msgLabel: 'Why you, and how you would help', twoCol: true })}</div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${headC('Mentor & volunteer', 'Lend your skills to a founder.', 'Not looking for a job, but want to help? Founders need operators and mentors. Give an hour or commit to a cohort, and tell us what you bring.')}<div class="center"><a class="btn btn--blue" href="mentor.html">Get in touch to mentor or volunteer</a></div></div></section>` +
     `<script>document.querySelectorAll('.role__apply').forEach(function(a){a.addEventListener('click',function(){var s=document.getElementById('careers-interest');if(s){var r=a.getAttribute('data-role');for(var i=0;i<s.options.length;i++){if(s.options[i].value===r){s.selectedIndex=i;break;}}}});});</script>` +
-    ctaBand('Build the thing that builds Ventura County&rsquo;s founders.', 'none'),
+    ctaBand('Build the thing that builds Ventura County&rsquo;s founders.', 'none', { photo: 'fullRoom' }),
 });
 
 // FAQ (2026-10-27): 41 questions in six categories, copy in preview/faq-data.mjs.
@@ -2491,7 +2572,7 @@ else page('advisors.html', {
   canonical: `${SITE}/advisors`,
   body: pageHead('Advisory Board', 'Board of Advisors', 'Experienced advisors who lend their guidance, networks, and expertise as Startup Ventura builds Ventura County&rsquo;s accelerator.') +
     `<section class="section section--pale"><div class="wrap">${headC('Advisors', 'The people who advise us.')}<div class="advisor-grid">${advisors.map((a) => `<article class="advisor-card">${a.photo ? `<div class="advisor-card__media"><img src="${A}/img/${a.photo}" width="200" height="200" alt="${a.n}"></div>` : `<div class="advisor-mono" aria-hidden="true">${initials(a.n)}</div>`}<h3 class="advisor-card__name">${a.n}</h3><p class="advisor-card__role">${a.role || 'Advisor'}</p>${a.bio ? `<p class="advisor-card__bio">${a.bio}</p>` : ''}</article>`).join('')}</div></div></section>` +
-    ctaBand('Guiding what founders build here.', 'none'),
+    ctaBand('Guiding what founders build here.', 'none', { photo: 'fullRoom' }),
 });
 
 // MENTOR WALL → /mentors. Who is in the room: board, advisors, mentors and
@@ -2504,7 +2585,7 @@ page('mentors.html', {
   canonical: `${SITE}/mentors`,
   body: pageHead('Mentors', 'Mentors, speakers and advisors.', 'Operators, founders and investors who mentor, speak and advise in the Startup Ventura program.', true) +
     `<section class="section section--pale"><div class="wrap">${MENTORS.length ? `<div class="news-filter mentor-filter" role="group" aria-label="Filter by role"><button type="button" class="news-filter__btn is-active" data-filter="all" aria-pressed="true">All</button>${[['board', 'Board'], ['advisor', 'Advisors'], ['mentor', 'Mentors'], ['speaker', 'Speakers']].filter(([k]) => MENTORS.some((m) => m.role.toLowerCase() === k)).map(([k, l]) => `<button type="button" class="news-filter__btn" data-filter="${k}" aria-pressed="false">${l}</button>`).join('')}</div><div class="mentor-grid">${MENTORS.map(mentorCard).join('')}</div>` : `<p class="lede">The wall fills in as mentors confirm for the Spring 2027 cohort. Board members, advisors, mentors and Lunch &amp; Learn speakers are added one at a time, each with their approval.</p>`}<p class="muted" style="margin-top:36px">Want to be in the room? <a href="mentor.html">Tell us about yourself on the mentor form</a>.</p></div></section>` +
-    ctaBand('Back the founders these mentors will guide.', 'none'),
+    ctaBand('Back the founders these mentors will guide.', 'none', { photo: 'fullRoom' }),
 });
 
 // PAID-TRAFFIC LANDING PAGE — /connect (unlisted, noindex; built for the Google
@@ -2530,7 +2611,7 @@ page('connect.html', {
       <div class="contact-aside__block"><h3>Rather start by email?</h3><p><a href="mailto:info@startupventura.com">info@startupventura.com</a></p></div>
     </aside>
   </div></div></section>` +
-    ctaBand('Already know you want to fund the cohort?', 'none'),
+    ctaBand('Already know you want to fund the cohort?', 'none', { photo: 'fullRoom' }),
 });
 
 // GIVING → /giving. Landing page for the Google Ad Grants campaign aimed at people
@@ -2611,7 +2692,7 @@ page('apply.html', {
     </div></div></section>
     <section class="section section--pale grain"><div class="wrap">${head('After you apply', 'We pick founders, not decks.')}<p class="lede measure">A great founder with an early idea beats a polished deck and a mediocre team.</p><div class="steps"><div class="step"><div class="step__num">01</div><div class="step__content"><h3 class="step__title">Application</h3><p class="step__body">We weight the founder over the idea.</p></div></div><div class="step"><div class="step__num">02</div><div class="step__content"><h3 class="step__title">Screening Call</h3><p class="step__body">We listen for clarity, drive, and commitment.</p></div></div><div class="step"><div class="step__num">03</div><div class="step__content"><h3 class="step__title">Founder Deep-Dive</h3><p class="step__body">The core interview, where founder quality shows.</p></div></div></div><div class="entry-content" style="margin-top:28px;max-width:72ch"><p>We look for commitment to building in Ventura County, clarity about the problem and the customer, how fast you have executed so far, and how you take feedback. We prefer two or more founders with complementary skills. Traction helps, but it is not required.</p><p>Every applicant hears back. Decisions take four to six weeks from a complete application. We announce the start date with decisions.</p><p>Need to add something after you submit? Email <a href="mailto:info@startupventura.com">info@startupventura.com</a> with your company name in the subject line. Founders who are not accepted are welcome to apply to a later cohort.</p></div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${head('Common questions', 'Before you apply.')}<div class="faq" style="margin-top:24px">${faqPick('Does it cost anything to apply?', 'Do I need to attend the workshop series before applying?', 'I have two ideas. Which should I apply with?', 'Can I update my application after submitting?', 'Can I get feedback if I am not accepted?', 'Can I reapply?', 'What is Demo Day?', 'What happens after Demo Day?')}</div><div class="btn-row" style="margin-top:28px;justify-content:flex-start"><a class="btn btn--blue btn--lg" href="#first-access">${AP.formBtn}</a><a class="btn btn--outline btn--lg" href="faq.html#applying">All questions</a></div></div></section>` +
-    ctaBand('Not looking to apply? Fund the founders who are.', 'none'),
+    ctaBand('Not looking to apply? Fund the founders who are.', 'none', { photo: 'smilingCrowd' }),
 });
 
 // MENTOR → /mentor. Rebuilt 2026-11-26 as a light landing page on the /giving
@@ -2680,12 +2761,13 @@ page('board-interest.html', {
     <section class="section section--pale"><div class="wrap"><div class="contact-layout">
     <div>${head('Raise your hand', 'Tell us what you would bring.')}<div style="margin-top:28px">${form('board', 'Express interest', false, true, { twoCol: true, interest: ['Fundraising & development', 'Finance, legal, or governance', 'Marketing & communications', 'Technology & product', 'Community & partnerships'], interestLabel: 'Where could you contribute?', msgLabel: 'Why board service, and what you would bring', linkLabel: 'LinkedIn', redirect: '/thanks-board' })}</div></div>
     <aside class="contact-aside">
+      ${eventPhoto('handTalk')}
       <div class="contact-card"><h3>The short version</h3><p>Bi-monthly meetings, 3 to 6 hours a month, two-year terms, and a 100% giving board with no fixed dollar amount.</p></div>
       <div class="contact-aside__block"><h3>You are in good company</h3><p>Our board includes a former Chief Revenue Officer of SevenRooms, a co-founder of Curri, and a SpaceX alum. <a href="about.html">Meet the current board</a>.</p></div>
       <div class="contact-aside__block"><h3>Questions?</h3><p><a href="mailto:info@startupventura.com">info@startupventura.com</a></p></div>
     </aside>
   </div></div></section>` +
-    ctaBand('Prefer to support the mission financially?', 'none'),
+    ctaBand('Prefer to support the mission financially?', 'none', { photo: 'fullRoom' }),
 });
 
 // INVESTORS → /invest (form 'invest' → /thanks-invest → investor_lead). Indexable,
@@ -2741,6 +2823,7 @@ page('invest.html', {
     <section class="section section--pale"><div class="wrap"><div class="contact-layout">
     <div>${head('Get on the list', 'Tell us how you invest.')}<div style="margin-top:28px">${form('invest', 'Join the investor list', false, true, { twoCol: true, interest: ['Angel investor', 'Angel group member', 'Venture capital fund', 'Family office', 'Corporate or strategic investor', 'Investor mentor or Demo Day judge', 'Exploring, not yet investing'], interestLabel: 'How do you invest?', msgLabel: 'Typical check size, stage, sectors, and what you are looking for', msgOptional: true, linkLabel: 'LinkedIn or firm website', redirect: '/thanks-invest' })}</div><p class="muted" style="margin-top:14px;font-size:14px">We ask about check size, stage, and sectors only so introductions are useful to you and to the founders. Startup Ventura does not verify accredited status; each company is responsible for confirming investor eligibility.</p></div>
     <aside class="contact-aside">
+      ${eventPhoto('closeTalk')}
       <div class="contact-card"><h3>What you can expect</h3><p>An invitation to our in-person Demo Day, introductions to founders who want to meet you after they present, and the option to mentor cohort founders in the sectors you know. Founders arrive with no accelerator instrument on the cap table, because the program takes no equity.</p></div>
       <div class="contact-aside__block"><h3>On our board</h3><p>Our board includes a former Chief Revenue Officer of SevenRooms, a co-founder of Curri, and a SpaceX alum, and the 12-week program is designed with national accelerator brands like Plug and Play.</p></div>
       <div class="contact-aside__block"><h3>Not an offer</h3><p>Nothing on this site is an offer to sell or a solicitation of an offer to buy any security. Startup Ventura does not recommend investments or provide investment advice.</p></div>
@@ -2749,7 +2832,7 @@ page('invest.html', {
   </div></div></section>
     ${partnerPortfolio.length ? `<section class="section section--pale"><div class="wrap">${head('From our partners', 'Companies our partners have backed.', 'Startup Ventura designed its 12-week program with national accelerator brands like Plug and Play and works with gener8tor on workforce grant applications. These are a few of the companies Plug and Play has backed and gener8tor&rsquo;s accelerators have graduated over the past decade. They are our partners&rsquo; outcomes, not ours, and they are not investment recommendations; they show the caliber of the companies our partners have worked with.')}<div class="card-grid card-grid--2" style="margin-top:28px">${['Plug and Play', 'gener8tor'].map((pn) => `<div class="card"><div class="card__body"><p class="eyebrow">${pn}</p><ul class="portfolio-list">${partnerPortfolio.filter((r) => r[0] === pn).map(([, co, fact, src]) => `<li><strong>${co}</strong><span>${fact}</span>${src ? ` <a class="portfolio-src" href="${src}" target="_blank" rel="noopener" aria-label="Source for ${co}">&nearr;</a>` : ''}</li>`).join('')}</ul></div></div>`).join('')}</div></div></section>` : ''}
     <section class="section"><div class="wrap wrap--narrow">${head('Investor questions', 'Ten questions investors ask.')}<div class="faq" style="margin-top:24px">${investorFaq.map(([q, a]) => `<details class="faq__item"><summary class="faq__q">${q}</summary><div class="faq__a"><p>${a}</p></div></details>`).join('')}</div></div></section>` +
-    ctaBand('Would rather fund the program than the companies?', 'none'),
+    ctaBand('Would rather fund the program than the companies?', 'none', { photo: 'fullRoom' }),
 });
 
 // WORKSHOPS → /workshop (form 'workshop' → /thanks-workshop → workshop_lead)
@@ -2768,7 +2851,7 @@ page('workshop.html', {
       <div class="contact-aside__block"><h3>Questions?</h3><p><a href="mailto:info@startupventura.com">info@startupventura.com</a></p></div>
     </aside>
   </div></div></section>` +
-    ctaBand('Help keep founder programming free.', 'none'),
+    ctaBand('Help keep founder programming free.', 'none', { photo: 'smilingCrowd' }),
 });
 
 // EVENTS → /events (form 'events' → /thanks-events → events_subscribe).
@@ -2779,7 +2862,7 @@ page('events.html', {
   robots: SHOW_EVENTS_NAV ? undefined : 'noindex',
   desc: 'Startup Ventura events for Ventura County small businesses and founders: the free workshop series and Demo Day. RSVP and subscribe to the calendar.',
   canonical: `${SITE}/events`,
-  body: pageHead('Events', 'Be in the room.', 'Free workshops for Ventura County small businesses and founders. We are setting dates now. Plus Lunch &amp; Learns and Demo Day. Get on the list and we will email you every invitation.', true, { photo: 'wide', dark: true }) +
+  body: pageHead('Events', 'Be in the room.', 'Free workshops for Ventura County small businesses and founders. We are setting dates now. Plus Lunch &amp; Learns and Demo Day. Get on the list and we will email you every invitation.', true, { photo: 'fullRoom', dark: true }) +
     `<section class="section"><div class="wrap wrap--narrow">${head('The schedule', 'The workshop series and beyond.', 'Free sessions on starting and growing a business. We are setting dates now; invitations go out by email first.')}
     ${workshopEvents.length ? `<ol class="event-list">${workshopEvents.map((e, i) => `<li class="event-row">${e.iso ? `<span class="event-row__date">${esc(e.date)}</span>` : `<span class="event-row__date${e.when ? '' : ' event-row__date--tbd'}">${esc(e.when || 'Date coming')}</span>`}<div>
       <h3 class="event-row__title">${e.benefit ? `<a href="benefit.html">${esc(e.title)}</a>` : esc(e.title)}</h3>
@@ -2787,7 +2870,7 @@ page('events.html', {
       ${e.benefit ? `<p class="event-row__add">Add to calendar: <a href="${benefitGcal()}" target="_blank" rel="noopener">Google</a> &middot; <a href="${BENEFIT_ICS}">Apple / Outlook</a></p>` : e.iso ? `<p class="event-row__add">Add to calendar: <a href="${gcalAddUrl(e)}" target="_blank" rel="noopener">Google</a> &middot; <a href="${icsFile(e)}">Apple / Outlook</a></p>` : ''}
       ${e.benefit ? '<p><a class="event-rsvp__link" href="benefit.html#rsvp">Details and tickets</a></p>' : !e.iso ? '' : NOTION_RSVP_FORM_URL ? `<p><a class="event-rsvp__link" data-rsvp-open href="${NOTION_RSVP_FORM_URL}" target="_blank" rel="noopener">RSVP</a></p>` : `<details class="event-rsvp"><summary>RSVP</summary><div class="event-rsvp__form">${form('rsvp', 'RSVP', false, false, { idSuffix: i, hidden: { event: `${e.title} | ${e.iso}` } })}</div></details>`}
     </div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>` : `<p class="muted" style="margin-top:12px">The next series is being scheduled now. Get on the list below and you will hear first.</p>`}
-    <div class="event-photos">${eventStrip(['room', 'bar', 'hug'])}</div>
+    <div class="event-photos">${eventStrip(['highTable', 'tableGroup', 'circleTalk'])}</div>
     ${EVENTS_CAL_URL ? `<div class="center" style="margin-top:30px"><a class="btn btn--blue" href="${EVENTS_CAL_URL}" target="_blank" rel="noopener">Subscribe to the events calendar</a></div><p class="center muted" style="margin-top:10px;font-size:14px">Adds the series to your Google Calendar, updates included.</p>` : ''}</div></section>
     <section class="section section--pale"><div class="wrap"><div class="contact-layout">
     <div>${head('Get invited', 'Get every invitation first.')}<div style="margin-top:28px">${form('events', 'Get event invites', false, false, { redirect: '/thanks-events' })}</div></div>
@@ -2804,7 +2887,7 @@ page('events.html', {
   m.addEventListener('click',function(e){if(e.target===m)closeM();});
   m.querySelector('.rsvp-modal__close').addEventListener('click',closeM);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM();});})();</script>` +
-    ctaBand('Help keep these events free.', 'none'),
+    ctaBand('Help keep these events free.', 'none', { photo: 'phoneUp' }),
 });
 
 // ANNUAL BENEFIT, /benefit (added 2026-11-12). The event took place on 2026-12-09. Since
@@ -2840,7 +2923,7 @@ page('benefit.html', {
 <section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Thank you to our sponsors</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
 ${benefitReel('benefit', { sponsors: false })}
 <section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(PORTAL_MENTOR, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. You set the time, and an hour counts.', 'Apply to mentor')}${card('apply.html', 'Founders', AP.card, AP.listLine, AP.btn)}</div></div></section>` +
-    ctaBand('Back the Spring 2027 cohort.', 'partner', 'Funds the inaugural Spring 2027 cohort.'),
+    ctaBand('Back the Spring 2027 cohort.', 'partner', { note: 'Funds the inaugural Spring 2027 cohort.', photo: 'phoneUp' }),
 });
 
 // THANK YOU — post-donation page. Zeffy's custom redirect (set via Zeffy
@@ -3044,7 +3127,7 @@ page('soft-landing.html', {
   desc: 'A first base in Southern California for founders from outside the United States: introductions, programs, and a path into the Startup Ventura accelerator.',
   canonical: `${SITE}/soft-landing`,
   crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['Soft Landing', '']],
-  body: pageHead('Soft Landing', 'A first base in Southern California.', 'For founders and partner organizations outside the United States who want a foothold in California without starting from zero: introductions to the people, programs, and places that make landing in Ventura County easier.', true) +
+  body: pageHead('Soft Landing', 'A first base in Southern California.', 'For founders and partner organizations outside the United States who want a foothold in California without starting from zero: introductions to the people, programs, and places that make landing in Ventura County easier.', true, { photo: 'pizzaCrowd' }) +
     `<section class="section section--pale"><div class="wrap wrap--narrow">${head('What a soft landing includes', 'Introductions first. Then a program.')}<div class="entry-content" style="margin-top:0">
     <ul><li>Introductions to local operators, mentors, and investors who know the market you are entering.</li><li>A seat in the free workshop series and a path into the accelerator&rsquo;s application process.</li><li>Introductions to civic and economic development contacts in Ventura County.</li><li>The <a href="ecosystem.html">Ecosystem Guide</a>: a verified map of the organizations, programs, and spaces already here.</li></ul>
     <p>Startup Ventura is a 501(c)(3) nonprofit. It takes no equity and charges founders nothing. It does not provide legal, immigration, or tax advice and does not sponsor visas; we point you to the professionals who do.</p>
@@ -3052,7 +3135,7 @@ page('soft-landing.html', {
     <section class="section"><div class="wrap wrap--narrow">${head('Who it is for', 'Founders, and the organizations behind them.')}<div class="entry-content" style="margin-top:0"><p><strong>Founders</strong> incorporated outside the United States who are exploring a California presence, from a first customer visit to a U.S. entity.</p><p><strong>Partner organizations</strong> abroad, including accelerators, universities, and economic development agencies, that want a Southern California partner for their founders.</p></div></div></section>
     <section class="section section--pale"><div class="wrap">${head('Why Ventura County', 'Southern California, on the coast northwest of Los Angeles.')}<div style="margin-top:24px">${proofStrip()}</div><div class="entry-content" style="margin-top:36px;max-width:72ch"><p>The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p></div></div></section>
     <section class="section" id="inquire"><div class="wrap wrap--narrow">${head('Start the conversation', 'Tell us where you are coming from and what you need.', 'We reply within a few days. Partnerships: <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.')}${form('soft-landing', 'Send inquiry', true, true, { phone: true, twoCol: true, interestLabel: 'I am', interest: ['A founder exploring a U.S. base', 'An accelerator or startup program', 'A university or research institution', 'An economic development agency', 'Other'], msgLabel: 'Where are you based, and what would a soft landing need to include?' })}</div></section>` +
-    bandWith(ctaBand('Tell us what you need to land here.', 'partner', 'We reply within a few days.', 'Next step'), '<a class="btn btn--light btn--lg" href="#inquire" data-cta="soft-landing" data-cta-location="band">Start the conversation</a>'),
+    bandWith(ctaBand('Tell us what you need to land here.', 'partner', { note: 'We reply within a few days.', eyebrow: 'Next step', photo: 'phoneUp' }), '<a class="btn btn--light btn--lg" href="#inquire" data-cta="soft-landing" data-cta-location="band">Start the conversation</a>'),
 });
 
 page('404.html', {
@@ -3129,27 +3212,6 @@ const feedText = (html, where) => String(html).replace(/<[^>]+>/g, '').replace(/
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cdata = (s) => `<![CDATA[${String(s).replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
 const canonOf = (file) => (PAGE_MANIFEST.find((m) => m.file === file) || {}).canonical || `${SITE}/${file}`;
-// Pixel size from the file header (JPEG, PNG, WebP), so feed images can carry
-// width/height. Email clients such as Outlook ignore CSS max-width and need them.
-const imgSize = (file) => {
-  const b = fs.readFileSync(file);
-  if (b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
-    const kind = b.toString('ascii', 12, 16);
-    if (kind === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
-    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return { w: 1 + (n & 0x3fff), h: 1 + ((n >> 14) & 0x3fff) }; }
-    if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
-  }
-  if (b[0] === 0xff && b[1] === 0xd8) {
-    for (let i = 2; i < b.length - 9;) {
-      if (b[i] !== 0xff) { i++; continue; }
-      const marker = b[i + 1];
-      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
-      i += 2 + b.readUInt16BE(i + 2);
-    }
-  }
-  throw new Error(`feed.xml: cannot read the pixel size of ${file}`);
-};
 const IMG_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 const ASSET_DIR = path.join(OUT, A);
 // A site image for the feed: the -760 JPEG variant when one exists (an original is
