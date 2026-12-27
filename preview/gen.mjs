@@ -759,7 +759,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=102">
+<link rel="stylesheet" href="${A}/css/main.css?v=103">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1015,7 +1015,66 @@ const card = (href, eyebrow, title, text, link) => `<a class="card card--link" h
 //   date: 'November 4, 2026', published: '2026-11-04T10:30:00-08:00',
 // set to when it goes live (Pacific offset: -07:00 in summer, -08:00 in winter).
 // The build stops with a clear message if a post dated 2026-10-28 or later lacks it.
+//
+// Optional fields (2026-12-26): seoTitle and seoDesc (the <title> and the search description when
+// they differ from the headline and the card excerpt), subhead (a line under the headline),
+// noHero (no wide photo above the text; img still feeds the cards, the share image and the feed),
+// figure (a picture placed in the text column after the first paragraph), slot (what shows in its
+// place on a local build while the picture is missing) and source (the publication a reprinted
+// story came from, named in the page's structured data). A paragraph that starts with a block
+// tag (h2, figure, div, a list or its own <p>) is written as it is; the rest are wrapped in <p>.
+const postBlock = (t) => (/^<(h[2-6]|figure|div|ul|ol|p)\b/.test(t) ? t : `<p>${t}</p>`);
+const postBody = (p, forFeed = false) => {
+  const blocks = p.paras.map(postBlock);
+  const fig = p.figure || (forFeed ? '' : p.slot || '');
+  if (fig) blocks.splice(1, 0, fig);
+  return blocks.join('') + (p.extra || '');
+};
+// The Ventura Breeze front page photo. Until its files are in img/news (the original plus the
+// -360 and -760 variants every news picture has), a local build shows a dashed box where it
+// goes and a Netlify build shows nothing, so the post is safe to publish either way.
+const BREEZE_PHOTO = 'img/news/ventura-breeze-front-page';
+const BREEZE_ALT = 'Front page of the Ventura Breeze with the headline Startup Ventura Seeks Local Entrepreneurs.';
+const BREEZE_HAS_PHOTO = ['.jpg', '-760.jpg', '-760.webp', '-360.webp'].every((s) => fs.existsSync(path.join(OUT, A, BREEZE_PHOTO + s)));
+const breezeFigure = BREEZE_HAS_PHOTO
+  ? `<figure class="entry-figure">${pic(`${A}/${BREEZE_PHOTO}.jpg`, { alt: BREEZE_ALT, sizes: '(max-width:600px) 92vw, 520px' })}<figcaption>Ventura Breeze, December 23 to January 5 issue</figcaption></figure>`
+  : '';
+const breezeSlot = BREEZE_HAS_PHOTO || process.env.NETLIFY
+  ? ''
+  : `<div class="entry-slot" role="img" aria-label="${BREEZE_ALT}"><strong>Photo of the Ventura Breeze front page</strong><span>Preview only. The live site leaves this box out until the photo is added.</span></div>`;
 const newsPosts = [
+  {
+    // The Ventura Breeze story of December 23, 2026, reprinted as it ran (text supplied by Luke,
+    // 2026-12-26). Keep the story's paragraphs word for word. The intro, the credit line and the
+    // closing links are ours. The button takes its label from AP, so it reads "Apply now" from
+    // January 11 on. img is a benefit photo for the cards, the share image and the feed.
+    file: 'news-ventura-breeze-front-page.html', crumb: 'Ventura Breeze',
+    title: 'Startup Ventura Makes the Front Page as Applications Open January 11',
+    seoTitle: 'Startup Ventura on the Front Page of the Ventura Breeze',
+    seoDesc: 'The Ventura Breeze covers Startup Ventura\'s free 12-week accelerator. Applications for the first cohort open January 11, 2027.',
+    subhead: 'The Ventura Breeze features our free, 12-week accelerator for 5 to 10 early-stage companies',
+    date: 'December 23, 2026', published: '2026-12-26T18:40:00-08:00', img: `${A}/img/news/ventura-breeze-benefit.jpg`,
+    alt: `${EVENT_PHOTOS.speakerC[1]} at the Annual Benefit`,
+    excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
+    noHero: true, figure: breezeFigure, slot: breezeSlot,
+    source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs' },
+    paras: [
+      'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
+      '<p class="entry-credit">Originally published by the <a href="https://venturabreeze.com" target="_blank" rel="noopener">Ventura Breeze</a>, Vol. 20, No. 7, under the headline &ldquo;Startup Ventura Seeks Local Entrepreneurs.&rdquo;</p>',
+      'Startup Ventura, a Ventura County nonprofit business accelerator, will open applications January 11, 2027, for its inaugural Spring 2027 cohort. The announcement was made at the organization&rsquo;s Annual Benefit on December 9, where more than 100 founders, mentors, sponsors and community leaders gathered at Transmission Brewing in Ventura.',
+      'Ventura Mayor Doug Halter, Deputy Mayor Ryyn Schumacher and Councilmember Alex Mangone attended the event, one day after the City Council elected Halter and Schumacher to their new leadership roles.',
+      'The 12-week accelerator is free for accepted participants, with no tuition, fees or equity required. Designed with input from national accelerator organizations such as Plug and Play, the program is supported by donors, community partners and the City of Ventura.',
+      'The hybrid program will meet in person one day a week in Ventura County, with remaining sessions held remotely. Between five and 10 companies will be selected. Participants will receive mentorship from experienced business operators, introductions to potential investors, weekly Lunch &amp; Learn sessions and an opportunity to present their businesses at a Demo Day before invited investors, partners and community members.',
+      'Early-stage entrepreneurs based in or building businesses in Ventura County are eligible, from those with an initial idea to companies already generating revenue. Startup Ventura expects the first cohort to include businesses in industries with an established presence in the county, including biotechnology, defense, artificial intelligence and software.',
+      '&ldquo;Ventura County raises incredible talent, and for too long the best of it has had to leave to build something big,&rdquo; said Luke Erickson, founder and executive director of Startup Ventura. &ldquo;Seeing more than 100 people, including our new mayor and city leaders, show up for these founders tells me this community is ready. On January 11, we start finding the companies that will stay and grow here.&rdquo;',
+      'Applications open January 11 and close in late February 2027. Founders can join the first-access list to receive the application link at <a href="accelerator.html">startupventura.com/accelerator.html</a>. Mentor applications are also being accepted.',
+      'Nu-Line Partners Inc. was the title sponsor of the Annual Benefit. Additional sponsors included Plug and Play, gener8tor, Ventura County Credit Union, Paylocity, Marsh Agency and VensureHR. Ticket sales and sponsorships help fund the inaugural accelerator cohort.',
+      'For more information, visit <a href="index.html">startupventura.com</a>.',
+      '<h2>About Startup Ventura</h2>',
+      'Startup Ventura is a 501(c)(3) nonprofit based in Ventura that helps entrepreneurs launch and grow companies in Ventura County. Its free, no-equity accelerator provides local founders with mentorship, connections to capital and business resources.',
+    ],
+    extra: `<div class="entry-actions"><a class="btn btn--primary" href="accelerator.html" data-cta="apply" data-cta-location="news-ventura-breeze">${AP.btn}</a><a class="entry-actions__link" href="mentor.html" data-cta="mentor" data-cta-location="news-ventura-breeze">Become a mentor &rarr;</a></div>`,
+  },
   {
     file: 'news-annual-benefit-2026-recap.html', crumb: 'Annual Benefit',
     title: 'The 2026 Annual Benefit, in Photos',
@@ -2143,7 +2202,7 @@ page('contact.html', {
 
 // Archive cards: the newest post renders as a full-width featured card and a
 // filter bar splits announcements from press and media appearances.
-const MEDIA_POSTS = new Set(['news-conejo-valley-visionaries.html', 'news-pacific-coast-business-times.html', 'news-our-ventura-tv.html', 'news-the-hustle.html', 'news-launch-press.html', 'news-joe-knows-ventura.html']);
+const MEDIA_POSTS = new Set(['news-ventura-breeze-front-page.html', 'news-conejo-valley-visionaries.html', 'news-pacific-coast-business-times.html', 'news-our-ventura-tv.html', 'news-the-hustle.html', 'news-launch-press.html', 'news-joe-knows-ventura.html']);
 const postKind = (p) => MEDIA_POSTS.has(p.file) ? 'media' : 'announcement';
 const newsCard = (p, featured = false) => `<article class="post-card${featured ? ' post-card--featured' : ''}" data-kind="${postKind(p)}"><a href="${p.file}" tabindex="-1" aria-hidden="true">${pic(p.img, { cls: 'post-card__thumb', alt: '', sizes: featured ? '(max-width:760px) 92vw, 560px' : '(max-width:640px) 92vw, 360px' })}</a><div class="post-card__body"><p class="post-card__date">${featured ? 'Latest &middot; ' : ''}${p.date}</p><h2 class="post-card__title"><a href="${p.file}">${p.title}</a></h2><p class="post-card__excerpt">${p.excerpt}</p><a class="post-card__more" href="${p.file}">Read more &rarr;</a></div></article>`;
 page('news.html', {
@@ -2161,28 +2220,30 @@ const newsArticleSchema = (p, canon, imgAbs) => ({
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
   headline: p.title,
-  description: p.excerpt,
+  description: p.seoDesc || p.excerpt,
   image: [imgAbs],
   datePublished: isoDate(p.date),
   dateModified: isoDate(p.date),
   author: { '@type': 'Organization', name: 'Startup Ventura', url: `${SITE}/` },
   publisher: { '@type': 'Organization', name: 'Startup Ventura', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo-mark.png` } },
   mainEntityOfPage: { '@type': 'WebPage', '@id': canon },
+  // A reprinted story names the publication it came from.
+  ...(p.source ? { isBasedOn: { '@type': 'NewsArticle', headline: p.source.headline, publisher: { '@type': 'NewsMediaOrganization', name: p.source.name, url: p.source.url } } } : {}),
 });
 
 newsPosts.filter(p => !p.custom && !p.archived).forEach(p => {
   const imgAbs = `${SITE}/assets/img/` + p.img.replace(/^.*\/img\//, '').replace(/\?.*$/, '');
   const canon = `${SITE}/${p.file}`;
   page(p.file, {
-    title: p.title, desc: p.excerpt, ogType: 'article',
+    title: p.seoTitle || p.title, desc: p.seoDesc || p.excerpt, ogType: 'article',
     ogImage: imgAbs,
     article: { published: isoDate(p.date), author: 'Startup Ventura', section: 'News' },
     jsonld: newsArticleSchema(p, canon, imgAbs),
     crumbsTrail: [['Home', 'index.html'], ['News', 'news.html'], [p.crumb, '']],
     body: `<section class="section"><div class="wrap"><article class="single-post">
-    <header class="entry-header"><p class="entry-meta">News &middot; ${p.date}</p><h1 class="display">${p.title}</h1></header>
-    <div class="entry-hero">${pic(p.img, { alt: p.alt, sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>
-    <div class="entry-content">${p.paras.map(t => `<p>${t}</p>`).join('')}${p.extra || ''}</div>
+    <header class="entry-header"><p class="entry-meta">News &middot; ${p.date}</p><h1 class="display">${p.title}</h1>${p.subhead ? `<p class="entry-sub">${p.subhead}</p>` : ''}</header>
+    ${p.noHero ? '' : `<div class="entry-hero">${pic(p.img, { alt: p.alt, sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>`}
+    <div class="entry-content">${postBody(p)}</div>
   </article></div></section>` +
       ctaBand('Help fund the inaugural cohort.', 'none'),
   });
@@ -2297,7 +2358,7 @@ page('terms.html', {
 page('press.html', {
   title: 'Press & Media Kit', crumbsTrail: [['Home', 'index.html'], ['Press', '']],
   body: pageHead('Press', 'Press &amp; media kit', 'Facts, logos and contacts for covering Startup Ventura. For interviews or more information, contact us any time.', true) +
-    `<section class="section"><div class="wrap wrap--narrow"><div class="entry-content"><h2>About Startup Ventura</h2><p>Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. We back local founders with the mentorship, capital connections, and community to build high-growth companies, and to keep that talent and those jobs in Ventura County. We are raising funds for the inaugural Spring 2027 cohort.</p><h2>Quick facts</h2><ul><li>501(c)(3) public charity, founded 2025. EIN 39-2204612.</li><li>Candid Platinum Seal of Transparency, 2026.</li><li>Ventura County, California.</li><li>Chairman and Executive Director: Luke Erickson.</li><li>Program: a 12-week accelerator designed with national accelerator brands like Plug and Play. No tuition, no fees, no equity.</li><li>Inaugural cohort: Spring 2027. Five to ten companies.</li><li>Format: hybrid, one in-person day a week in Ventura County, the rest remote. ${AP.window}</li><li>Also: a free founder workshop series and a Demo Day.</li><li>Public funding: City of Ventura, Economic Development.</li><li>Board: Luke Erickson; Brent Stig-Kraus; Brian Gonzalez; Sean Herwaldt.</li><li>Mission: &ldquo;We help founders start and grow companies that stay in Ventura County.&rdquo;</li></ul><h2>Coverage</h2><ul><li><a href="news-pacific-coast-business-times.html">Pacific Coast Business Times</a>, &ldquo;Ventura pushes the accelerator pedal,&rdquo; October 2, 2026.</li><li><a href="news-our-ventura-tv.html">Our Ventura TV, Channel 6</a>, September 30, 2026.</li><li><a href="news-conejo-valley-visionaries.html">Conejo Valley Visionaries podcast</a>, October 15, 2026.</li><li><a href="news-the-hustle.html">The Hustle podcast</a>, September 25, 2026.</li><li><a href="news-launch-press.html">Launch announcement</a> carried by Yahoo Finance, Business Insider, and the Associated Press, August 31, 2026.</li></ul><h2>Downloads</h2><p><a href="${A}/img/logo.png" download>Logo (color)</a><br><a href="${A}/img/logo-white.png" download>Logo (white)</a><br><a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>One-page brief for cities and the County (PDF)</a><br><a href="feed.xml" type="application/rss+xml">News feed (RSS), for your site or feed reader</a></p><h2>Leadership</h2><p>Led by operators behind companies like Curri and SevenRooms. Read more on our <a href="about.html">About page</a>.</p><h2>Press contact</h2><p>Email <a href="mailto:info@startupventura.com">info@startupventura.com</a>, or use our <a href="contact.html">contact form</a> and choose "Press."</p></div></div></section>`,
+    `<section class="section"><div class="wrap wrap--narrow"><div class="entry-content"><h2>About Startup Ventura</h2><p>Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. We back local founders with the mentorship, capital connections, and community to build high-growth companies, and to keep that talent and those jobs in Ventura County. We are raising funds for the inaugural Spring 2027 cohort.</p><h2>Quick facts</h2><ul><li>501(c)(3) public charity, founded 2025. EIN 39-2204612.</li><li>Candid Platinum Seal of Transparency, 2026.</li><li>Ventura County, California.</li><li>Chairman and Executive Director: Luke Erickson.</li><li>Program: a 12-week accelerator designed with national accelerator brands like Plug and Play. No tuition, no fees, no equity.</li><li>Inaugural cohort: Spring 2027. Five to ten companies.</li><li>Format: hybrid, one in-person day a week in Ventura County, the rest remote. ${AP.window}</li><li>Also: a free founder workshop series and a Demo Day.</li><li>Public funding: City of Ventura, Economic Development.</li><li>Board: Luke Erickson; Brent Stig-Kraus; Brian Gonzalez; Sean Herwaldt.</li><li>Mission: &ldquo;We help founders start and grow companies that stay in Ventura County.&rdquo;</li></ul><h2>Coverage</h2><ul><li><a href="news-ventura-breeze-front-page.html">Ventura Breeze</a>, &ldquo;Startup Ventura Seeks Local Entrepreneurs,&rdquo; front page, December 23, 2026.</li><li><a href="news-pacific-coast-business-times.html">Pacific Coast Business Times</a>, &ldquo;Ventura pushes the accelerator pedal,&rdquo; October 2, 2026.</li><li><a href="news-our-ventura-tv.html">Our Ventura TV, Channel 6</a>, September 30, 2026.</li><li><a href="news-conejo-valley-visionaries.html">Conejo Valley Visionaries podcast</a>, October 15, 2026.</li><li><a href="news-the-hustle.html">The Hustle podcast</a>, September 25, 2026.</li><li><a href="news-launch-press.html">Launch announcement</a> carried by Yahoo Finance, Business Insider, and the Associated Press, August 31, 2026.</li></ul><h2>Downloads</h2><p><a href="${A}/img/logo.png" download>Logo (color)</a><br><a href="${A}/img/logo-white.png" download>Logo (white)</a><br><a href="${A}/docs/startup-ventura-brief-cities-county.pdf" download>One-page brief for cities and the County (PDF)</a><br><a href="feed.xml" type="application/rss+xml">News feed (RSS), for your site or feed reader</a></p><h2>Leadership</h2><p>Led by operators behind companies like Curri and SevenRooms. Read more on our <a href="about.html">About page</a>.</p><h2>Press contact</h2><p>Email <a href="mailto:info@startupventura.com">info@startupventura.com</a>, or use our <a href="contact.html">contact form</a> and choose "Press."</p></div></div></section>`,
 });
 
 // CAREERS — open roles with expandable descriptions + an application form,
@@ -3162,7 +3223,7 @@ const feedItems = newsPosts.filter((p) => !p.archived)
     const hero = feedImage(`${SITE}/assets/img/${p.img.replace(/^.*\/img\//, '')}`);
     const full = Array.isArray(p.paras) && p.paras.length > 0;
     const body = full
-      ? `${p.paras.map((t) => `<p>${t}</p>`).join('')}${p.extra || ''}<p>Originally published on <a href="${url}">startupventura.com</a>.</p>`
+      ? `${postBody(p, true)}<p>Originally published on <a href="${url}">startupventura.com</a>.</p>`
       : `<p>${p.excerpt}</p><p><a href="${url}">Read the full post on startupventura.com</a>.</p>`;
     const content = `<p><img src="${hero.url}" width="${fit600(hero).w}" alt="${p.alt || ''}"></p>${feedHtml(body, url)}`;
     const leak = content.match(/startup-ventura\/assets|\s(?:href|src)="(?!https?:|mailto:|tel:)[^"]*"/);
