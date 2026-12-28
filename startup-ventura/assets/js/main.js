@@ -312,29 +312,30 @@
 	})();
 
 	/* ---------------------------------------------------------------------
-	 * 11. Testimonials carousel — prev/next + dots over the scroll-snap row.
+	 * 11. Testimonials and stat carousels: prev/next + dots over the scroll-snap row.
 	 * No autoplay (motion + a11y); without JS the row is natively swipeable.
 	 * ------------------------------------------------------------------- */
 	(function testimonialCarousel() {
-		$$('.testimonials').forEach(function (track) {
-			var slides = $$('.testimonial', track);
+		$$('.testimonials, .stat-car').forEach(function (track) {
+			var slides = $$('.testimonial, .stat-car__slide', track);
+			var item = track.getAttribute('data-carousel-item') || 'testimonial';
 			if (slides.length < 2) { return; }
 			track.setAttribute('role', 'region');
 			track.setAttribute('aria-roledescription', 'carousel');
-			track.setAttribute('aria-label', 'Testimonials');
+			track.setAttribute('aria-label', track.getAttribute('data-carousel-label') || 'Testimonials');
 			track.setAttribute('tabindex', '0');
 
 			var nav = document.createElement('div');
 			nav.className = 'carousel-nav';
 			var prev = document.createElement('button');
 			prev.type = 'button'; prev.className = 'carousel-nav__btn';
-			prev.setAttribute('aria-label', 'Previous testimonial');
+			prev.setAttribute('aria-label', 'Previous ' + item);
 			prev.innerHTML = '&larr;';
 			var dots = document.createElement('div');
 			dots.className = 'carousel-nav__dots';
 			var next = document.createElement('button');
 			next.type = 'button'; next.className = 'carousel-nav__btn';
-			next.setAttribute('aria-label', 'Next testimonial');
+			next.setAttribute('aria-label', 'Next ' + item);
 			next.innerHTML = '&rarr;';
 			nav.appendChild(prev); nav.appendChild(dots); nav.appendChild(next);
 			track.insertAdjacentElement('afterend', nav);
@@ -342,7 +343,7 @@
 			slides.forEach(function (s, i) {
 				var d = document.createElement('button');
 				d.type = 'button'; d.className = 'carousel-nav__dot';
-				d.setAttribute('aria-label', 'Go to testimonial ' + (i + 1) + ' of ' + slides.length);
+				d.setAttribute('aria-label', 'Go to ' + item + ' ' + (i + 1) + ' of ' + slides.length);
 				d.addEventListener('click', function () { go(i); });
 				dots.appendChild(d);
 			});
@@ -365,6 +366,7 @@
 			function paint() {
 				var i = index();
 				dotEls.forEach(function (d, j) { d.classList.toggle('is-active', j === i); });
+				slides.forEach(function (s, j) { s.classList.toggle('is-active', j === i); });
 			}
 			function go(i) {
 				i = Math.max(0, Math.min(slides.length - 1, i));
@@ -380,6 +382,7 @@
 			var t = null;
 			track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(paint, 80); }, { passive: true });
 			paint();
+			track.classList.add('is-ready');
 		});
 	})();
 

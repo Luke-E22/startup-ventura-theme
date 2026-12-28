@@ -714,6 +714,22 @@ picture{display:contents}
 .testimonials::-webkit-scrollbar{display:none}
 .testimonials .testimonial{flex:0 0 min(660px,92%);scroll-snap-align:center}
 @media (prefers-reduced-motion:reduce){.testimonials{scroll-behavior:auto}}
+/* Stat carousel: one large figure at a time on the page background, no box; its neighbors sit dimmed
+   at the sides. The side padding lets the first and last figure reach the center. */
+.stat-car{--slide:min(540px,84%);position:relative;display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin-top:clamp(20px,3vw,34px);padding:8px calc((100% - var(--slide)) / 2);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.stat-car::-webkit-scrollbar{display:none}
+.stat-car:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:var(--r)}
+.stat-car__slide{flex:0 0 100%;box-sizing:border-box;padding:0 12px;scroll-snap-align:center;text-align:center;transition:opacity .35s var(--ease)}
+.stat-car.is-ready .stat-car__slide:not(.is-active){opacity:.28}
+.stat-car__slide p{margin-inline:auto}
+.stat-car__eyebrow{margin:0;font-weight:600;font-size:17px;line-height:1.35;color:var(--blue)}
+.stat-car__num{margin:10px 0 0;max-width:none;font-family:var(--font-display);font-weight:900;font-size:clamp(56px,9vw,104px);line-height:1;letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
+.stat-car__label{margin:16px 0 0;max-width:34ch;font-size:clamp(17px,1.6vw,20px);line-height:1.45;color:var(--ink);text-wrap:balance}
+.stat-car__src{margin:14px 0 0;max-width:56ch;font-size:13px;line-height:1.5;color:#46606E;text-wrap:balance}
+.stat-car + .carousel-nav{margin-top:26px}
+.stat-car + .carousel-nav .carousel-nav__dot:not(.is-active)::before{background:#93AEBE}
+@media (max-width:640px){.stat-car + .carousel-nav{gap:8px}.stat-car + .carousel-nav .carousel-nav__dots{gap:6px}.stat-car + .carousel-nav .carousel-nav__dot::after{inset:-4px}}
+@media (prefers-reduced-motion:reduce){.stat-car{scroll-behavior:auto}.stat-car__slide{transition:none}}
 .carousel-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
 .carousel-nav__btn{width:44px;height:44px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:19px;line-height:1;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .carousel-nav__btn:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -1222,8 +1238,7 @@ picture{display:contents}
 .company--video a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .company__city{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font:700 10.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--blue);white-space:nowrap}
 .company__city svg{flex:none;width:10px;height:10px;color:var(--coral-deep)}
-.company-row__hint{margin:26px auto 0;max-width:none;text-align:center;font-size:15px;color:var(--ink)}
-.company-row__hint + .company-row__note{margin-top:6px}
+.company-row__cta{margin-top:30px;text-align:center}
 
 /* ---------- How They Scaled: video cards on /why-ventura-county ---------- */
 .scaled-grid{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin:clamp(26px,3.6vw,40px) 0 0;padding:0}
