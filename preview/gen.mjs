@@ -764,7 +764,7 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/main.js?v=58"></script>
+<script src="${A}/js/main.js?v=59"></script>
 </body></html>`);
     return;
   }
@@ -778,7 +778,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=110">
+<link rel="stylesheet" href="${A}/css/main.css?v=111">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -789,7 +789,7 @@ ${coralPeriods(newsletter)}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=58"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=59"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -917,16 +917,9 @@ const companyRow = ({ videos = '' } = {}) => `<div class="company-row">${COUNTY_
 // (Amgen and Teledyne, Thousand Oaks; verified against the constituent list that
 // day). The Trade Desk left the index on 2026-09-21, so its card uses the peak
 // market value in the past tense. Re-check membership before each cohort cycle.
-const proofStrip = () => `<ul class="stat-strip stat-strip--proof"><li class="stat-strip__item"><p class="stat-strip__eyebrow">The Trade Desk</p><div class="stat-strip__num">$40B+</div><div class="stat-strip__label">Peak market value. Founded in Ventura in 2009 and still headquartered there.</div><p class="stat-strip__src">Public market data</p></li><li class="stat-strip__item"><p class="stat-strip__eyebrow">Curri</p><div class="stat-strip__num">$42M</div><div class="stat-strip__label">Series B for a Y Combinator company founded in downtown Ventura.</div><p class="stat-strip__src">Company announcement, 2023</p></li><li class="stat-strip__item"><p class="stat-strip__eyebrow">Ventura County</p><div class="stat-strip__num">2</div><div class="stat-strip__label">S&amp;P 500 companies headquartered here: Amgen and Teledyne, both in Thousand Oaks.</div><p class="stat-strip__src">S&amp;P Dow Jones Indices, 2026</p></li></ul>`;
-// The need, from the Cal Lutheran CERF Ventura County Outlook and Forecast 2026 (Feb 2026), pages 1 to 3 and 7.
-const CERF_SRC = 'Cal Lutheran CERF, 2026 forecast';
-const needStrip = () => `<ul class="stat-strip stat-strip--proof"><li class="stat-strip__item"><p class="stat-strip__eyebrow">Jobs</p><div class="stat-strip__num">0.0%</div><div class="stat-strip__label">Job growth in 2025.</div><p class="stat-strip__src">${CERF_SRC}</p></li><li class="stat-strip__item"><p class="stat-strip__eyebrow">Population</p><div class="stat-strip__num">-3.6%</div><div class="stat-strip__label">Since the 2016 peak, and still falling.</div><p class="stat-strip__src">${CERF_SRC}</p></li><li class="stat-strip__item"><p class="stat-strip__eyebrow">Leaving</p><div class="stat-strip__num">5,027</div><div class="stat-strip__label">More residents left than arrived in 2025, up 17 percent.</div><p class="stat-strip__src">${CERF_SRC}</p></li></ul>`;
-// Stat carousel (2026-12-28, Luke: rows of stat boxes were too much and off theme). One figure at a
-// time in the heading type, with the next one showing at the side. main.js section 11 adds the
-// arrows and dots; without JavaScript the row swipes. Slide: [eyebrow, number, label, source].
-const statCarousel = (label, slides) => `<div class="stat-car" data-carousel-label="${label}" data-carousel-item="figure">${slides.map(([e, n, l, src]) => `<div class="stat-car__slide"><p class="stat-car__eyebrow">${e}</p><p class="stat-car__num">${n}</p><p class="stat-car__label">${l}</p>${src ? `<p class="stat-car__src">${src}</p>` : ''}</div>`).join('')}</div>`;
-// Progress so far, on /impact and the page for cities (figures approved by Luke, 2026-12-28).
-const PROGRESS_SLIDES = [
+// Traction, on /impact and the page for cities: every number on screen at once, no boxes (Luke,
+// 2026-12-28; figures approved by Luke the same day). Row: [eyebrow, number, label].
+const PROGRESS_STATS = [
   ['Founders', '54', 'founders met so far.'],
   ['Community', '179', 'meetings with local stakeholders.'],
   ['Annual Benefit', '100+', 'guests in December 2026, on a night that raised funding for the inaugural cohort.'],
@@ -934,20 +927,21 @@ const PROGRESS_SLIDES = [
   ['The Foundation of VCCU', '$10K', 'community grant, awarded in October 2026.'],
   ['National Science Foundation', '$3M', 'The most our pending ATE grant application could bring. The Ventura County Community College District is the lead applicant.'],
 ];
-// The case for the county, on the page for cities. The first three and the last three repeat
-// proofStrip and needStrip, so change them together. Pay: BLS Quarterly Census of Employment and
-// Wages, 2024 annual averages, Ventura County, private employers (approved by Luke, 2026-12-28).
-// Tech is NAICS 3254, 334, 3364, 3391, 5132, 517, 518, 519, 5413, 5415 and 5417. Amgen is not in it:
-// BLS files its campus as a corporate headquarters.
-const COUNTY_SLIDES = [
-  ['The Trade Desk', '$40B+', 'Peak market value. Founded in Ventura in 2009 and still headquartered there.', 'Public market data'],
-  ['Curri', '$42M', 'Series B for a Y Combinator company founded in downtown Ventura.', 'Company announcement, 2023'],
-  ['S&amp;P 500', '2', 'companies headquartered here: Amgen and Teledyne, both in Thousand Oaks.', 'S&amp;P Dow Jones Indices, 2026'],
-  ['What tech jobs pay here', '$132,833', 'Average yearly pay in local tech jobs, about twice the $67,707 average for all private jobs.', 'Startup Ventura analysis of BLS QCEW, 2024. Private employers. Tech means drug, electronics, aerospace and medical device makers, software, telecom, data services, engineering, computer systems design and research.'],
-  ['The need: jobs', '0.0%', 'Job growth in 2025.', CERF_SRC],
-  ['The need: population', '-3.6%', 'Since the 2016 peak, and still falling.', CERF_SRC],
-  ['The need: people leaving', '5,027', 'More residents left than arrived in 2025, up 17 percent.', CERF_SRC],
+const statGrid = (stats) => `<ul class="stat-grid">${stats.map(([e, n, l]) => `<li><p class="stat-fig__eyebrow">${e}</p><p class="stat-fig__num">${n}</p><p class="stat-fig__label">${l}</p></li>`).join('')}</ul>`;
+// The case for the county: a carousel of figures, each one a link to its short post in COUNTY_POSTS
+// (2026-12-28, in place of the rows of stat boxes). main.js section 11b adds the arrows; without
+// JavaScript the row swipes. Row: [post file, eyebrow, number, label]. The Trade Desk left the S&P 500
+// on 2026-09-21, so its figure is a past peak. Re-check index membership before each cohort cycle.
+const COUNTY_STATS = [
+  ['the-trade-desk-ventura.html', 'The Trade Desk', '$40B+', 'Peak market value of an ad technology company founded in Ventura.'],
+  ['curri-ventura.html', 'Curri', '$42M', 'Series B raised by a Ventura delivery startup in 2023.'],
+  ['sp-500-companies-ventura-county.html', 'S&amp;P 500', '2', 'Companies with headquarters here: Amgen and Teledyne.'],
+  ['tech-jobs-pay-ventura-county.html', 'Tech pay', '$132,833', 'Average yearly pay in local tech jobs, about twice the private average.'],
+  ['ventura-county-population-jobs.html', 'People leaving', '5,027', 'More people moved away than moved in from the rest of the U.S. in 2025.'],
 ];
+const countyCarousel = (stats = COUNTY_STATS) => `<div class="stat-car" role="region" aria-label="Ventura County in numbers" tabindex="0">${stats.map(([f, e, n, l]) => `<a class="stat-car__slide" href="${f}"><span class="stat-fig__eyebrow">${e}</span><span class="stat-fig__num">${n}</span><span class="stat-fig__label">${l}</span><span class="stat-car__more">Read the story &rarr;</span></a>`).join('')}</div>`;
+// The proof on its own, without the people leaving: foundations and soft landing.
+const PROOF_STATS = COUNTY_STATS.slice(0, 4);
 const statBand = () => `<section class="section stat-band">${waveFull}<div class="wrap" style="position:relative;z-index:2"><div class="stat-band__grid"><div class="stat"><div class="stat__num" data-count="75">75</div><div class="stat__label">Attended the first annual benefit</div></div><div class="stat"><div class="stat__num" data-count="17" data-prefix="$" data-suffix="K">$17<span class="unit">K</span></div><div class="stat__label">Raised in one night</div></div><div class="stat"><div class="stat__num" data-count="5">5</div><div class="stat__label">Keynote speakers</div></div></div></div></section>`;
 const eventGallery = () => `<div class="event-gallery">${[1, 2, 3, 4, 5, 6].map(n => `<img src="${A}/img/event/benefit-0${n}.jpg" width="900" height="900" loading="lazy" decoding="async" alt="Startup Ventura Annual Benefit, photo ${n}">`).join('')}</div>`;
 // LIVE Netlify Forms. Netlify detects each form at deploy time from this static
@@ -2135,6 +2129,144 @@ ECO_PROFILES.forEach((p) => page(p.file, {
     `<section class="section section--pale"><div class="wrap">${headC('Building here?', 'Start with Startup Ventura.', 'A free accelerator, a workshop series, and a community built to keep Ventura County founders home.')}<div class="btn-row" style="margin-top:8px">${apply(AP.btn, 'btn--outline btn--lg')}<a class="btn btn--blue btn--lg" href="ecosystem.html">See the full guide</a></div></div></section>`,
 }));
 
+// ---------------------------------------------------------------------------
+// COUNTY_POSTS: the short post behind each figure in COUNTY_STATS (Luke, 2026-12-28: "when people
+// click into each of these we can have a blurb blog post that we can index as well on google").
+// Indexed and in the sitemap, linked from the carousels and from each other, kept out of News.
+// Every figure has a source at the foot of its post. Pay: BLS Quarterly Census of Employment and
+// Wages, 2024 annual averages, private employers (approved by Luke, 2026-12-28). Tech is NAICS 3254,
+// 334, 3364, 3391, 5132, 517, 518, 519, 5413, 5415 and 5417. Amgen is not in it: BLS files its
+// campus as a corporate headquarters.
+const COUNTY_POSTS = [
+  {
+    file: 'the-trade-desk-ventura.html', crumb: 'The Trade Desk',
+    title: 'The Trade Desk: How a Global Ad Company Started in Ventura',
+    desc: 'The Trade Desk was founded in Ventura in 2009, worked out of a city-run incubator, and grew to $2.9 billion in yearly revenue.',
+    lede: 'It started in 2009 in an incubator behind City Hall. Fifteen years later investors valued it at more than $40 billion.',
+    facts: [['Founded', '2009, by Jeff Green and Dave Pickles'], ['Headquarters', 'Ventura, California'], ['Revenue', '$2.9 billion in 2025'], ['Market value', '$58 billion at the end of 2024; $7.1 billion on December 8, 2026']],
+    body: `<h2>What it does</h2>
+<p>When you open a web page, companies often bid for the ad space while the page loads. The auction takes about a tenth of a second. The Trade Desk makes the software advertisers use to choose an ad and set a price. It works for the buyers of ads and leaves the sellers to others.</p>
+<h2>How it started here</h2>
+<p>The City of Ventura opened a startup incubator in early 2009 at 505 Poli Street, behind City Hall. The Trade Desk was one of about ten startups there in the first year. It raised about $2.5 million in 2010 and leased more space upstairs in the same city-owned building in 2011.</p>
+<p>Revenue reached $44.5 million in 2014 and $113.8 million in 2015. The company went public on the Nasdaq in September 2016. In 2021 revenue passed $1 billion.</p>
+<h2>Where it stands now</h2>
+<p>The last two years have been harder. The market valued the company at about $58 billion at the end of 2024 and about $7 billion in December 2026. It joined the S&amp;P 500 in July 2025 and left in September 2026, the same month it cut about 575 jobs worldwide. Revenue in the third quarter of 2026 was $736 million, against $739 million a year earlier. Its headquarters is still in Ventura.</p>
+<h2>What it shows founders</h2>
+<p>The City gave a few startups cheap desks and a place to meet, and one of them became a company with billions in revenue. The incubator has since closed. You can read its history in our <a href="ecosystem.html">guide to the Ventura County startup ecosystem</a>.</p>`,
+    sources: [
+      ['The Trade Desk, third quarter 2026 results', 'https://www.thetradedesk.com/press-room/the-trade-desk-reports-third-quarter-2026-financial-results'],
+      ['The Trade Desk, 2025 results (Business Wire, February 25, 2026)', 'https://www.businesswire.com/news/home/20260225420796/en/'],
+      ['The Trade Desk, IPO prospectus, September 2016 (sec.gov)', ''],
+      ['Market value by year (StockAnalysis)', 'https://stockanalysis.com/stocks/ttd/market-cap'],
+      ['S&amp;P 500 membership and job cuts (PPC Land)', 'https://ppc.land/trade-desk-loses-s-p-500-seat-the-same-day-575-jobs-end/'],
+      ['Interview with Jeff Green (socaltech, March 29, 2010)', ''],
+    ],
+  },
+  {
+    file: 'curri-ventura.html', crumb: 'Curri',
+    title: 'Curri: The Ventura Startup That Delivers Construction Supplies',
+    desc: 'Curri started in Ventura in 2018 after a two-hour talk with a plumber. It raised a $42 million Series B in 2023 and delivers in all 50 states.',
+    lede: 'Two friends asked a plumber how delivery worked in his trade. He talked for two hours, and they built a company on his answer.',
+    facts: [['Founded', '2018, by Matt Lafferty and Brian Gonzalez'], ['Headquarters', 'Ventura, California'], ['Series B', '$42 million, June 2023, led by Bessemer Venture Partners'], ['Team', '191 people, 41 of them in Ventura (March 2026)']],
+    body: `<h2>What it does</h2>
+<p>Curri delivers pipe, wire and other building supplies to job sites. Suppliers book a car, truck or flatbed when they need one, so they pay for fewer trucks of their own to sit idle.</p>
+<h2>The plumber named Mike</h2>
+<p>In 2018 a plumber named Mike was working on a bathroom at Brian Gonzalez&rsquo;s house. The founders asked him about delivery. He made $80 an hour, he said, and wanted to spend it finishing the job, not driving around for parts. Other tradespeople told them the same thing.</p>
+<h2>How it grew</h2>
+<p>Curri went through Y Combinator in the summer of 2019 and tested the service in Southern California. In May 2020 it opened in all 50 states. It raised $6 million in 2021 and $42 million in 2023, when it had 110 people. By March 2026 it had 191.</p>
+<h2>Its tie to Startup Ventura</h2>
+<p>Brian Gonzalez, Curri&rsquo;s co-founder and CTO, sits on the Startup Ventura board. So does Sean Herwaldt, a director at Curri. You can meet both on our <a href="about.html#board">board page</a>.</p>`,
+    sources: [
+      ['Curri raises $42 million (TechCrunch, June 6, 2023)', 'https://techcrunch.com/2023/06/06/curri-nabs-42m-for-its-construction-focused-last-mile-logistics-platform/'],
+      ['Curri, Series B announcement', 'https://www.curri.com/article/expanding-logistics-platform-for-the-industrial-supply-chain'],
+      ['Curri opens nationwide (TechCrunch, May 14, 2020)', 'https://techcrunch.com/2020/05/14/curri-rolls-out-nationwide-delivery-service-for-construction-materials-industry'],
+      ['Longtime friends find niche in logistics (Pacific Coast Business Times, March 2, 2026)', 'https://www.pacbiztimes.com/2026/03/02/ccia-2026-longtime-friends-find-niche-in-logistics/'],
+      ['Curri, About us page', ''],
+      ['Curri raises $6 million (FreightWaves, April 2, 2021)', ''],
+    ],
+  },
+  {
+    file: 'sp-500-companies-ventura-county.html', crumb: 'S&amp;P 500 companies',
+    title: 'S&amp;P 500 Companies in Ventura County: Amgen and Teledyne',
+    desc: 'Two S&P 500 companies have headquarters in Ventura County: Amgen and Teledyne Technologies, both in Thousand Oaks. How each one got here.',
+    lede: 'Two of the largest public companies in the country have their headquarters in Thousand Oaks. One of them started there with a staff of three.',
+    facts: [['Amgen', 'Medicines. Thousand Oaks. $36.8 billion in 2025 revenue'], ['Teledyne', 'Sensors, cameras and instruments. Thousand Oaks. $6.1 billion in 2025 sales']],
+    body: `<h2>Amgen</h2>
+<p>Amgen opened in Thousand Oaks in 1980 with three people in a shared building. Its scientists tried many things: oil from shale, faster-growing chickens, a dye made by bacteria. Then the company chose medicine.</p>
+<p>In 1983 a team led by Fu-Kuen Lin found the gene that tells the body to make red blood cells. That work led to Epogen, which the FDA approved in 1989 for kidney patients with anemia. Amgen now employs about 28,000 people around the world, and you can <a href="why-ventura-county.html#built-here">watch our short video on how it grew</a>.</p>
+<h2>Teledyne Technologies</h2>
+<p>Teledyne makes digital cameras and sensors, marine and environmental instruments, test equipment and defense electronics. It has been an independent public company since November 1999. Its head office is on Camino Dos Rios in Thousand Oaks.</p>
+<h2>And The Trade Desk</h2>
+<p>For 14 months the county had a third. <a href="the-trade-desk-ventura.html">The Trade Desk</a>, based in Ventura, joined the index in July 2025 and left it in September 2026.</p>`,
+    sources: [
+      ['Amgen history', 'https://www.amgen.com/about/amgen-history'],
+      ['45 years of Amgen (April 2025)', 'https://www.amgen.com/stories/2025/04/45-years-of-amgen'],
+      ['Amgen, 2025 results release, February 3, 2026', ''],
+      ['Teledyne, 2025 annual report (PDF)', 'https://www.teledyne.com/en-us/investors/Documents/2025%20Teledyne%20Annual%20Report.pdf'],
+      ['List of S&amp;P 500 companies (Wikipedia)', 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'],
+    ],
+  },
+  {
+    file: 'tech-jobs-pay-ventura-county.html', crumb: 'Tech pay',
+    title: 'What Tech Jobs Pay in Ventura County',
+    desc: 'Tech jobs in Ventura County paid $132,833 on average in 2024, about twice the $67,707 average for all private jobs. What counts, and why it matters.',
+    lede: 'The average tech job here paid $132,833 in 2024. The average private job paid $67,707.',
+    facts: [['Tech jobs', '$132,833 average yearly pay'], ['All private jobs', '$67,707 average yearly pay'], ['Difference', 'About two to one'], ['Data', 'Federal payroll records for 2024, private employers']],
+    body: `<h2>What counts as a tech job</h2>
+<p>We added up the industries that design and build technology: drug makers, electronics, aerospace, medical devices, software, telecom, data services, engineering, computer systems design and research. The figures cover everyone on the payroll at those companies, from engineers to office staff.</p>
+<p>Amgen is missing from the total. The federal data files its Thousand Oaks campus as a corporate headquarters, so its pay sits in another category.</p>
+<h2>Why it matters here</h2>
+<p>The median home in the county costs $975,000, and 19 percent of households can afford one (California Association of Realtors, second quarter of 2026). A job at the private average leaves most families far short of that.</p>
+<p>Economist Enrico Moretti estimates that each new high-tech job supports about five more local jobs, from teachers to restaurant staff. A startup that hires ten people in Ventura can help many more stay.</p>
+<h2>How we got the numbers</h2>
+<p>The pay figures are our own analysis of the Quarterly Census of Employment and Wages from the U.S. Bureau of Labor Statistics. We divided total 2024 wages by average employment. An average runs higher than what a typical worker earns, because a few large salaries pull it up.</p>`,
+    sources: [
+      ['Quarterly Census of Employment and Wages (U.S. Bureau of Labor Statistics)', 'https://www.bls.gov/cew/'],
+      ['California Association of Realtors, housing affordability, second quarter of 2026', ''],
+      ['Enrico Moretti, The New Geography of Jobs, 2012', ''],
+    ],
+  },
+  {
+    file: 'ventura-county-population-jobs.html', crumb: 'People and jobs',
+    title: 'Why People Are Leaving Ventura County, in Numbers',
+    desc: 'In 2025, 5,027 more people left Ventura County for the rest of the U.S. than moved in, and job growth was zero. What the 2026 forecast says.',
+    lede: 'In 2025, 5,027 more people left the county for other parts of the country than moved in. The number of jobs did not grow.',
+    facts: [['Net moves out', '5,027 in 2025, up 17 percent from 2024'], ['Job growth', '0.0 percent in 2025 (early estimate)'], ['Population', 'About 828,500, below the 2016 peak'], ['Forecast', 'Jobs up 0.3 percent in 2026 and 0.9 percent in 2027']],
+    body: `<h2>People</h2>
+<p>Ventura County&rsquo;s population peaked in 2016 at about 850,000. It is now about 828,500. The gap between people moving out and people moving in from the rest of the country grew from 4,284 in 2024 to 5,027 in 2025. Economists at California Lutheran University expect the population to keep falling in 2026 and 2027.</p>
+<h2>Jobs</h2>
+<p>The county had 340,317 jobs in 2025. Education and health care held 59,908 of them, and without that one sector the county would have had its most jobs back in 2007.</p>
+<h2>Housing</h2>
+<p>The economists point to housing costs and a lack of opportunity. The median home price averaged $940,960 in 2025, and they expect it to pass $1 million in 2028.</p>
+<h2>What could change it</h2>
+<p>Pay has to catch up with housing, and <a href="tech-jobs-pay-ventura-county.html">tech jobs here pay about twice the private average</a>. Startup Ventura runs a free 12-week accelerator so founders can build those companies in Ventura County. The first cohort starts in Spring 2027. See <a href="accelerator.html">how the accelerator works</a>.</p>`,
+    sources: [
+      ['Ventura County Outlook and Forecast, February 2026 (Cal Lutheran Center for Economic Research and Forecasting)', 'https://clucerf.org/forecasts/'],
+      ['Ventura County growth again forecast to be sluggish (Pacific Coast Business Times, February 24, 2026)', 'https://www.pacbiztimes.com/2026/02/24/ventura-county-growth-again-forecast-to-be-sluggish/'],
+    ],
+  },
+];
+COUNTY_POSTS.forEach((p) => page(p.file, {
+  title: p.title, desc: p.desc, ogType: 'article',
+  article: { published: '2026-12-28', author: 'Startup Ventura', section: 'Ventura County' },
+  crumbsTrail: [['Home', 'index.html'], ['Why Ventura County', 'why-ventura-county.html'], [p.crumb, '']],
+  jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: ecoPlain(p.title), description: ecoPlain(p.desc),
+    datePublished: '2026-12-28', dateModified: '2026-12-28',
+    author: { '@type': 'Organization', name: 'Startup Ventura', url: `${SITE}/` },
+    publisher: { '@type': 'Organization', name: 'Startup Ventura', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo-mark.png` } },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}/${p.file}` } },
+  body: pageHead('Ventura County in numbers', p.title, p.lede, true) +
+    `<section class="section" style="padding-top:0"><div class="wrap wrap--narrow"><div class="eco-profile">
+    <dl class="eco-facts">${p.facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    <div class="entry-content">${p.body}
+<h2 id="sources">Sources</h2>
+<ul class="eco-sources">${p.sources.map(([label, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener">${label}</a>` : label}</li>`).join('')}</ul>
+<p class="eco-reviewed">Checked in December 2026. Company names belong to their owners and do not imply sponsorship.</p>
+    </div></div></div></section>
+    <section class="section section--pale"><div class="wrap">${headC('More on the county', 'Ventura County in numbers.')}${countyCarousel(COUNTY_STATS.filter(([f]) => f !== p.file))}</div></section>` +
+    ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
+}));
+
 page('why-ventura-county.html', {
   title: 'Why Ventura County', crumbsTrail: [['Home', 'index.html'], ['Why Ventura County', '']],
   body: pageHead('Why Ventura County', 'We raise and educate great people. Then we lose them.', 'Ventura County\'s affordability problem and its brain drain are one problem. High-growth companies fix both.') +
@@ -2143,7 +2275,7 @@ page('why-ventura-county.html', {
     <div class="stakes__beat"><div class="stakes__index" aria-hidden="true"></div><div><p class="stakes__sub">So we are losing people, and getting older.</p><p class="stakes__text">The population is down <span class="fig">3.6 percent</span> since 2016. In 2025, <span class="fig">5,027</span> more people left than arrived. <span class="stakes__src">Cal Lutheran CERF, 2026</span></p></div></div>
     <div class="stakes__beat"><div class="stakes__index" aria-hidden="true"></div><div><p class="stakes__sub">High-growth companies are the fix.</p><p class="stakes__text">Each new high-tech job supports about <span class="fig">five</span> more local jobs. <span class="stakes__src">Moretti, 2012</span></p></div></div></div></div></section>
     ${filmBand('why', `The commute &middot; ${FILM_COMMUTER.length} video`, '82,461 people leave Ventura County to go to work.', 'That is one in five of the workers who live here, and 66,180 of them work in Los Angeles County. Companies hire where they grow. In 70 seconds: how founders who build here can bring some of those jobs closer to home. <span class="film-band__src">U.S. Census Bureau, American Community Survey, 2016 to 2020, via California EDD</span>', FILM_COMMUTER)}
-    <section class="section"><div class="wrap">${headC('The forecast', 'Cal Lutheran\'s economists see slow growth and more departures.')}<div class="entry-content" style="margin-top:0;max-width:72ch"><p>Health care is the only sector that has added jobs since 2007, and it pays 21 percent below the county average. The people leaving are mostly under 40 with incomes of $50,000 to $150,000; the people arriving are mostly over 65. Housing is the constraint. <span class="stakes__src">Cal Lutheran CERF, February 2026; KCLU</span></p></div><div style="margin-top:28px">${needStrip()}</div></div></section>
+    <section class="section"><div class="wrap">${headC('The forecast', 'Cal Lutheran\'s economists see slow growth and more departures.')}<div class="entry-content" style="margin-top:0;max-width:72ch"><p>Health care is the only sector that has added jobs since 2007, and it pays 21 percent below the county average. The people leaving are mostly under 40 with incomes of $50,000 to $150,000; the people arriving are mostly over 65. Housing is the constraint. <span class="stakes__src">Cal Lutheran CERF, February 2026; KCLU</span></p><p><a class="card__link" href="ventura-county-population-jobs.html">See the numbers on people and jobs</a></p></div></div></section>
     <section class="section section--pale" id="built-here"><div class="wrap">${headC('Built here', 'Companies that grew up in Ventura County.', 'Each started small and grew here. These short videos show how.')}${scaledCards('why-built-here')}<p class="company-row__note">Videos by Startup Ventura. They do not imply sponsorship by the companies.</p></div></section>
     <section class="section"><div class="wrap">${headC('The opportunity', 'We can keep our best people here.')}${eventPhoto('fullRoom', { cls: 'why-photo', sizes: '(max-width:1200px) 92vw, 1048px' })}<figure class="testimonial testimonial--feature"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">Luke and the team are building something from the ground up by bringing together education, capital, entrepreneurs, and government to create the kind of community where founders can actually succeed, where local innovation drives local jobs and we stop losing our best people to other cities.</blockquote><figcaption class="testimonial__attr">Rob Russel</figcaption></figure></div></section>` +
     ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
@@ -2154,7 +2286,7 @@ page('impact.html', {
   title: 'Impact', crumbsTrail: [['Home', 'index.html'], ['Impact', '']],
   body: pageHead('Impact', 'Funding to date, and the outcomes we will report.', 'Funding to date, the outcomes we will publish for every cohort, and a planning model you can adjust.') +
     visionTimeline(A) +
-    `<section class="section section--pale"><div class="wrap">${headC('Traction to date', 'Funding and support so far.')}${statCarousel('Progress so far', PROGRESS_SLIDES)}
+    `<section class="section section--pale"><div class="wrap">${headC('Traction to date', 'Funding and support so far.')}${statGrid(PROGRESS_STATS)}
     <div class="impact-photos">${eventStrip(['listeningCrowd', 'tableTalk', 'closeTalk'])}</div>
     <div class="entry-content" style="margin-top:32px;max-width:72ch"><p>The first Annual Benefit, in November 2025, brought 75 supporters and raised $17,000. A year later more than 100 people came.</p><p>Candid awarded Startup Ventura its 2026 Platinum Seal of Transparency, the highest seal it grants. Programming is free for founders: no tuition and no equity. Contributions pay for the workshop series, the Spring 2027 cohort, and the mentors, events and investor introductions around them.</p></div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${head('What we will report, and when', 'Five numbers for every cohort, once a year.')}<div class="entry-content" style="margin-top:0"><p>Starting with the Spring 2027 cohort, this page will publish actual outcomes: founders served, companies launched in Ventura County, jobs created at graduation and at 12 months, follow-on capital raised, and founders who remain in Ventura County. Reports go to every public and philanthropic partner once a year.</p><p></p></div></div></section>
@@ -2296,13 +2428,13 @@ page('partner-cities-county.html', {
     <ul><li>Founders served, by city of residence or company address.</li><li>Companies launched or incorporated in Ventura County.</li><li>Jobs created at cohort companies, counted at graduation and at 12 months.</li><li>Follow-on capital raised by cohort companies.</li><li>Founders who remain in Ventura County after the program.</li></ul>
     <p>Reports go to each public partner and are posted on the <a href="impact.html">Impact page</a>.</p>
     </div></div></section>
-    <section class="section section--pale"><div class="wrap">${headC('Progress and funding', 'What we have done, and who has funded it.')}${statCarousel('Progress so far', PROGRESS_SLIDES)}<p class="muted center" style="margin-top:24px;max-width:72ch">The 12-week program is designed with national accelerator brands like Plug and Play. Donors and sponsors fund the rest through the <a href="give.html">Founder&rsquo;s Circle</a>.</p></div></section>
+    <section class="section section--pale"><div class="wrap">${headC('Progress and funding', 'What we have done, and who has funded it.')}${statGrid(PROGRESS_STATS)}<p class="muted center" style="margin-top:24px;max-width:72ch">The 12-week program is designed with national accelerator brands like Plug and Play. Donors and sponsors fund the rest through the <a href="give.html">Founder&rsquo;s Circle</a>.</p></div></section>
     <section class="section"><div class="wrap">${headC('Who is already at the table', 'Partners and the board.')}${partnerRow()}<div class="entry-content" style="margin-top:40px;max-width:72ch;margin-inline:auto"><p><strong>Board of directors.</strong> Luke Erickson, Chairman and Executive Director. Brent Stig-Kraus, senior revenue executive and former Chief Revenue Officer of SevenRooms, acquired by DoorDash. Brian Gonzalez, Co-Founder and CTO of Curri, a Y Combinator company backed by Bessemer Venture Partners. Sean Herwaldt, Director at Curri and former Global Supply Manager at SpaceX. <a href="about.html#board">Full bios</a>.</p><p>Startup Ventura is a member of the Ventura Chamber of Commerce, which is also one of our supporting partners.</p></div></div></section>
     <section class="section section--pale"><div class="wrap"><div class="card-grid card-grid--2">
     <div class="card"><div class="card__body"><p class="eyebrow">Governance and transparency</p><h3 class="card__title">A 501(c)(3) public charity, founded 2025.</h3><p class="card__text">EIN 39-2204612. Candid Platinum Seal of Transparency, 2026: our <a href="https://app.candid.org/profile/16385291/startup-ventura-39-2204612" target="_blank" rel="noopener">Candid profile</a> lists the board, programs, and metrics. A board of directors governs the organization. Chairman and Executive Director: Luke Erickson.</p></div></div>
     <div class="card"><div class="card__body"><p class="eyebrow">Why this is low risk</p><h3 class="card__title">No equity, no tuition, and a yearly outcomes report.</h3><p class="card__text">The program format is a 12-week accelerator designed with national accelerator brands like Plug and Play. Startup Ventura takes no equity in any company and charges founders nothing. We report outcomes to every public partner once a year. The board has operating experience at SevenRooms, Curri, and SpaceX.</p></div></div>
     </div></div></section>
-    <section class="section"><div class="wrap">${headC('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}${statCarousel('Ventura County in numbers', COUNTY_SLIDES)}<div class="entry-content" style="margin-top:36px;max-width:72ch"><p><strong>Regional assets.</strong> The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p><p><a class="card__link" href="why-ventura-county.html">Read the full case for Ventura County</a></p></div></div></section>
+    <section class="section"><div class="wrap">${headC('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}${countyCarousel()}<div class="entry-content" style="margin-top:36px;max-width:72ch"><p><strong>Regional assets.</strong> The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p><p><a class="card__link" href="why-ventura-county.html">Read the full case for Ventura County</a></p></div></div></section>
     <section class="section section--pale" id="session"><div class="wrap wrap--narrow">${head('Talk to the person who runs it', 'Request a working session.', 'Luke Erickson, Chairman and Executive Director: <a href="mailto:luke@startupventura.com">luke@startupventura.com</a>. General inquiries: <a href="mailto:info@startupventura.com">info@startupventura.com</a>. <a href="' + A + '/docs/startup-ventura-brief-cities-county.pdf" download>Download the one-page brief (PDF)</a>.')}${form('partner-government', 'Request a working session', true, true, { phone: true, twoCol: true, interestLabel: 'What you need', interest: ['Staff report brief', 'Council or Board presentation', 'Partnership terms', 'A workshop in our city', 'Other'], msgLabel: 'Anything we should know', msgOptional: true })}</div></section>` +
     bandWith(ctaBand('Keep the founders, the jobs, and the tax base local.', 'session', { note: 'Progress figures current as of December 2026. Grant applications shown here are listed as applied for until an award is announced.', eyebrow: 'Next step', photo: 'phoneUp' }), `<a class="btn btn--light btn--lg" href="#session" data-cta="session" data-cta-location="band">Request a working session</a><a class="btn btn--ghost" href="${A}/docs/startup-ventura-brief-cities-county.pdf" data-cta="brief" data-cta-location="band">Download the one-page brief</a>`),
 });
@@ -2312,7 +2444,7 @@ page('partner-foundations.html', {
   title: 'For Foundations & Corporate Giving', crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['For Foundations', '']],
   body: `<section class="section section--head-photo"><figure class="page-head-photo">${eventImg('speakerA', { sizes: '(max-width:860px) 84vw, 52vw', eager: true })}<figcaption>${EVENT_CAPTION}</figcaption></figure><div class="wrap"><header class="page-head"><p class="eyebrow eyebrow--flag">For foundations &amp; corporate giving</p><h1 class="display">Fund the Spring 2027 cohort, and put your name on it.</h1><p class="lede">A grant or sponsorship pays for the Spring 2027 cohort. We report five outcomes to every funder once a year: founders served, companies launched, jobs, follow-on capital and founders who stay.</p><div style="margin-top:24px">${candidSeal()}</div></header></div></section>
     ${filmBand('foundations', `Our approach &middot; ${FILM.length} video`, 'See the program your grant pays for.', 'In 69 seconds: we select a few founders committed to building here, and give each company the help it needs to grow and hire in Ventura County.')}
-    <section class="section section--pale"><div class="wrap">${headC('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}<div style="margin-top:32px">${proofStrip()}</div></div></section>
+    <section class="section section--pale"><div class="wrap">${headC('Proof this county can do it', 'Ventura County has built global companies before.')}${companyRow()}${countyCarousel(PROOF_STATS)}</div></section>
     <section class="section"><div class="wrap">${headC('Sponsorship levels', 'The Founder\'s Circle, built for partners.')}${tierGrid()}</div></section>
     <section class="section section--pale"><div class="wrap wrap--narrow">${head('Become a sponsor', 'Start the conversation.')}<div id="sponsor-form" style="scroll-margin-top:110px">${form('partner-foundations', 'Ask about sponsorship', true)}</div></div></section>` +
     bandWith(ctaBand('Put your name behind the inaugural cohort.', 'partner', { photo: 'phoneUp' }), `${give('band', 'btn--lg')}<a class="btn btn--ghost" href="#sponsor-form" data-cta="sponsor" data-cta-location="band">Ask about sponsorship</a>`),
@@ -3208,7 +3340,7 @@ page('soft-landing.html', {
     <p>Startup Ventura is a 501(c)(3) nonprofit. It takes no equity and charges founders nothing. It does not provide legal, immigration, or tax advice and does not sponsor visas; we point you to the professionals who do.</p>
     </div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${head('Who it is for', 'Founders, and the organizations behind them.')}<div class="entry-content" style="margin-top:0"><p><strong>Founders</strong> incorporated outside the United States who are exploring a California presence, from a first customer visit to a U.S. entity.</p><p><strong>Partner organizations</strong> abroad, including accelerators, universities, and economic development agencies, that want a Southern California partner for their founders.</p></div></div></section>
-    <section class="section section--pale"><div class="wrap">${headC('Why Ventura County', 'Southern California, on the coast northwest of Los Angeles.')}<div style="margin-top:24px">${proofStrip()}</div><div class="entry-content" style="margin-top:36px;max-width:72ch"><p>The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p></div></div></section>
+    <section class="section section--pale"><div class="wrap">${headC('Why Ventura County', 'Southern California, on the coast northwest of Los Angeles.')}${countyCarousel(PROOF_STATS)}<div class="entry-content" style="margin-top:36px;max-width:72ch"><p>The Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (Naval Base Ventura County, navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Amgen&rsquo;s global headquarters is in Thousand Oaks. Office asking rents average $2.71 per square foot per month in Ventura County against $3.42 in Los Angeles County, about 21 percent lower (NAI Capital, Q4 2025).</p></div></div></section>
     <section class="section" id="inquire"><div class="wrap wrap--narrow">${head('Start the conversation', 'Tell us where you are coming from and what you need.', 'We reply within a few days. Partnerships: <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.')}${form('soft-landing', 'Send inquiry', true, true, { phone: true, twoCol: true, interestLabel: 'I am', interest: ['A founder exploring a U.S. base', 'An accelerator or startup program', 'A university or research institution', 'An economic development agency', 'Other'], msgLabel: 'Where are you based, and what would a soft landing need to include?' })}</div></section>` +
     bandWith(ctaBand('Tell us what you need to land here.', 'partner', { note: 'We reply within a few days.', eyebrow: 'Next step', photo: 'phoneUp' }), '<a class="btn btn--light btn--lg" href="#inquire" data-cta="soft-landing" data-cta-location="band">Start the conversation</a>'),
 });
@@ -3427,6 +3559,7 @@ Startup Ventura was founded in 2025 by Luke Erickson, who serves as Executive Di
 - [Ventura County Startup Ecosystem Guide](${SITE}/ecosystem): verified directory of accelerators, capital, education, government, coworking, and communities
 - [The HIVE Autonomous Innovation Center](${SITE}/hive-ventura-county): profile of the County of Ventura center at Camarillo Airport and the Area 805 flight test range
 - [805 Startups, now Startmada](${SITE}/805-startups): profile of the founder community, its VIP Lunch, Meetup groups and membership
+${COUNTY_POSTS.map((p) => `- [${ecoPlain(p.title)}](${SITE}/${p.file}): ${ecoPlain(p.desc)}`).join('\n')}
 - [Impact](${SITE}/impact): traction and where donations go
 - [Give](${SITE}/give): donate to fund the cohort (tax-deductible)
 - [Partner](${SITE}/partner): sponsorship and public/foundation partnership

@@ -312,17 +312,17 @@
 	})();
 
 	/* ---------------------------------------------------------------------
-	 * 11. Testimonials and stat carousels: prev/next + dots over the scroll-snap row.
+	 * 11. Testimonials carousel: prev/next + dots over the scroll-snap row.
 	 * No autoplay (motion + a11y); without JS the row is natively swipeable.
 	 * ------------------------------------------------------------------- */
 	(function testimonialCarousel() {
-		$$('.testimonials, .stat-car').forEach(function (track) {
-			var slides = $$('.testimonial, .stat-car__slide', track);
-			var item = track.getAttribute('data-carousel-item') || 'testimonial';
+		$$('.testimonials').forEach(function (track) {
+			var slides = $$('.testimonial', track);
+			var item = 'testimonial';
 			if (slides.length < 2) { return; }
 			track.setAttribute('role', 'region');
 			track.setAttribute('aria-roledescription', 'carousel');
-			track.setAttribute('aria-label', track.getAttribute('data-carousel-label') || 'Testimonials');
+			track.setAttribute('aria-label', 'Testimonials');
 			track.setAttribute('tabindex', '0');
 
 			var nav = document.createElement('div');
@@ -383,6 +383,43 @@
 			track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(paint, 80); }, { passive: true });
 			paint();
 			track.classList.add('is-ready');
+		});
+	})();
+
+	/* ---------------------------------------------------------------------
+	 * 11b. Stat carousel: arrows for the row of linked figures. They move one figure at a time
+	 * and hide when every figure fits. No autoplay; without JS the row swipes.
+	 * ------------------------------------------------------------------- */
+	(function statCarousel() {
+		$$('.stat-car').forEach(function (track) {
+			var slides = $$('.stat-car__slide', track);
+			if (slides.length < 2) { return; }
+			var nav = document.createElement('div');
+			nav.className = 'carousel-nav';
+			function arrow(label, glyph, dir) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.className = 'carousel-nav__btn';
+				b.setAttribute('aria-label', label);
+				b.innerHTML = glyph;
+				b.addEventListener('click', function () {
+					track.scrollBy({ left: dir * (slides[1].offsetLeft - slides[0].offsetLeft), behavior: reduce ? 'auto' : 'smooth' });
+				});
+				nav.appendChild(b);
+				return b;
+			}
+			var prev = arrow('Previous figure', '&larr;', -1);
+			var next = arrow('Next figure', '&rarr;', 1);
+			track.insertAdjacentElement('afterend', nav);
+			function paint() {
+				var max = track.scrollWidth - track.clientWidth;
+				nav.style.display = max <= 2 ? 'none' : '';
+				prev.disabled = track.scrollLeft <= 2;
+				next.disabled = track.scrollLeft >= max - 2;
+			}
+			var t = null;
+			track.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(paint, 80); }, { passive: true });
+			window.addEventListener('resize', paint);
+			paint();
 		});
 	})();
 
