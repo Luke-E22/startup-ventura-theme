@@ -1357,9 +1357,11 @@
  * a click outside the frame, and focus goes back to the link. It locks
  * scrolling on <body> the way the other dialogs do, which also holds the
  * hero carousel (section 19). Without JavaScript the link opens the file.
+ * A [data-film-youtube] link (home page companies, /why-ventura-county) works
+ * the same way with an upright YouTube player, made on the press.
  * ------------------------------------------------------------------- */
 (function film() {
-	var links = [].slice.call(document.querySelectorAll('[data-film]'));
+	var links = [].slice.call(document.querySelectorAll('[data-film], [data-film-youtube]'));
 	if (!links.length) { return; }
 	var box = null, video = null, closeBtn = null, last = null, wasOverflow = '';
 
@@ -1375,7 +1377,7 @@
 		document.removeEventListener('keydown', onKey);
 		document.removeEventListener('focusin', onFocus);
 		// Emptying the source stops the download as well as the sound.
-		try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+		try { if (video.pause) { video.pause(); } video.removeAttribute('src'); if (video.load) { video.load(); } } catch (e) {}
 		if (box.parentNode) { box.parentNode.removeChild(box); }
 		box = video = closeBtn = null;
 		document.body.style.overflow = wasOverflow;
@@ -1391,8 +1393,16 @@
 		box.setAttribute('aria-label', link.getAttribute('data-film-title') || 'Video');
 		var frame = document.createElement('div');
 		frame.className = 'film-modal__frame';
-		video = document.createElement('video');
+		var yt = link.getAttribute('data-film-youtube');
+		video = document.createElement(yt ? 'iframe' : 'video');
 		video.className = 'film-modal__video';
+		if (yt) {
+			box.className += ' film-modal--tall';
+			video.title = link.getAttribute('data-film-title') || 'Video';
+			video.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+			video.setAttribute('allowfullscreen', '');
+			video.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+		}
 		video.controls = true;
 		video.autoplay = true;
 		video.preload = 'auto';
@@ -1401,11 +1411,11 @@
 		// A phone held upright gets the vertical cut where the link names one: it fills the
 		// screen, where the wide video would be a strip across the middle.
 		var tall = link.getAttribute('data-film-tall');
-		var upright = !!tall && !!window.matchMedia && window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
+		var upright = !yt && !!tall && !!window.matchMedia && window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
 		if (upright) { box.className += ' film-modal--tall'; }
 		var poster = upright ? link.getAttribute('data-film-tall-poster') : link.getAttribute('data-film-poster');
 		if (poster) { video.poster = poster; }
-		video.src = upright ? tall : link.getAttribute('data-film');
+		video.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1' : (upright ? tall : link.getAttribute('data-film'));
 		closeBtn = document.createElement('button');
 		closeBtn.type = 'button';
 		closeBtn.className = 'film-modal__close';
@@ -1424,14 +1434,14 @@
 		void box.offsetWidth;
 		box.classList.add('is-open');
 		try { video.focus(); } catch (e) {}
-		var p = video.play();
+		var p = video.play && video.play();
 		if (p && p.catch) { p.catch(function () {}); }
 	}
 	links.forEach(function (link) {
 		link.addEventListener('click', function (e) {
 			// A modified click (new tab, download) keeps the plain link.
 			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
-			if (!document.createElement('video').canPlayType) { return; }
+			if (!link.hasAttribute('data-film-youtube') && !document.createElement('video').canPlayType) { return; }
 			e.preventDefault();
 			open(link);
 		});
