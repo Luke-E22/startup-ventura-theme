@@ -168,15 +168,6 @@ p.center{margin-inline:auto}
 .section-head--light .section-head__title{color:#fff}
 .section-head--light .section-head__intro{color:#cfe0ea}
 
-/* On a wide window the flag and its label sit in a column of their own, under a thin rule, and the
-   heading starts beside them. */
-@media (min-width:900px){
-  .section-head:has(> .eyebrow--flag){display:grid;grid-template-columns:minmax(200px,1fr) 3.2fr;column-gap:32px;border-top:1px solid color-mix(in srgb,var(--blue) 30%,transparent);padding-top:22px;text-align:left}
-  .section-head > .eyebrow--flag{grid-column:1;grid-row:1;align-self:start;justify-content:flex-start;margin:0;padding-top:10px}
-  .section-head:has(> .eyebrow--flag) > :not(.eyebrow--flag){grid-column:2}
-  .section-head--center:has(> .eyebrow--flag) .section-head__intro{margin-inline:0}
-}
-
 /* ---------- site header / nav ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--header-h);display:flex;align-items:center;background:var(--paper);border-bottom:1px solid var(--line);transition:background .25s,border-color .25s,box-shadow .25s}
 /* YC-style: the nav clusters tightly around the centered mark; Give pinned right.
@@ -693,7 +684,6 @@ picture{display:contents}
 .partner-group + .partner-group{margin-top:40px}
 .partner-group__label{text-align:center;margin:0 0 20px}
 .partner-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(28px,5vw,64px)}
-@media (min-width:900px){.partner-group__label{text-align:left}.partner-row{justify-content:flex-start}}
 .partner{flex:0 0 160px;max-width:160px}
 .partner img{height:64px;width:100%;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .25s,opacity .25s}
 .partner:hover img{filter:grayscale(0);opacity:1}
