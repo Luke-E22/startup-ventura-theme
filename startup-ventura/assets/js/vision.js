@@ -30,11 +30,12 @@
       var t = polar(cx, cy, R + 24, n[1]);
       o += label(t[0], t[1] + (n[1] === 90 ? 8 : n[1] === -90 ? 0 : 4), n[0], .9 + i * .1, n[1] === -90 || n[1] === 90 ? 'middle' : (t[0] > cx ? 'start' : 'end'));
     });
-    // the white Startup Ventura mark at the center, glowing
-    o += '<defs><radialGradient id="vz-halo"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#CFE6F4" stop-opacity=".2"/><stop offset="1" stop-color="#78B4D8" stop-opacity="0"/></radialGradient>' +
-      '<filter id="vz-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-    o += '<g class="fade"' + D(1.3) + '><circle class="halo" cx="' + cx + '" cy="' + cy + '" r="74" fill="url(#vz-halo)"/></g>';
-    o += '<g class="pop"' + D(1.2) + '><image href="' + root.dataset.logo + '" x="' + (cx - 29) + '" y="' + (cy - 23.1) + '" width="58" height="46.3" filter="url(#vz-glow)"/></g>';
+    // the white Startup Ventura mark at the center, glowing on a blue disc so it shows on the light page
+    o += '<defs><radialGradient id="vz-halo"><stop offset=".45" stop-color="#78B4D8" stop-opacity=".6"/><stop offset=".72" stop-color="#78B4D8" stop-opacity=".2"/><stop offset="1" stop-color="#78B4D8" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="vz-disc"><stop offset="0" stop-color="#5E97C6"/><stop offset=".55" stop-color="#30609C"/><stop offset="1" stop-color="#243C48"/></radialGradient>' +
+      '<filter id="vz-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    o += '<g class="fade"' + D(1.3) + '><circle class="halo" cx="' + cx + '" cy="' + cy + '" r="78" fill="url(#vz-halo)"/></g>';
+    o += '<g class="pop"' + D(1.2) + '><circle cx="' + cx + '" cy="' + cy + '" r="43" fill="url(#vz-disc)"/><image href="' + root.dataset.logo + '" x="' + (cx - 25) + '" y="' + (cy - 19.9) + '" width="50" height="39.9" filter="url(#vz-glow)"/></g>';
     return svg(o);
   }
 

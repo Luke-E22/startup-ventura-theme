@@ -165,6 +165,7 @@ p.center{margin-inline:auto}
 .section-head__title{margin-top:6px}
 .section-head__intro{margin-top:16px}
 .section-head--center .section-head__intro{margin-inline:auto}
+.section-head--center ~ .lede{text-align:center;margin-inline:auto}
 .section-head--light .section-head__title{color:#fff}
 .section-head--light .section-head__intro{color:#cfe0ea}
 
@@ -512,7 +513,7 @@ canvas.hero-bg-img{display:block}
 .faq__a{padding:0 24px 20px;font-size:15.5px;line-height:1.6;color:var(--muted)}
 
 /* Board of Advisors (unlisted): clean cards; initials monogram until photos exist. */
-.advisor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.advisor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,316px));justify-content:center;gap:22px}
 .advisor-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:32px 26px;text-align:center}
 .advisor-mono{width:84px;height:84px;margin:0 auto 16px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:var(--sky-pale);color:var(--blue);font-family:var(--font-display);font-weight:800;font-size:1.5rem;letter-spacing:.02em}
 .advisor-card__media{width:96px;height:96px;margin:0 auto 16px;border-radius:999px;overflow:hidden;background:var(--sky-pale)}

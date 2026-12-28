@@ -50,13 +50,13 @@ const roundsTable = `<table class="vz-table"><caption>US startups by funding rou
 
 const arrow = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
-export const visionTimeline = (A) => `<link rel="stylesheet" href="${A}/css/vision.css?v=1">
+export const visionTimeline = (A) => `<link rel="stylesheet" href="${A}/css/vision.css?v=2">
 <section class="vz" id="vision" aria-labelledby="vz-title" aria-roledescription="carousel" data-logo="${A}/img/logo-mark-white.png" data-rounds='${JSON.stringify(ROUNDS.map(({ short, revenue, revenueText, raise, team }) => [short, revenue, revenueText, raise, team]))}'>
   <script>document.getElementById('vision').classList.add('is-live')</script>
-  <div class="vz-top"><h2 class="vz-kicker" id="vz-title">Our vision</h2><span class="vz-count" aria-hidden="true"><b data-vz-count>01</b> / 0${STEPS.length}</span></div>
+  <div class="vz-top"><h2 class="eyebrow eyebrow--flag vz-kicker" id="vz-title">Our vision</h2><span class="vz-count" aria-hidden="true"><b data-vz-count>01</b> / 0${STEPS.length}</span></div>
   <div class="vz-deck" aria-live="polite">
 ${STEPS.map((s, i) => `    <div class="vz-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${STEPS.length}">
-      <div class="vz-copy"><p class="vz-step">Step ${i + 1} &middot; ${s.tag}</p><h3 class="vz-h">${s.h}</h3><p class="vz-p">${s.p}</p>${s.art === 'growth' ? roundsTable : ''}${s.note ? `<p class="vz-note">${s.note}</p>` : ''}${i === STEPS.length - 1 ? '<button type="button" class="vz-again" data-go="0">See it again</button>' : ''}</div>
+      <div class="vz-copy"><p class="vz-step">Step ${i + 1} &middot; ${s.tag}</p><h3 class="vz-h">${s.h.replace(/\.$/, '<span class="stop">.</span>')}</h3><p class="vz-p">${s.p}</p>${s.art === 'growth' ? roundsTable : ''}${s.note ? `<p class="vz-note">${s.note}</p>` : ''}${i === STEPS.length - 1 ? '<button type="button" class="vz-again" data-go="0">See it again</button>' : ''}</div>
       <div class="vz-art" data-art="${s.art}" aria-hidden="true"></div>
     </div>`).join('\n')}
   </div>
@@ -66,4 +66,4 @@ ${STEPS.map((s, i) => `    <div class="vz-slide" role="group" aria-roledescripti
     <button class="vz-arrow" type="button" data-vz-next aria-label="Next step">${arrow('M5 12h14M13 6l6 6-6 6')}</button>
   </div>
 </section>
-<script src="${A}/js/vision.js?v=2" onerror="document.getElementById('vision').classList.remove('is-live')"></script>`;
+<script src="${A}/js/vision.js?v=3" onerror="document.getElementById('vision').classList.remove('is-live')"></script>`;
