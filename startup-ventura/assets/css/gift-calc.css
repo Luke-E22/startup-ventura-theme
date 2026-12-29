@@ -73,10 +73,9 @@
 
 @media (max-width:560px){
   .gcalc{border-radius:18px}
-  .gcalc__amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .gcalc__amts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .gcalc__amt{padding:0 4px;font-size:15px}
-  .gcalc__other{padding:0 10px}
-  .gcalc__other>span[aria-hidden]{display:none}
+  .gcalc__other{grid-column:1/-1;padding:0 16px}
   .gcalc__other input{width:100%}
   .gcalc__btn{width:100%}
   .gcalc__bar li{border-radius:5px}

@@ -38,7 +38,8 @@
 		} else {
 			var whole = Math.max(1, Math.floor(places + 0.02));
 			var extra = half((places - whole) * weeksIn);
-			short = (whole === 1 ? 'One founder team&rsquo;s' : whole.toLocaleString('en-US') + ' founder teams&rsquo;') + ' full ' + weeksIn + ' weeks';
+			short = (whole === 1 ? 'One founder team&rsquo;s' : whole.toLocaleString('en-US') + ' founder teams&rsquo;') + ' full ' + weeksIn + ' weeks' +
+				(extra >= 1 ? ', and ' + weeksText(extra) + ' for another' : '');
 			lead = '<b>' + money(amount) + '</b> pays for <b>' + (whole === 1 ? 'one founder team&rsquo;s' : whole.toLocaleString('en-US') + ' founder teams&rsquo;') + ' full ' + weeksIn + ' weeks</b>' +
 				(extra >= 1 ? ', and ' + weeksText(extra) + ' for another' : '') + '.';
 		}

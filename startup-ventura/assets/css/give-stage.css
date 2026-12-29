@@ -121,18 +121,8 @@ a{color:inherit}
 .gs-level{display:flex;flex-direction:column;padding:24px 22px 18px;border:1px solid var(--line);border-radius:22px;background:var(--raise)}
 /* What a level's amount covers, in the calculator's words. */
 .gs-covers{margin:-8px 0 16px;font-size:15px;line-height:1.4;color:var(--strong)}
-/* Levels under $1,000: one quiet row under the Founder's Circle. */
-.gs-friends{margin:22px 0 0;padding:22px 22px 8px;border:1px solid var(--line);border-radius:22px;background:var(--raise)}
-.gs-friends h3{margin:0;font:800 20px/1.2 var(--display);color:var(--strong)}
-.gs-friends>p{margin:6px 0 0;font-size:16px;line-height:1.5}
-.gs-friends>p a{color:var(--strong);text-decoration-color:var(--line-sky);text-underline-offset:3px}
-.gs-friends ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
-.gs-friends li{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
-.gs-friends li b{font:800 18px/1.2 var(--display);color:var(--strong)}
-.gs-friends__amt{justify-self:end;font:900 24px/1 var(--display);letter-spacing:-.03em;color:var(--sky)}
-.gs-friends .gs-covers{grid-column:1/-1;margin:0;color:inherit}
-.gs-friends .gs-link{grid-column:1/-1;justify-self:start;margin-top:4px}
-@media (max-width:900px){.gs-friends ul{grid-template-columns:minmax(0,1fr)}}
+/* Six levels: three to a row. */
+.gs-levels{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gs-level--top{border-color:var(--line-sky);background:var(--raise-2)}
 .gs-level h3{margin:0;font:800 20px/1.2 var(--display);color:var(--strong)}
 .gs-amount{margin:4px 0 16px;font:900 38px/1 var(--display);letter-spacing:-.035em;color:var(--sky)}
