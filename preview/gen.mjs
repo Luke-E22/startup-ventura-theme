@@ -764,7 +764,7 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/main.js?v=59"></script>
+<script src="${A}/js/main.js?v=60"></script>
 </body></html>`);
     return;
   }
@@ -778,7 +778,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=112">
+<link rel="stylesheet" href="${A}/css/main.css?v=113">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -789,7 +789,7 @@ ${coralPeriods(newsletter)}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=59"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=60"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -802,7 +802,10 @@ const tiers = [
   ['Visionary', '$10,000', false, ['Everything in Principal, plus:', 'Logo on Demo Day signage', 'Reserved seating and recognition at the annual benefit', 'Quarterly program updates', 'Invitation to the founder and mentor mixer']],
   ['Legacy', '$25,000+', true, ['Everything in Visionary, plus:', 'Presenting recognition for the inaugural Spring 2027 cohort', 'Premier logo placement on the homepage and donor wall', 'A recognition moment and reserved table at the annual benefit', 'A private dinner with the founder cohort and board', 'Reserved seats at Demo Day']],
 ];
-const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level', true)}${+a.replace(/[$,+]/g, '') <= STRIPE_MAX ? `<a class="tier__card" href="${STRIPE_GIVE}" target="_blank" rel="noopener" data-cta="give" data-cta-location="tier-${n.toLowerCase()}-card">Give ${a} by card</a>` : ''}</div></article>`).join('')}</div><p class="tier-note"><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. The card link opens our Stripe donation page, where you type the amount.</p><p class="tier-note tier-note--fees"><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>`;
+// Legacy has no form button, as on /give: $25,000 is above the limits of both Zeffy and Stripe
+// (Luke, 2026-12-29: "if someone hits give at 25k level they are taken to zeffy but zeffy cant
+// recieve that size"). Its button opens an email to Luke.
+const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) => `<article class="tier${legacy ? ' tier--legacy' : ''}">${legacy ? '<span class="tier__ribbon">Presents the inaugural cohort</span>' : ''}<h3 class="tier__name">${n}</h3><p class="tier__price">${a}</p><ul class="tier__list">${bs.map(b => `<li class="${b.startsWith('Everything') ? 'tier__incl' : ''}">${b}</li>`).join('')}</ul><div class="tier__cta">${legacy ? `<a class="btn btn--give btn--full" href="mailto:luke@startupventura.com?subject=${encodeURIComponent(`${n} gift to Startup Ventura`)}" data-cta="partner" data-cta-location="tier-${n.toLowerCase()}-talk">Talk with Luke</a>` : `${give('tier-' + n.toLowerCase(), 'btn--full', '', 'Give at this level', true)}<a class="tier__card" href="${STRIPE_GIVE}" target="_blank" rel="noopener" data-cta="give" data-cta-location="tier-${n.toLowerCase()}-card">Give ${a} by card</a>`}</div></article>`).join('')}</div><p class="tier-note"><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. The card link opens our Stripe donation page, where you type the amount.</p><p class="tier-note"><strong>Giving $25,000 or more?</strong> That is above what Zeffy and Stripe take online, so the Legacy button opens an email to Luke Erickson, Executive Director, who will set up the gift with you.</p><p class="tier-note tier-note--fees"><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>`;
 
 // Luke's bio was two sentences until 2026-12-14. Every fact in the longer one already appears on
 // lukeerickson.html and in the July 1, 2026 announcement on this site; nothing new is claimed.
@@ -819,12 +822,16 @@ const board = [
   { n: 'Sean Herwaldt', videos: ['Starlink'], r: 'Board Member, Director at Curri, former Global Supply Manager at SpaceX', p: 'team/sean-herwaldt.jpg', pos: 'center 40%', zoom: 1.4, li: 'https://www.linkedin.com/in/seanherwaldt/',
     bio: `Sean Herwaldt is a Director at Curri, the Series B last-mile logistics company, where he leads delivery operations. He started his career at SpaceX, which shaped how he works: first principles, no assumptions, move fast, and never confuse activity with progress. He then joined the longevity company NOVOS to build its operations from scratch, spending four years standing up a supply chain with no playbook, launching products from concept to shelf, rebuilding a customer-experience team with AI that made the team better rather than redundant, and writing his own tools when spreadsheets were no longer enough. Sean is drawn to the craft of taking an idea to something real, then making it repeatable and ready to scale, and he cares as much about the people doing the work as the work itself.` },
 ];
-// On the About page the full bio shows by default (open); the home teaser keeps it collapsed.
 // Videos on a board member's card (added 2026-12-29, Luke: "add the videos of our board members
 // under their board section"). `videos` on a board entry names rows of SCALED_ALL: the companies
 // that person founded or worked at. A video shows only once its row has a YouTube id.
 const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.find((v) => v[0] === n)).filter(Boolean); return vs.length ? `<ul class="board-card__videos">${vs.map((v) => `<li><a class="board-video" ${scaledLink(v, 'board')}><span class="board-video__pic"><img src="${A}/img/scaled/${v[2]}-360.webp" width="360" height="450" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="board-video__text"><b>How ${v[0]} scaled</b><small>Video, ${v[4]}</small></span></a></li>`).join('')}</ul>` : ''; };
-const boardGrid = (openBios = false, shown = board.filter(b => !b.archived)) => `<div class="board-grid${openBios ? ' board-grid--wide' : ''}" style="--board-cols:${shown.length}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 720, alt: b.n, sizes: '(max-width:620px) 92vw, (max-width:1024px) 45vw, 240px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><details class="board-card__details"${openBios ? ' open' : ''}><summary>${openBios ? 'Bio' : 'Read bio'}</summary><p class="board-card__bio">${b.bio}</p></details>${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
+// Layout since 2026-12-29 (Luke: "profile photo with text to the side instead of the drop down"):
+// a round profile photo with the name, role and bio beside it, and no "Read bio" toggle or popup.
+// full = true (About): one column, the whole bio. full = false (home): two columns, the bio's first
+// sentence and a link to the full bios on About.
+const boardLead = (bio) => bio.split(/(?<=\.)\s+/)[0];
+const boardGrid = (full = false, shown = board.filter(b => !b.archived)) => `<div class="board-grid${full ? ' board-grid--full' : ''}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 600, alt: b.n, sizes: '(max-width:620px) 96px, 168px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><p class="board-card__bio">${full ? b.bio : boardLead(b.bio)}</p>${full ? '' : `<p class="board-card__more"><a class="card__link" href="about.html#board" aria-label="Full bio of ${b.n}">Full bio</a></p>`}${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
 
 // Testimonials (mirror sv_testimonials(), verbatim) + partner logos (mirror sv_partners()).
 const testimonials = [
@@ -950,14 +957,17 @@ const statGrid = (stats) => `<ul class="stat-grid">${stats.map(([e, n, l]) => `<
 // (2026-12-28, in place of the rows of stat boxes). main.js section 11b adds the arrows; without
 // JavaScript the row swipes. Row: [post file, eyebrow, number, label]. The Trade Desk left the S&P 500
 // on 2026-09-21, so its figure is a past peak. Re-check index membership before each cohort cycle.
+// Luke, 2026-12-29: "make tech pay either further up on the partner page on the carosel, or make all 4
+// visable, if we keep carosel we need more than 4". Both are done: Tech pay is second, and a row of
+// four or fewer shows every figure at once (stat-car--all, no arrows). Five or more stay a carousel.
 const COUNTY_STATS = [
   ['the-trade-desk-ventura.html', 'The Trade Desk', '$40B+', 'Peak market value of an ad technology company founded in Ventura.'],
+  ['tech-jobs-pay-ventura-county.html', 'Tech pay', '$132,833', 'Average yearly pay in local tech jobs, about twice the private average.'],
   ['curri-ventura.html', 'Curri', '$42M', 'Series B raised by a Ventura delivery startup in 2023.'],
   ['sp-500-companies-ventura-county.html', 'S&amp;P 500', '2', 'Companies with headquarters here: Amgen and Teledyne.'],
-  ['tech-jobs-pay-ventura-county.html', 'Tech pay', '$132,833', 'Average yearly pay in local tech jobs, about twice the private average.'],
   ['ventura-county-population-jobs.html', 'People leaving', '5,027', 'More people moved away than moved in from the rest of the U.S. in 2025.'],
 ];
-const countyCarousel = (stats = COUNTY_STATS) => `<div class="stat-car" role="region" aria-label="Ventura County in numbers" tabindex="0">${stats.map(([f, e, n, l]) => `<a class="stat-car__slide" href="${f}"><span class="stat-fig__eyebrow">${e}</span><span class="stat-fig__num">${n}</span><span class="stat-fig__label">${l}</span><span class="stat-car__more">Read the story &rarr;</span></a>`).join('')}</div>`;
+const countyCarousel = (stats = COUNTY_STATS) => `<div class="stat-car${stats.length <= 4 ? ' stat-car--all' : ''}" role="region" aria-label="Ventura County in numbers"${stats.length <= 4 ? '' : ' tabindex="0"'}>${stats.map(([f, e, n, l]) => `<a class="stat-car__slide" href="${f}"><span class="stat-fig__eyebrow">${e}</span><span class="stat-fig__num">${n}</span><span class="stat-fig__label">${l}</span><span class="stat-car__more">Read the story &rarr;</span></a>`).join('')}</div>`;
 // The proof on its own, without the people leaving: foundations and soft landing.
 const PROOF_STATS = COUNTY_STATS.slice(0, 4);
 const statBand = () => `<section class="section stat-band">${waveFull}<div class="wrap" style="position:relative;z-index:2"><div class="stat-band__grid"><div class="stat"><div class="stat__num" data-count="75">75</div><div class="stat__label">Attended the first annual benefit</div></div><div class="stat"><div class="stat__num" data-count="17" data-prefix="$" data-suffix="K">$17<span class="unit">K</span></div><div class="stat__label">Raised in one night</div></div><div class="stat"><div class="stat__num" data-count="5">5</div><div class="stat__label">Keynote speakers</div></div></div></div></section>`;
@@ -1181,6 +1191,37 @@ const NIGHT = 'Annual Benefit, December 9, 2026. Photo: Startup Ventura';
 const entryPhoto = (key, caption = NIGHT) => `<figure class="entry-figure entry-figure--wide">${eventImg(key, { sizes: '(max-width:780px) 92vw, 720px' })}<figcaption>${caption}</figcaption></figure>`;
 const newsPosts = [
   {
+    // Mentor applications announcement (Luke, 2026-12-29: "add an announcment to the website for
+    // mentor applications being opened optimize the new article for seo"). Every fact here is already
+    // on /mentor or in the posts below: opened December 9 at the Annual Benefit, runs in the member
+    // portal, four ways to help, unpaid, in person or remote. No closing date is stated because none
+    // has been set. The photo is from the benefit, and its caption says so. The last paragraph takes
+    // the founder dates from AP, so it reads correctly before and after January 11.
+    file: 'news-mentor-applications-ventura-county.html', crumb: 'Mentor applications',
+    title: 'Mentor Applications Are Open for the First Startup Ventura Cohort',
+    seoTitle: 'Become a Startup Mentor in Ventura County',
+    seoDesc: 'Startup Ventura is taking mentor applications for its Spring 2027 accelerator cohort. Volunteer an hour or more, in Ventura County or remotely.',
+    subhead: 'Volunteer an hour or more with the founders in our Spring 2027 accelerator, in person in Ventura County or remotely',
+    date: 'December 29, 2026', published: '2026-12-29T14:30:00-08:00', img: `${A}/img/news/mentor-applications-open.jpg`,
+    alt: 'A guest makes a point with a hand gesture while two others listen at the 2026 Annual Benefit',
+    excerpt: 'Startup Ventura is taking applications from mentors for its first accelerator cohort, which starts in Spring 2027. Mentors volunteer in person in Ventura County or remotely.',
+    noHero: true, figure: entryPhoto('handTalk'), bandPhoto: 'phoneUp',
+    paras: [
+      `Startup Ventura is taking applications from mentors for its first accelerator cohort, which starts in Spring 2027. Applications opened at the Annual Benefit on December 9, 2026, and you can <a href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="news-mentor-open-intro">apply to mentor</a> in the member portal today.`,
+      'Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. The 12-week program is free for founders, takes no equity and will accept 5 to 10 early-stage companies. When one of those founders gets stuck on a problem you solved years ago, we put you in the same room.',
+      '<h2>What Startup Ventura mentors do</h2>',
+      'Mentors help founders in four ways:',
+      '<ul><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get ready for Demo Day.</li><li>Take one founder under your wing.</li></ul>',
+      'You set the time, and an hour counts. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely. The <a href="mentor.html">mentor page</a> has a 63-second video on what mentoring looks like.',
+      '<h2>How to apply to mentor</h2>',
+      `<ol><li>Open the <a href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="news-mentor-open-steps">mentor application</a> and create a member portal account.</li><li>Fill in the mentor application in the portal.</li></ol>`,
+      'Not ready to apply? <a href="mentor.html">Raise your hand on the mentor page</a>. Tell us your area of expertise and we will be in touch.',
+      '<h2>Dates for founders</h2>',
+      `${AP.founderFaq} The <a href="accelerator.html">accelerator page</a> has the program details.`,
+    ],
+    extra: `<div class="entry-actions">${mentorApply('news-mentor-open', 'btn--blue')}<a class="entry-actions__link" href="mentor.html" data-cta="mentor" data-cta-location="news-mentor-open">What mentors do &rarr;</a></div>`,
+  },
+  {
     // The Ventura Breeze story of December 23, 2026, reprinted as it ran (text supplied by Luke,
     // 2026-12-26). Keep the story's paragraphs word for word. The intro, the credit line, the
     // benefit photos between the paragraphs and the closing links are ours. The button takes its label from AP, so it reads "Apply now" from
@@ -1394,7 +1435,7 @@ const newsPosts = [
   {
     file: 'news-joe-knows-ventura.html', crumb: 'Joe Knows Ventura',
     title: 'A Vision Everyone Can Get Behind: Luke Erickson on Joe Knows Ventura',
-    date: 'August 7, 2026', img: `${A}/img/news/joe-knows-ventura.jpg`,
+    date: 'August 7, 2026', img: `${A}/img/news/joe-knows-ventura.jpg`, portrait: true,
     alt: 'Podcast out now with Luke Erickson, on Joe Knows Ventura',
     excerpt: 'Founder and Executive Director Luke Erickson joined the Joe Knows Ventura podcast to ask a big question: is Ventura becoming the next Silicon Valley, and what would it take to get there?',
     paras: [
@@ -2518,6 +2559,10 @@ page('news.html', {
 // NewsArticle structured data for a news post — headline, dated + authored to the
 // Org (publisher). Feeds Google article rich results and gives social scrapers a
 // machine-readable date/author alongside the article:* OG tags.
+// A tall (portrait) lead photo shows at 440px wide, not the 1000px a wide photo gets: at 1000px
+// it stood 1250px tall and the 760px file was stretched until it blurred (Luke, 2026-12-29).
+// Set `portrait: true` on a post whose img is taller than it is wide.
+const PORTRAIT_SIZES = '(max-width:500px) 92vw, 440px';
 const newsArticleSchema = (p, canon, imgAbs) => ({
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
@@ -2545,7 +2590,7 @@ newsPosts.filter(p => !p.custom && !p.archived).forEach(p => {
     crumbsTrail: [['Home', 'index.html'], ['News', 'news.html'], [p.crumb, '']],
     body: `<section class="section"><div class="wrap"><article class="single-post">
     <header class="entry-header"><p class="entry-meta">News &middot; ${p.date}</p><h1 class="display">${p.title}</h1>${p.subhead ? `<p class="entry-sub">${p.subhead}</p>` : ''}</header>
-    ${p.noHero ? '' : `<div class="entry-hero">${pic(p.img, { alt: p.alt, sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>`}
+    ${p.noHero ? '' : `<div class="entry-hero${p.portrait ? ' entry-hero--portrait' : ''}">${pic(p.img, { alt: p.alt, sizes: p.portrait ? PORTRAIT_SIZES : '(max-width:1040px) 92vw, 1000px', eager: true })}</div>`}
     <div class="entry-content">${postBody(p)}</div>
   </article></div></section>` +
       ctaBand('Help fund the inaugural cohort.', 'none', { photo: p.bandPhoto || 'fullRoom' }),
@@ -2606,7 +2651,7 @@ page('luke-erickson-executive-director.html', {
   jsonld: [LUKE_PERSON, lukeArticleSchema],
   body: `<section class="section"><div class="wrap"><article class="single-post">
     <header class="entry-header"><p class="entry-meta">News &middot; July 1, 2026</p><h1 class="display">Luke Erickson Steps Into the Role of Executive Director at Startup Ventura</h1></header>
-    <div class="entry-hero">${pic(`${A}/img/news/luke-erickson-portrait.jpg`, { alt: 'Luke Erickson, Founder and Executive Director of Startup Ventura.', sizes: '(max-width:1040px) 92vw, 1000px', eager: true })}</div>
+    <div class="entry-hero entry-hero--portrait">${pic(`${A}/img/news/luke-erickson-portrait.jpg`, { w: 760, h: 950, alt: 'Luke Erickson, Founder and Executive Director of Startup Ventura.', sizes: PORTRAIT_SIZES, eager: true })}</div>
     <div class="entry-content">${lukeParas.map(t => `<p>${t}</p>`).join('')}</div>
   </article></div></section>` +
     ctaBand('Help fund the inaugural cohort.', 'none', { photo: 'fullRoom' }),
