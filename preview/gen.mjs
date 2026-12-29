@@ -923,12 +923,12 @@ const SCALED_ALL = [
   ['Amgen', 'O4U4Usy_cTQ', 'amgen', 'Thousand Oaks', '1:42', 'From a staff of three to about 28,000 people.'],
   ['Haas Automation', '-nCOcKLIi_g', 'haas', 'Oxnard', '1:42', 'From one shop owner\u2019s tool to 200,000 machines.'],
   ['Semtech', 'dc3_HIQKadE', 'semtech', 'Camarillo', '1:45', 'From nearly missing payroll to $1.05 billion in sales.'],
-  ['The Trade Desk', '', 'the-trade-desk', 'Ventura', '1:45', 'From a 2009 start in Ventura to $2.9 billion in revenue.'],
+  ['The Trade Desk', 'u0hPSVrLuz0', 'the-trade-desk', 'Ventura', '1:45', 'From a 2009 start in Ventura to $2.9 billion in revenue.'],
   ['Curri', 'GY2r7wuAhmY', 'curri', 'Ventura', '1:47', 'Two friends, a plumbing job and a delivery fleet on demand.'],
-  ['Swarm Aero', '', 'swarm-aero', 'Oxnard', '1:52', 'Four years old, with an aircraft designed to be built 1,000 times a year.'],
-  ['Lynda.com', '', 'lynda', '', '1:33', '', 'board'],
-  ['Mindbody', '', 'mindbody', '', '1:15', '', 'board'],
-  ['SevenRooms', '', 'sevenrooms', '', '1:35', '', 'board'],
+  ['Swarm Aero', 'onu5PPKABWQ', 'swarm-aero', 'Oxnard', '1:52', 'Four years old, with an aircraft designed to be built 1,000 times a year.'],
+  ['Lynda.com', 'xkd5_PBpVMg', 'lynda', '', '1:33', '', 'board'],
+  ['Mindbody', 'nbr9LSUi4qE', 'mindbody', '', '1:15', '', 'board'],
+  ['SevenRooms', '4SoTy-8dfes', 'sevenrooms', '', '1:35', '', 'board'],
   ['Starlink', 'agQPri1A5ao', 'starlink', '', '1:14', '', 'board'],
 ].filter((v) => v[1]);
 const SCALED_VIDEOS = SCALED_ALL.filter((v) => !v[6]);
