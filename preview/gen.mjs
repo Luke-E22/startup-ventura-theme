@@ -778,7 +778,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=111">
+<link rel="stylesheet" href="${A}/css/main.css?v=112">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -891,20 +891,35 @@ const COUNTY_COMPANIES = [
   ['Swarm Aero', 'companies/swarm-aero.png', 'Oxnard', 480, 110], // logo from swarm.aero, 2026-12-11
 ];
 // How They Scaled: one short video a company, on the Startup Ventura YouTube channel (added
-// 2026-12-28, Luke's ask). [company, YouTube id, poster in img/scaled/, city, length, one line].
+// 2026-12-28, Luke's ask; the rest of the companies added 2026-12-29).
+// [company, YouTube id, poster in img/scaled/, label over the name, length, one line, group].
 // A row with no id is not shown yet. To add a video: put its id here, with posters at
 // img/scaled/<poster>-360.webp and -720.webp (4 by 5). It then shows on /why-ventura-county, and the
 // company's logo on the home page opens it. main.js section 21 plays it over the page, from
 // youtube-nocookie.com, and only on the press, so no page loads anything from YouTube before that.
-const SCALED_VIDEOS = [
+// Two groups. Rows with no group are Ventura County companies (label: the city) and sit under
+// "Built here". Rows marked 'board' are companies from outside the county where a board member
+// worked (label: the board member and their title there, as their video states it). They get
+// their own heading, so the page never says they grew up here.
+const SCALED_ALL = [
   ['Patagonia', 'ACUwK2sBwEI', 'patagonia', 'Ventura', '1:50', 'From climbing hardware in a car trunk to $1.47 billion in sales.'],
   ['Amgen', 'O4U4Usy_cTQ', 'amgen', 'Thousand Oaks', '1:42', 'From a staff of three to about 28,000 people.'],
   ['Haas Automation', '-nCOcKLIi_g', 'haas', 'Oxnard', '1:42', 'From one shop owner\u2019s tool to 200,000 machines.'],
-  ['Curri', '', 'curri', 'Ventura', '1:48', 'Two friends, a plumbing job and a delivery fleet on demand.'],
   ['Semtech', '', 'semtech', 'Camarillo', '1:45', 'From nearly missing payroll to $1.05 billion in sales.'],
+  ['The Trade Desk', '', 'the-trade-desk', 'Ventura', '1:45', 'From a 2009 start in Ventura to $2.9 billion in revenue.'],
+  ['Curri', '', 'curri', 'Ventura', '1:48', 'Two friends, a plumbing job and a delivery fleet on demand.'],
+  ['GiddyUp', '', 'giddyup', 'Ventura', '1:47', 'Four friends who say they put in $750 each and never raised outside money.'],
+  ['AeroVironment', '', 'aerovironment', 'Simi Valley', '1:52', 'From a pedal-powered plane to the helicopter that flew on Mars.'],
+  ['Swarm Aero', '', 'swarm-aero', 'Oxnard', '1:52', 'Four years old, with an aircraft designed to be built 1,000 times a year.'],
+  ['Lynda.com', '', 'lynda', 'Ojai', '1:33', 'From a web design school in Ojai to a sale of about $1.5 billion.'],
+  ['Starlink', '', 'starlink', 'Sean Herwaldt, Global Supply Manager', '1:24', 'From $499 dishes that cost about $3,000 to build to 13.6 million subscribers.', 'board'],
+  ['Mindbody', '', 'mindbody', 'Brent Stig-Kraus, VP of Sales', '1:16', 'From a garage in San Luis Obispo to a sale of about $1.9 billion.', 'board'],
+  ['SevenRooms', '', 'sevenrooms', 'Brent Stig-Kraus, CRO', '1:35', 'Revenue went to zero in 2020. DoorDash later agreed to pay about $1.2 billion.', 'board'],
 ].filter((v) => v[1]);
+const SCALED_VIDEOS = SCALED_ALL.filter((v) => !v[6]);
+const SCALED_BOARD = SCALED_ALL.filter((v) => v[6] === 'board');
 const scaledLink = ([n, id], loc) => `href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" data-film-youtube="${id}" data-film-title="How ${n} scaled, a Startup Ventura video" data-cta="scaled-video" data-cta-location="${loc}"`;
-const scaledCards = (loc) => `<ul class="scaled-grid">${SCALED_VIDEOS.map((v) => { const [n, , poster, city, len, line] = v; const src = `${A}/img/scaled/${poster}`; return `<li><a class="scaled-card" ${scaledLink(v, loc)} aria-label="Play the video: how ${n} scaled, ${len}"><span class="scaled-card__pic"><img src="${src}-720.webp" srcset="${src}-360.webp 360w, ${src}-720.webp 720w" sizes="(max-width:640px) 92vw, 340px" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="film-card__len" aria-hidden="true">${len}</span></span><span class="scaled-card__city">${city}</span><span class="scaled-card__name">${n}</span><span class="scaled-card__line">${line}</span></a></li>`; }).join('')}</ul>`;
+const scaledCards = (loc, list = SCALED_VIDEOS) => `<ul class="scaled-grid">${list.map((v) => { const [n, , poster, city, len, line] = v; const src = `${A}/img/scaled/${poster}`; return `<li><a class="scaled-card" ${scaledLink(v, loc)} aria-label="Play the video: how ${n} scaled, ${len}"><span class="scaled-card__pic"><img src="${src}-720.webp" srcset="${src}-360.webp 360w, ${src}-720.webp 720w" sizes="(max-width:640px) 92vw, 340px" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="film-card__len" aria-hidden="true">${len}</span></span><span class="scaled-card__city">${city}</span><span class="scaled-card__name">${n}</span><span class="scaled-card__line">${line}</span></a></li>`; }).join('')}</ul>`;
 const COMPANY_AREA = 5400;
 const companyWidth = (w, h, scale = 1) => Math.round(Math.min(Math.sqrt(COMPANY_AREA * w / h), 64 * w / h) * scale);
 // videos: a logo whose company is in SCALED_VIDEOS becomes a link that plays its video (home page).
@@ -2276,7 +2291,7 @@ page('why-ventura-county.html', {
     <div class="stakes__beat"><div class="stakes__index" aria-hidden="true"></div><div><p class="stakes__sub">High-growth companies are the fix.</p><p class="stakes__text">Each new high-tech job supports about <span class="fig">five</span> more local jobs. <span class="stakes__src">Moretti, 2012</span></p></div></div></div></div></section>
     ${filmBand('why', `The commute &middot; ${FILM_COMMUTER.length} video`, '82,461 people leave Ventura County to go to work.', 'That is one in five of the workers who live here, and 66,180 of them work in Los Angeles County. Companies hire where they grow. In 70 seconds: how founders who build here can bring some of those jobs closer to home. <span class="film-band__src">U.S. Census Bureau, American Community Survey, 2016 to 2020, via California EDD</span>', FILM_COMMUTER)}
     <section class="section"><div class="wrap">${headC('The forecast', 'Cal Lutheran\'s economists see slow growth and more departures.')}<div class="entry-content" style="margin-top:0;max-width:72ch"><p>Health care is the only sector that has added jobs since 2007, and it pays 21 percent below the county average. The people leaving are mostly under 40 with incomes of $50,000 to $150,000; the people arriving are mostly over 65. Housing is the constraint. <span class="stakes__src">Cal Lutheran CERF, February 2026; KCLU</span></p><p><a class="card__link" href="ventura-county-population-jobs.html">See the numbers on people and jobs</a></p></div></div></section>
-    <section class="section section--pale" id="built-here"><div class="wrap">${headC('Built here', 'Companies that grew up in Ventura County.', 'Each started small and grew here. These short videos show how.')}${scaledCards('why-built-here')}<p class="company-row__note">Videos by Startup Ventura. They do not imply sponsorship by the companies.</p></div></section>
+    <section class="section section--pale" id="built-here"><div class="wrap">${headC('Built here', 'Companies that grew up in Ventura County.', 'Each started small. These short videos show how they grew.')}${scaledCards('why-built-here')}${SCALED_BOARD.length ? `<div class="scaled-more">${headC('From our board', 'Companies where our board members worked.', 'Brent Stig-Kraus was VP of Sales at Mindbody and chief revenue officer at SevenRooms. Sean Herwaldt was Global Supply Manager for Starlink at SpaceX. Both sit on the Startup Ventura board.')}${scaledCards('why-board-companies', SCALED_BOARD)}</div>` : ''}<p class="company-row__note">Videos by Startup Ventura. They do not imply sponsorship by the companies.</p></div></section>
     <section class="section"><div class="wrap">${headC('The opportunity', 'We can keep our best people here.')}${eventPhoto('fullRoom', { cls: 'why-photo', sizes: '(max-width:1200px) 92vw, 1048px' })}<figure class="testimonial testimonial--feature"><span class="testimonial__mark" aria-hidden="true">&ldquo;</span><blockquote class="testimonial__quote">Luke and the team are building something from the ground up by bringing together education, capital, entrepreneurs, and government to create the kind of community where founders can actually succeed, where local innovation drives local jobs and we stop losing our best people to other cities.</blockquote><figcaption class="testimonial__attr">Rob Russel</figcaption></figure></div></section>` +
     ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
 });

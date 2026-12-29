@@ -1255,7 +1255,8 @@ picture{display:contents}
 .scaled-card__city{margin-top:16px;font:700 11.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .scaled-card__name{margin-top:6px;font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1.15}
 .scaled-card__line{margin-top:6px;font-size:16px;line-height:1.5;color:var(--muted)}
-@media (max-width:640px){.scaled-grid li{flex-basis:100%;max-width:360px}}
+@media (max-width:640px){.scaled-grid{gap:26px 14px}.scaled-grid li{flex:0 1 calc(50% - 7px)}.scaled-card__pic .film-card__play{width:48px}.scaled-card__city{margin-top:12px;font-size:10.5px}.scaled-card__name{font-size:19px}.scaled-card__line{font-size:14px;line-height:1.45}}
+.scaled-more{margin-top:clamp(56px,7vw,88px)}
 @media (prefers-reduced-motion:reduce){.scaled-card__pic img{transition:none}}
 
 /* ---------- Event photos across the site (2026-12-11 photo audit) ---------- */
