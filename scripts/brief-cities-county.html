@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- One-page brief for cities and the County, in the look of startupventura.com (2026-12-29).
+     Every fact comes from /partner-cities-county, /about or /why-ventura-county: change it there
+     first, then here. Build the PDF with:  node scripts/brief-cities-county.mjs
+     It replaces assets/docs/startup-ventura-brief-cities-county.pdf under the same name, so links
+     already sent keep working (netlify.toml tells browsers not to cache assets/docs). -->
+<html lang="en"><head><meta charset="utf-8"><title>Startup Ventura: Brief for Cities and the County</title>
+<style>
+@font-face{font-family:'Archivo';font-weight:700 900;src:url(../startup-ventura/assets/fonts/archivo-latin.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:400 600;src:url(../startup-ventura/assets/fonts/hanken-latin.woff2) format('woff2')}
+@page{size:Letter;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#243C48;--blue:#30609C;--steel:#5484A8;--sky:#78B4D8;--sky-pale:#EAF3F8;--paper:#F7FAFC;--muted:#5A7180;--line:#D7E2EA;--coral:#EA5A3D}
+html,body{width:8.5in;height:11in}
+body{font-family:'Hanken Grotesk',sans-serif;font-size:8pt;line-height:1.36;color:var(--navy);background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;flex-direction:column}
+.pad{padding-inline:.5in}
+h1,h2,.num{font-family:'Archivo',sans-serif;letter-spacing:-.02em}
+.stop::after{content:'.';color:var(--coral)}
+.flag{display:flex;align-items:center;gap:6px;font-weight:600;font-size:7.6pt;color:var(--blue);margin-bottom:3px}
+.flag::before{content:'';flex:none;width:15px;height:11.5px;background:linear-gradient(180deg,var(--sky) 0 25%,var(--steel) 25% 50%,var(--blue) 50% 75%,var(--navy) 75%)}
+h2{font-weight:800;font-size:11pt;line-height:1.1;margin-bottom:4px}
+ul{list-style:none}
+li{position:relative;padding-left:11px;margin-top:1.5px}
+li::before{content:'';position:absolute;left:0;top:.52em;width:5px;height:5px;border-radius:50%;background:var(--sky)}
+p + p{margin-top:3px}
+b{font-weight:600}
+
+.top{display:grid;grid-template-columns:1fr 2.15in;gap:.35in;align-items:center;padding-top:.27in;padding-bottom:.14in;background:linear-gradient(180deg,#DCEAF3 0%,var(--paper) 100%)}
+.top img.logo{height:.48in;width:auto;margin:0 0 .07in -.07in;display:block}
+h1{font-weight:900;font-size:21pt;line-height:1.03}
+.top .sub{margin-top:6px;font-size:8.8pt;line-height:1.36;max-width:62ch}
+.shot{margin:0}
+.shot img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 30%;border-radius:10px}
+.shot figcaption{margin-top:4px;font-size:6.6pt;color:var(--muted);text-align:right}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.4in;padding-block:.1in}
+.figs{display:grid;gap:8px 12px;text-align:center}
+.figs--6{grid-template-columns:repeat(6,1fr)}
+.figs--5{grid-template-columns:repeat(5,1fr)}
+.fig .k{font-weight:600;font-size:7pt;line-height:1.2;color:var(--blue);white-space:nowrap}
+.fig .num{font-weight:900;font-size:17pt;line-height:1.05;margin-top:1px;white-space:nowrap}
+.fig .l{font-size:6.9pt;line-height:1.27;margin-top:2px;text-wrap:balance}
+.band{padding-block:.11in;background:#fff;border-block:1px solid var(--line)}
+.band--pale{background:var(--sky-pale);border:0}
+.center{text-align:center}
+.center .flag{justify-content:center}
+.small{font-size:6.5pt;line-height:1.3;color:var(--muted)}
+.band .small{margin-top:5px;text-align:center}
+
+.board{display:grid;grid-template-columns:.8fr 1.15fr 1.1fr 1fr;gap:12px;margin-top:7px}
+.who{display:flex;gap:8px;align-items:flex-start}
+.who .pic{flex:none;width:.46in;height:.46in;border-radius:50%;overflow:hidden;background:var(--sky-pale)}
+.who .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.who b{display:block;font-family:'Archivo',sans-serif;font-weight:800;font-size:8.4pt;line-height:1.15}
+.who span{display:block;font-size:6.9pt;line-height:1.27;color:var(--muted);margin-top:1px}
+
+.foot{margin-top:auto;background:var(--navy);color:#fff;padding-block:.12in;display:grid;grid-template-columns:1fr auto;gap:.3in;align-items:center}
+.foot h2{font-size:11.5pt;margin-bottom:2px;color:#fff}
+.foot p{font-size:7.8pt;color:#DCEAF3}
+.foot .meta{text-align:right;font-size:6.5pt;line-height:1.35;color:#B9CEDB;max-width:2.9in}
+</style></head><body>
+
+<header class="top pad">
+  <div>
+    <img class="logo" src="../startup-ventura/assets/img/logo.png" alt="Startup Ventura">
+    <p class="flag">Brief for cities and the County</p>
+    <h1 class="stop">Fund seats for your founders. We report what they build</h1>
+    <p class="sub">Startup Ventura asks Ventura County cities and the County to fund reserved accelerator seats for founders from their jurisdiction, then reports what those founders build.</p>
+  </div>
+  <figure class="shot"><img src="../startup-ventura/assets/img/event/benefit-2026-07.jpg" alt=""><figcaption>Mayor Doug Halter, Annual Benefit, December 2026</figcaption></figure>
+</header>
+
+<section class="two pad">
+  <div>
+    <p class="flag">The ask</p>
+    <h2 class="stop">Fund reserved cohort seats for founders from your jurisdiction</h2>
+    <p>In 2025 the City of Ventura approved funding for Startup Ventura through its Economic Development department. A partnership includes:</p>
+    <ul><li>Reserved cohort seats for founders based in your city or district.</li><li>A written outcomes report on the founders you funded, once a year.</li><li>Recognition as a public partner on startupventura.com and in program materials.</li></ul>
+    <p>We set amounts and terms with each agency.</p>
+  </div>
+  <div>
+    <p class="flag">What you will be able to measure</p>
+    <h2 class="stop">Five numbers, reported once a year</h2>
+    <p>For every cohort, starting with Spring 2027, to each public partner and on the Impact page:</p>
+    <ul><li>Founders served, by city of residence or company address.</li><li>Companies launched or incorporated in Ventura County.</li><li>Jobs created at cohort companies, counted at graduation and at 12 months.</li><li>Follow-on capital raised by cohort companies.</li><li>Founders who remain in Ventura County after the program.</li></ul>
+  </div>
+</section>
+
+<section class="band pad center">
+  <p class="flag">Progress and funding</p>
+  <div class="figs figs--6">
+    <div class="fig"><p class="k">Founders</p><p class="num">54</p><p class="l">founders met so far.</p></div>
+    <div class="fig"><p class="k">Community</p><p class="num">179</p><p class="l">meetings with local stakeholders.</p></div>
+    <div class="fig"><p class="k">Annual Benefit</p><p class="num">100+</p><p class="l">guests in December 2026, on a night that raised funding for the inaugural cohort.</p></div>
+    <div class="fig"><p class="k">City of Ventura</p><p class="num">2025</p><p class="l">The year the City approved funding, through its Economic Development department.</p></div>
+    <div class="fig"><p class="k">The Foundation of VCCU</p><p class="num">$10K</p><p class="l">community grant, awarded in October 2026.</p></div>
+    <div class="fig"><p class="k">National Science Foundation</p><p class="num">$3M</p><p class="l">The most our pending ATE grant application could bring.</p></div>
+  </div>
+</section>
+
+<section class="two pad">
+  <div>
+    <p class="flag">What the program is</p>
+    <h2 class="stop">A 12-week accelerator, free to founders</h2>
+    <p>The program is designed with national accelerator brands like Plug and Play. Startup Ventura takes no equity in any company and charges founders nothing: no tuition and no fees. The first cohort starts in Spring 2027 with 5 to 10 early-stage companies, and founder applications open January 11, 2027. Donors and sponsors fund the rest through the Founder&rsquo;s Circle.</p>
+  </div>
+  <div>
+    <p class="flag">Governance and risk</p>
+    <h2 class="stop">A 501(c)(3) public charity, founded 2025</h2>
+    <p>EIN 39-2204612. Candid Platinum Seal of Transparency, 2026: our Candid profile lists the board, programs and metrics. A board of directors governs the organization. We report outcomes to every public partner once a year.</p>
+  </div>
+</section>
+
+<section class="band band--pale pad center">
+  <p class="flag">Proof this county can do it</p>
+  <div class="figs figs--5">
+    <div class="fig"><p class="k">The Trade Desk</p><p class="num">$40B+</p><p class="l">Peak market value of an ad technology company founded in Ventura.</p></div>
+    <div class="fig"><p class="k">Tech pay</p><p class="num">$132,833</p><p class="l">Average yearly pay in local tech jobs, about twice the private average.</p></div>
+    <div class="fig"><p class="k">Curri</p><p class="num">$42M</p><p class="l">Series B raised by a Ventura delivery startup in 2023.</p></div>
+    <div class="fig"><p class="k">S&amp;P 500</p><p class="num">2</p><p class="l">Companies with headquarters here: Amgen and Teledyne.</p></div>
+    <div class="fig"><p class="k">People leaving</p><p class="num">5,027</p><p class="l">More people moved away than moved in from the rest of the U.S. in 2025.</p></div>
+  </div>
+  <p class="small">Regional assets: the Port of Hueneme is the only commercial deep water port between Los Angeles and San Francisco (portofhueneme.org). Naval Base Ventura County has more than 19,000 military and civilian personnel (navy.mil). Agriculture is a $2.4 billion industry (County of Ventura, 2025 Crop and Livestock Report). Sources for each figure: startupventura.com/why-ventura-county.</p>
+</section>
+
+<section class="pad" style="padding-block:.1in">
+  <p class="flag">Who is already at the table</p>
+  <p><b>Supporting partners:</b> Nu-Line Partners Inc., Ventura County Credit Union, City of Ventura, Ventura Chamber of Commerce, The Charitable Foundation, Paylocity, Marsh Agency, VensureHR. <b>Educational partners:</b> Ventura County Community College District, Moorpark College, Oxnard College, Ventura College, CSU Channel Islands, Ventura Unified School District, Oak Park Unified School District, California Lutheran University. <b>Workforce and industry partners:</b> Workforce Development Board of Ventura County, Curri. <b>Program partners:</b> Plug and Play, gener8tor.</p>
+  <div class="board">
+    <div class="who"><div class="pic"><img src="../startup-ventura/assets/img/team/luke-erickson-360.webp" alt="" style="object-position:center 22%"></div><div><b>Luke Erickson</b><span>Chairman and Executive Director.</span></div></div>
+    <div class="who"><div class="pic"><img src="../startup-ventura/assets/img/team/brent-stig-kraus-360.webp" alt="" style="object-position:42% 22%;transform:scale(1.5);transform-origin:42% 22%"></div><div><b>Brent Stig-Kraus</b><span>Senior revenue executive and former Chief Revenue Officer of SevenRooms, acquired by DoorDash.</span></div></div>
+    <div class="who"><div class="pic"><img src="../startup-ventura/assets/img/team/brian-gonzalez-360.webp" alt="" style="object-position:center 30%"></div><div><b>Brian Gonzalez</b><span>Co-Founder and CTO of Curri, a Y Combinator company backed by Bessemer Venture Partners.</span></div></div>
+    <div class="who"><div class="pic"><img src="../startup-ventura/assets/img/team/sean-herwaldt-360.webp" alt="" style="object-position:center 40%;transform:scale(1.4);transform-origin:center 40%"></div><div><b>Sean Herwaldt</b><span>Director at Curri and former Global Supply Manager at SpaceX.</span></div></div>
+  </div>
+</section>
+
+<footer class="foot pad">
+  <div>
+    <h2>Request a working session.</h2>
+    <p>Luke Erickson, Chairman and Executive Director: luke@startupventura.com. We bring the numbers for your jurisdiction. startupventura.com/partner-cities-county</p>
+  </div>
+  <p class="meta">Version December 29, 2026. Progress figures current as of December 2026. Grant applications shown here are listed as applied for until an award is announced.</p>
+</footer>
+</body></html>

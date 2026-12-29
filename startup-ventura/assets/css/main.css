@@ -592,29 +592,27 @@ canvas.hero-bg-img{display:block}
 /* =========================================================================
    BOARD CARDS
    ========================================================================= */
-/* Column count follows the number of visible members (--board-cols, set inline),
-   so the row stays balanced whether there are 4 or 5. Responsive rules below
-   override at narrow widths. */
-.board-grid{display:grid;grid-template-columns:repeat(var(--board-cols,5),1fr);gap:20px;align-items:start}
-/* Wide variant (About page, bios open): 2-up horizontal cards so bios read at a
-   comfortable measure instead of five narrow columns. Photo keeps the exact
-   5:6 crop the compact cards use, so face framing (pos/zoom) is unchanged. */
-.board-grid--wide{grid-template-columns:repeat(2,1fr);gap:28px}
-.board-grid--wide .board-card{display:grid;grid-template-columns:200px 1fr}
-.board-grid--wide .board-card__media{width:200px;aspect-ratio:5/6;border-radius:0 0 var(--r) 0}
-.board-grid--wide .board-card__body{padding:22px 26px}
-.board-grid--wide .board-card__bio{font-size:15px;line-height:1.65}
-.board-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .2s var(--ease),box-shadow .2s}
-.board-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+/* Board. Two layouts (Luke, 2026-12-29):
+   - Tiles (home page, cities page): cards side by side, photo on top. On the home page
+     "Read bio" opens the bio in a popup (main.js); <details> is the no-JS fallback.
+   - Full (About): one column of horizontal panels, a round profile photo with the whole
+     bio beside it. No toggle and no popup. */
+.board-grid{display:grid;gap:20px}
+.board-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);text-align:left}
 /* <picture> is a layout-transparent wrapper: the inner <img> keeps the exact
    box its CSS expects (percentage heights, absolute hero, etc.). */
 picture{display:contents}
-.board-card__media{aspect-ratio:5/6;overflow:hidden;background:var(--sky-pale)}
+.board-card__media{overflow:hidden;background:var(--sky-pale)}
 .board-card__photo{display:block;width:100%;height:100%;object-fit:cover}
-.board-card__body{padding:20px}
 .board-card__name{font-size:1.15rem;margin-bottom:2px}
 .board-card__role{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;color:var(--blue);text-transform:uppercase;line-height:1.4}
 .board-card__bio{margin-top:12px;font-size:14.5px;color:var(--muted)}
+/* Tiles. Column count follows the number of visible members (--board-cols, set inline). */
+.board-grid--tiles{grid-template-columns:repeat(var(--board-cols,4),1fr);align-items:start}
+.board-grid--tiles .board-card{overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
+.board-grid--tiles .board-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.board-grid--tiles .board-card__media{aspect-ratio:5/6}
+.board-grid--tiles .board-card__body{padding:20px}
 .board-card__details{margin-top:12px}
 .board-card__details summary{color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
 .board-card__details summary::-webkit-details-marker{display:none}
@@ -638,16 +636,23 @@ picture{display:contents}
   .bio-modal[open]{animation:bioIn .22s var(--ease, ease)}
   @keyframes bioIn{from{opacity:0;transform:translateY(10px)}}
 }
-.board-card__videos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.board-card__videos li{margin:0}
-.board-video{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .2s,box-shadow .2s}
-.board-video:hover{border-color:var(--blue);box-shadow:var(--shadow-sm)}
-.board-video:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.board-video__pic{position:relative;flex:none;width:36px;height:45px;border-radius:6px;overflow:hidden;background:#0A1218}
-.board-video__pic img{display:block;width:100%;height:100%;object-fit:cover;opacity:.75}
-.board-video__pic svg{position:absolute;inset:0;margin:auto;width:16px;height:16px;color:#fff}
-.board-video__text b{display:block;font-size:13.5px;font-weight:700;line-height:1.25}
-.board-video__text small{display:block;margin-top:2px;font:700 10.5px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Full (About). */
+.board-grid--full{grid-template-columns:1fr;max-width:920px;margin-inline:auto}
+.board-grid--full .board-card{display:flex;align-items:flex-start;gap:30px;padding:30px 34px}
+.board-grid--full .board-card__media{flex:none;width:168px;height:168px;border-radius:50%}
+.board-grid--full .board-card__body{flex:1;min-width:0}
+.board-grid--full .board-card__name{font-size:1.4rem}
+.board-grid--full .board-card__bio{font-size:15.5px;line-height:1.7}
+.board-intro{margin:clamp(40px,5vw,64px) 0 22px;text-align:center;font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;font-size:clamp(24px,2.6vw,32px);color:var(--ink)}
+.partner-row__note{margin:28px auto 0;max-width:60ch;text-align:center;font-size:16px;color:var(--muted)}
+.board-card__videos{margin:14px 0 0}
+.board-watch__label{margin:0 0 8px;font:700 11px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.board-watch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.board-watch li{margin:0}
+.board-watch__link{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;line-height:1.2;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.board-watch__link svg{flex:none;width:22px;height:22px;padding:5px;border-radius:50%;background:var(--blue);color:#fff;box-sizing:border-box}
+.board-watch__link:hover{border-color:var(--blue);box-shadow:var(--shadow-sm)}
+.board-watch__link:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .board-card__links{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 16px}
 .board-card__links a{font-size:13px;font-weight:600}
 /* Leadership profile page (/lukeerickson). */
@@ -739,8 +744,14 @@ picture{display:contents}
 .stat-car__slide:hover .stat-car__more{text-decoration:underline}
 .stat-car:focus-visible,.stat-car__slide:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .stat-car + .carousel-nav .carousel-nav__btn:disabled{opacity:.35;cursor:default;background:#fff;color:var(--navy);border-color:var(--line)}
+/* Four figures or fewer: all on screen at once, no arrows. Four across, then two by two. */
+.stat-car--all{overflow:visible;scroll-snap-type:none;justify-content:center}
+.stat-car--all .stat-car__slide{flex-basis:calc((100% - 60px) / 4)}
+.stat-car--all .stat-fig__num{font-size:clamp(34px,3.9vw,50px)}
+.stat-car--all .stat-fig__label{font-size:clamp(15px,1.25vw,16.5px)}
 @media (max-width:900px){.stat-car__slide{flex-basis:calc((100% - 20px) / 2)}}
-@media (max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}.stat-fig__eyebrow{font-size:15.5px}.stat-car__slide{flex-basis:82%}}
+@media (max-width:900px){.stat-car--all{flex-wrap:wrap;row-gap:8px}.stat-car--all .stat-car__slide{flex-basis:calc((100% - 20px) / 2)}.stat-car--all .stat-fig__num{font-size:clamp(32px,6.4vw,50px)}}
+@media (max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}.stat-fig__eyebrow{font-size:15.5px}.stat-car__slide{flex-basis:82%}.stat-car--all{gap:12px}.stat-car--all .stat-car__slide{flex-basis:calc((100% - 12px) / 2);padding:14px 2px}.stat-car--all .stat-car__more{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.stat-car{scroll-behavior:auto}}
 .carousel-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
 .carousel-nav__btn{width:44px;height:44px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:19px;line-height:1;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
@@ -919,6 +930,9 @@ picture{display:contents}
 .single-post .entry-meta{font-weight:600;font-size:16px;line-height:1.35;color:var(--blue);margin-bottom:14px;max-width:none} /* override global p{max-width:72ch} so the centered date fills the header and aligns with the h1 */
 .single-post .entry-hero{margin:32px auto 0;max-width:1000px}
 .single-post .entry-hero img{width:100%;border-radius:var(--r);box-shadow:var(--shadow-md)}
+/* Tall lead photos (portraits) stay small enough to look sharp and fit one screen. */
+.single-post .entry-hero--portrait{max-width:440px}
+.single-post .entry-hero--portrait img{height:auto}
 .entry-content{max-width:720px;margin:36px auto 0;font-size:1.075rem}
 /* wrap--narrow is a width modifier; used standalone here it needs centering to match the article column */
 .entry-terms.wrap--narrow,.post-nav.wrap--narrow{max-width:720px;margin-inline:auto}
@@ -1026,8 +1040,8 @@ picture{display:contents}
    RESPONSIVE
    ========================================================================= */
 @media (max-width:1024px){
-  .card-grid--4,.board-grid,.tier-grid,.post-grid,.gift-grid,.donor-wall{grid-template-columns:repeat(2,1fr)}
-  .board-grid--wide{grid-template-columns:1fr}
+  .card-grid--4,.tier-grid,.post-grid,.gift-grid,.donor-wall{grid-template-columns:repeat(2,1fr)}
+  .board-grid--tiles{grid-template-columns:repeat(2,1fr)}
   .tier--legacy{transform:none}
   .tier--legacy:hover{transform:translateY(-4px)}
 }
@@ -1045,10 +1059,17 @@ picture{display:contents}
   .stat-band__grid{grid-template-columns:repeat(2,1fr);gap:32px 20px}
 }
 @media (max-width:620px){
-  .card-grid--2,.card-grid--3,.card-grid--4,.board-grid,.tier-grid,.post-grid,.gift-grid,
+  .card-grid--2,.card-grid--3,.card-grid--4,.tier-grid,.post-grid,.gift-grid,
   .donor-wall,.testimonials,.partner-list,.stat-strip,.form--grid{grid-template-columns:1fr}
-  .board-grid--wide .board-card{grid-template-columns:1fr}
-  .board-grid--wide .board-card__media{width:100%;border-radius:0}
+  .board-grid--tiles{grid-template-columns:1fr}
+  /* Phones, About: the photo sits beside the name and role, and the bio runs the full width below. */
+  .board-grid--full .board-card{display:grid;grid-template-columns:72px 1fr;column-gap:16px;row-gap:0;padding:20px}
+  .board-grid--full .board-card__body{display:contents}
+  .board-grid--full .board-card__media{width:72px;height:72px;grid-row:1 / span 2;align-self:center}
+  .board-grid--full .board-card__name{grid-column:2;align-self:end;font-size:1.15rem}
+  .board-grid--full .board-card__role{grid-column:2;align-self:start}
+  .board-grid--full .board-card__bio,.board-grid--full .board-card__videos,.board-grid--full .board-card__links{grid-column:1 / -1}
+  .board-grid--full .board-card__bio{margin-top:14px}
   .stat-band__grid{grid-template-columns:1fr 1fr}
   .step,.stakes__beat{grid-template-columns:1fr}
   .step__num,.stakes__index{font-size:32px}
@@ -1200,8 +1221,8 @@ picture{display:contents}
 /* AA contrast (2026-11-18): white on the brand coral #EA5A3D is 3.5:1, and its hover
    #D64E33 is 4.2:1. The header Apply button and the newsletter Subscribe button use a
    deeper coral so white text clears 4.5:1: #CC472D is 4.7:1, hover #B53C24 is 5.8:1. */
-.header-cta .btn--primary,.newsletter__submit .btn--primary{background:#CC472D}
-.header-cta .btn--primary:hover,.newsletter__submit .btn--primary:hover{background:#B53C24}
+.header-cta .btn--primary{background:#CC472D}
+.header-cta .btn--primary:hover{background:#B53C24}
 .mobile-menu a.btn--primary{background:var(--coral);text-align:center;padding:16px 24px;font-size:19px}
 /* Give text link beside Apply (shown until HEADER_GIVE_UNTIL in gen.mjs). Below the
    940px hamburger breakpoint it moves into the mobile sheet. */
@@ -1423,22 +1444,29 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 .faq-cat__title{font-size:clamp(22px,2.6vw,30px);margin-bottom:16px}
 .faq-chips .eco-pill:hover{background:var(--navy);border-color:var(--navy);color:#fff}
 /* ---------- newsletter block: Start Local Stay Local (every page, above the footer) ---------- */
-.newsletter{background:var(--navy);color:#fff;padding-block:clamp(40px,5vw,64px);position:relative;border-top:1px solid rgba(255,255,255,.08)}
-.newsletter__inner{display:grid;gap:28px;align-items:center}
-.newsletter__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;line-height:1.12;font-size:clamp(22px,2.6vw,32px);color:#fff;margin-top:10px;max-width:22ch}
-.newsletter__line{color:#cfe0ea;font-size:15.5px;margin-top:10px;max-width:48ch}
-.newsletter__fields{display:grid;gap:12px}
-.newsletter .field{display:grid;gap:6px}
-.newsletter label{font-size:13px;font-weight:600;color:#cfe0ea}
-.newsletter .req{color:var(--coral-light)}
-.newsletter input,.newsletter select{font-family:var(--font-body);font-size:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);background:#fff;color:var(--ink);width:100%;min-height:48px}
+/* Slim band (2026-12-29): one row of text, email, role and a quiet outline button, so it does
+   not compete with the page's main button above it. */
+.newsletter{background:var(--navy);color:#fff;padding-block:18px;position:relative;border-top:1px solid rgba(255,255,255,.08)}
+.newsletter__inner{display:grid;gap:12px;align-items:center}
+.newsletter__copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.newsletter__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;line-height:1.2;font-size:17px;color:#fff;margin:0}
+.newsletter__title::after{content:none}
+.newsletter__line{color:#cfe0ea;font-size:15px;line-height:1.35;margin:0;max-width:none}
+.newsletter__fields{display:grid;grid-template-columns:1fr auto;gap:10px}
+.newsletter .field{display:block;min-width:0}
+.newsletter .field--email{grid-column:1 / -1}
+.newsletter input,.newsletter select{font-family:var(--font-body);font-size:16px;padding:8px 12px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);background:#fff;color:var(--ink);width:100%;min-height:44px}
 .newsletter input:focus,.newsletter select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(120,180,216,.45)}
-.newsletter__submit{align-self:end;margin-top:14px}
-.newsletter .btn{width:100%;min-height:48px;font-size:16px}
-.newsletter .form__status{margin-top:4px}
+.newsletter .btn{min-height:44px;padding:8px 18px;font-size:15px;white-space:nowrap}
+.newsletter .sv-turnstile{min-height:0}
+.newsletter__turnstile{margin-top:0}
+.newsletter__turnstile .sv-turnstile:not(:empty){margin-top:10px}
+.newsletter .form__status{margin-top:0}
+.newsletter .form__status:not(:empty){margin-top:10px}
 .newsletter .form__status.is-ok{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 .newsletter .form__status.is-err{background:#fcece8;color:#a23116}
-@media (min-width:760px){.newsletter__inner{grid-template-columns:1.1fr 1fr;gap:48px}.newsletter__fields{grid-template-columns:1.2fr 1fr;align-items:end}.newsletter .btn{width:auto}}
+@media (min-width:700px){.newsletter__fields{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.newsletter .field--email{grid-column:auto}}
+@media (min-width:1000px){.newsletter__inner{grid-template-columns:auto minmax(0,560px);justify-content:space-between;gap:32px}.newsletter__copy{display:block}}
 /* ---------- mentor wall (mentors.html and the homepage strip) ---------- */
 .mentor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .mentor-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:22px 20px;text-align:center}
@@ -1459,7 +1487,6 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 /* ---------- Cloudflare Turnstile widget (2026-11-01): sits above every submit button ---------- */
 .form__turnstile{margin-top:4px}
 .sv-turnstile{min-height:65px}
-.newsletter__turnstile{margin-top:14px}
 
 /* =========================================================================
    ANNUAL BENEFIT 2026 (added 2026-11-12): event page (/benefit), site-wide
@@ -1735,7 +1762,7 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 @media (hover:none){
   .btn:hover,.header-cta__benefit:hover,.header-cta__mentor:hover,.gi-card:hover,.reel__watch:hover{transform:none}
   .btn:active,.header-cta__benefit:active,.header-cta__mentor:active,.gi-card:active,.reel__watch:active{transform:scale(.97)}
-  .card:hover,.post-card:hover,.board-card:hover,.tier:not(.tier--legacy):hover{transform:none}
+  .card:hover,.post-card:hover,.board-grid--tiles .board-card:hover,.tier:not(.tier--legacy):hover{transform:none}
 }
 
 /* ---------- tap targets (2026-12-14) ----------
@@ -1817,3 +1844,4 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .tier__card:hover{color:var(--blue-deep)}
 .tier-note{max-width:68ch;margin:26px auto 0;text-align:center;font-size:15.5px;line-height:1.55;color:var(--muted)}
 .tier-note--fees{margin-top:10px}
+.tier-note + .tier-note{margin-top:10px}
