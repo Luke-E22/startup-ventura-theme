@@ -778,7 +778,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=111">
+<link rel="stylesheet" href="${A}/css/main.css?v=112">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -809,18 +809,22 @@ const tierGrid = () => `<div class="tier-grid">${tiers.map(([n, a, legacy, bs]) 
 const board = [
   { n: 'Luke Erickson', r: 'Chairman and Executive Director', p: 'team/luke-erickson.jpg', pos: 'center 22%', li: 'https://www.linkedin.com/in/luke-erickson/', ig: 'https://www.instagram.com/luke_erickson/', site: 'https://lukeerickson.com',
     bio: `Luke Erickson founded Startup Ventura in 2025 and serves as its Chairman and Executive Director. He started it after years of watching Ventura County's talented people leave for San Francisco and Los Angeles to build their companies. Luke came to the work from technology and business development, and he built and exited his own company before founding the nonprofit. He launched Startup Ventura to bring Ventura County a 12-week accelerator, designed with national accelerator brands like Plug and Play, and he leads its programming and partnerships. Since 2025 the organization has earned its 501(c)(3) status and the backing of the City of Ventura's Economic Development department. Its first cohort of founders starts in Spring 2027.` },
-  { n: 'Brent Stig-Kraus', r: 'Board Member, Senior Revenue Executive', p: 'team/brent-stig-kraus.jpg', pos: '42% 22%', zoom: 1.5, li: 'https://www.linkedin.com/in/brent-stig-kraus-7958125/',
+  { n: 'Brent Stig-Kraus', videos: ['Lynda.com', 'Mindbody', 'SevenRooms'], r: 'Board Member, Senior Revenue Executive', p: 'team/brent-stig-kraus.jpg', pos: '42% 22%', zoom: 1.5, li: 'https://www.linkedin.com/in/brent-stig-kraus-7958125/',
     bio: `Brent Stig-Kraus is a senior revenue executive with extensive experience scaling SaaS companies through hypergrowth and strategic exits. He most recently served as CRO at SevenRooms, acquired by DoorDash in a $1.2B transaction, and previously held leadership roles at ChowNow and MINDBODY during its $1.9B acquisition by Vista Equity Partners. Earlier in his career, Brent helped drive Lynda.com's growth leading to its $1.5B acquisition by LinkedIn. With a track record of building high-performing teams and driving transformative growth across multiple SaaS verticals, Brent brings deep expertise in enterprise sales, go-to-market strategy, and operational excellence.` },
-  { n: 'Brian Gonzalez', r: 'Board Member, Co-Founder &amp; CTO of Curri', p: 'team/brian-gonzalez.jpg', pos: 'center 30%', li: 'https://www.linkedin.com/in/brianmatthewgonzalez/',
+  { n: 'Brian Gonzalez', videos: ['Curri'], r: 'Board Member, Co-Founder &amp; CTO of Curri', p: 'team/brian-gonzalez.jpg', pos: 'center 30%', li: 'https://www.linkedin.com/in/brianmatthewgonzalez/',
     bio: `Brian Gonzalez is the CTO and co-founder of Curri, a nationwide delivery and logistics platform built for construction wholesalers and distributors. He began his career in startups in 2010 at Dollar Shave Club and has been immersed in the entrepreneurial world ever since. After earning his master's degree in data science, Brian launched Curri in the heart of downtown Ventura, where he continues to lead technology and innovation today. Under his leadership, Curri has raised capital from leading investors including Y Combinator and Bessemer Venture Partners.` },
   // ARCHIVED (2026-07-20, per Luke): removed from the board. Restore by deleting `archived: true`.
   { archived: true, n: 'Stephanie Caldwell', r: 'Board Member, CEO of Ventura Chamber of Commerce', p: 'team/stephanie-caldwell.jpg', pos: 'center 22%', li: 'https://www.linkedin.com/in/stephanie-caldwell-1b02b39/',
     bio: `Stephanie Caldwell has held a senior leadership role at the Ventura Chamber of Commerce since April 2015 and currently serves as a director for the California Chamber of Commerce. With a career spanning sales, operations, and workforce management, she began in the hospitality industry before transitioning into the staffing sector, where she led branch and on-site contingent staffing operations in Silicon Valley supporting major technology companies including Novell and Compaq (now HP). Previously, she served as Chief Operations Officer of the San Jose Silicon Valley Chamber of Commerce and has additional experience in both public service and industry associations, including roles in the district office of a California State Assembly member and as Director of Education and Events for the California Apartment Association's Tri-County Division.` },
-  { n: 'Sean Herwaldt', r: 'Board Member, Director at Curri, former Global Supply Manager at SpaceX', p: 'team/sean-herwaldt.jpg', pos: 'center 40%', zoom: 1.4, li: 'https://www.linkedin.com/in/seanherwaldt/',
+  { n: 'Sean Herwaldt', videos: ['Starlink'], r: 'Board Member, Director at Curri, former Global Supply Manager at SpaceX', p: 'team/sean-herwaldt.jpg', pos: 'center 40%', zoom: 1.4, li: 'https://www.linkedin.com/in/seanherwaldt/',
     bio: `Sean Herwaldt is a Director at Curri, the Series B last-mile logistics company, where he leads delivery operations. He started his career at SpaceX, which shaped how he works: first principles, no assumptions, move fast, and never confuse activity with progress. He then joined the longevity company NOVOS to build its operations from scratch, spending four years standing up a supply chain with no playbook, launching products from concept to shelf, rebuilding a customer-experience team with AI that made the team better rather than redundant, and writing his own tools when spreadsheets were no longer enough. Sean is drawn to the craft of taking an idea to something real, then making it repeatable and ready to scale, and he cares as much about the people doing the work as the work itself.` },
 ];
 // On the About page the full bio shows by default (open); the home teaser keeps it collapsed.
-const boardGrid = (openBios = false, shown = board.filter(b => !b.archived)) => `<div class="board-grid${openBios ? ' board-grid--wide' : ''}" style="--board-cols:${shown.length}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 720, alt: b.n, sizes: '(max-width:620px) 92vw, (max-width:1024px) 45vw, 240px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><details class="board-card__details"${openBios ? ' open' : ''}><summary>${openBios ? 'Bio' : 'Read bio'}</summary><p class="board-card__bio">${b.bio}</p></details>${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
+// Videos on a board member's card (added 2026-12-29, Luke: "add the videos of our board members
+// under their board section"). `videos` on a board entry names rows of SCALED_ALL: the companies
+// that person founded or worked at. A video shows only once its row has a YouTube id.
+const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.find((v) => v[0] === n)).filter(Boolean); return vs.length ? `<ul class="board-card__videos">${vs.map((v) => `<li><a class="board-video" ${scaledLink(v, 'board')}><span class="board-video__pic"><img src="${A}/img/scaled/${v[2]}-360.webp" width="360" height="450" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="board-video__text"><b>How ${v[0]} scaled</b><small>Video, ${v[4]}</small></span></a></li>`).join('')}</ul>` : ''; };
+const boardGrid = (openBios = false, shown = board.filter(b => !b.archived)) => `<div class="board-grid${openBios ? ' board-grid--wide' : ''}" style="--board-cols:${shown.length}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 720, alt: b.n, sizes: '(max-width:620px) 92vw, (max-width:1024px) 45vw, 240px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><details class="board-card__details"${openBios ? ' open' : ''}><summary>${openBios ? 'Bio' : 'Read bio'}</summary><p class="board-card__bio">${b.bio}</p></details>${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
 
 // Testimonials (mirror sv_testimonials(), verbatim) + partner logos (mirror sv_partners()).
 const testimonials = [
@@ -891,18 +895,32 @@ const COUNTY_COMPANIES = [
   ['Swarm Aero', 'companies/swarm-aero.png', 'Oxnard', 480, 110], // logo from swarm.aero, 2026-12-11
 ];
 // How They Scaled: one short video a company, on the Startup Ventura YouTube channel (added
-// 2026-12-28, Luke's ask). [company, YouTube id, poster in img/scaled/, city, length, one line].
+// 2026-12-28, Luke's ask; the rest of the companies added 2026-12-29).
+// [company, YouTube id, poster in img/scaled/, city, length, one line, group].
 // A row with no id is not shown yet. To add a video: put its id here, with posters at
-// img/scaled/<poster>-360.webp and -720.webp (4 by 5). It then shows on /why-ventura-county, and the
-// company's logo on the home page opens it. main.js section 21 plays it over the page, from
-// youtube-nocookie.com, and only on the press, so no page loads anything from YouTube before that.
-const SCALED_VIDEOS = [
+// img/scaled/<poster>-360.webp and -720.webp (4 by 5). main.js section 21 plays it over the page,
+// from youtube-nocookie.com, and only on the press, so no page loads anything from YouTube before that.
+// Luke, 2026-12-29: "companies not already with a logo should be under the board area or not at all".
+// So there are two groups:
+// - Rows with no group are companies in the logo row (COUNTY_COMPANIES). They show under "Built here"
+//   on /why-ventura-county, and the company's logo on the home page opens the video.
+// - Rows marked 'board' are companies a board member worked at. They show only on that board
+//   member's card (see `videos` in `board`), never under "Built here".
+// GiddyUp and AeroVironment have videos but no logo here and no board member, so they are left out.
+const SCALED_ALL = [
   ['Patagonia', 'ACUwK2sBwEI', 'patagonia', 'Ventura', '1:50', 'From climbing hardware in a car trunk to $1.47 billion in sales.'],
   ['Amgen', 'O4U4Usy_cTQ', 'amgen', 'Thousand Oaks', '1:42', 'From a staff of three to about 28,000 people.'],
   ['Haas Automation', '-nCOcKLIi_g', 'haas', 'Oxnard', '1:42', 'From one shop owner\u2019s tool to 200,000 machines.'],
-  ['Curri', '', 'curri', 'Ventura', '1:48', 'Two friends, a plumbing job and a delivery fleet on demand.'],
   ['Semtech', '', 'semtech', 'Camarillo', '1:45', 'From nearly missing payroll to $1.05 billion in sales.'],
+  ['The Trade Desk', '', 'the-trade-desk', 'Ventura', '1:45', 'From a 2009 start in Ventura to $2.9 billion in revenue.'],
+  ['Curri', '', 'curri', 'Ventura', '1:48', 'Two friends, a plumbing job and a delivery fleet on demand.'],
+  ['Swarm Aero', '', 'swarm-aero', 'Oxnard', '1:52', 'Four years old, with an aircraft designed to be built 1,000 times a year.'],
+  ['Lynda.com', '', 'lynda', '', '1:33', '', 'board'],
+  ['Mindbody', '', 'mindbody', '', '1:16', '', 'board'],
+  ['SevenRooms', '', 'sevenrooms', '', '1:35', '', 'board'],
+  ['Starlink', '', 'starlink', '', '1:24', '', 'board'],
 ].filter((v) => v[1]);
+const SCALED_VIDEOS = SCALED_ALL.filter((v) => !v[6]);
 const scaledLink = ([n, id], loc) => `href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" data-film-youtube="${id}" data-film-title="How ${n} scaled, a Startup Ventura video" data-cta="scaled-video" data-cta-location="${loc}"`;
 const scaledCards = (loc) => `<ul class="scaled-grid">${SCALED_VIDEOS.map((v) => { const [n, , poster, city, len, line] = v; const src = `${A}/img/scaled/${poster}`; return `<li><a class="scaled-card" ${scaledLink(v, loc)} aria-label="Play the video: how ${n} scaled, ${len}"><span class="scaled-card__pic"><img src="${src}-720.webp" srcset="${src}-360.webp 360w, ${src}-720.webp 720w" sizes="(max-width:640px) 92vw, 340px" width="720" height="900" alt="" loading="lazy" decoding="async"><span class="film-card__play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="film-card__len" aria-hidden="true">${len}</span></span><span class="scaled-card__city">${city}</span><span class="scaled-card__name">${n}</span><span class="scaled-card__line">${line}</span></a></li>`; }).join('')}</ul>`;
 const COMPANY_AREA = 5400;
