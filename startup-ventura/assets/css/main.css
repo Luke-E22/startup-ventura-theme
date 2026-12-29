@@ -592,29 +592,59 @@ canvas.hero-bg-img{display:block}
 /* =========================================================================
    BOARD CARDS
    ========================================================================= */
-/* Board (since 2026-12-29): a round profile photo with the name, role and bio beside it.
-   No "Read bio" toggle and no popup. Home: two columns, the bio's first sentence and a link
-   to About. About (--full): one column with the whole bio at a comfortable line length. */
-.board-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;align-items:stretch}
-.board-grid--full{grid-template-columns:1fr;max-width:920px;margin-inline:auto}
-.board-card{display:flex;align-items:flex-start;gap:22px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);text-align:left}
-.board-grid--full .board-card{gap:30px;padding:30px 34px}
+/* Board. Two layouts (Luke, 2026-12-29):
+   - Tiles (home page, cities page): cards side by side, photo on top. On the home page
+     "Read bio" opens the bio in a popup (main.js); <details> is the no-JS fallback.
+   - Full (About): one column of horizontal panels, a round profile photo with the whole
+     bio beside it. No toggle and no popup. */
+.board-grid{display:grid;gap:20px}
+.board-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);text-align:left}
 /* <picture> is a layout-transparent wrapper: the inner <img> keeps the exact
    box its CSS expects (percentage heights, absolute hero, etc.). */
 picture{display:contents}
-.board-card__media{flex:none;width:112px;height:112px;border-radius:50%;overflow:hidden;background:var(--sky-pale)}
-.board-grid--full .board-card__media{width:168px;height:168px}
+.board-card__media{overflow:hidden;background:var(--sky-pale)}
 .board-card__photo{display:block;width:100%;height:100%;object-fit:cover}
-.board-card__body{flex:1;min-width:0}
-.board-card__name{font-size:1.2rem;margin-bottom:2px}
-.board-grid--full .board-card__name{font-size:1.4rem}
+.board-card__name{font-size:1.15rem;margin-bottom:2px}
 .board-card__role{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;color:var(--blue);text-transform:uppercase;line-height:1.4}
-.board-card__bio{margin-top:10px;font-size:15px;line-height:1.6;color:var(--muted)}
-.board-grid--full .board-card__bio{margin-top:12px;font-size:15.5px;line-height:1.7}
-.board-card__more{margin-top:8px}
+.board-card__bio{margin-top:12px;font-size:14.5px;color:var(--muted)}
+/* Tiles. Column count follows the number of visible members (--board-cols, set inline). */
+.board-grid--tiles{grid-template-columns:repeat(var(--board-cols,4),1fr);align-items:start}
+.board-grid--tiles .board-card{overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
+.board-grid--tiles .board-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.board-grid--tiles .board-card__media{aspect-ratio:5/6}
+.board-grid--tiles .board-card__body{padding:20px}
+.board-card__details{margin-top:12px}
+.board-card__details summary{color:var(--blue);font-weight:600;font-size:14px;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
+.board-card__details summary::-webkit-details-marker{display:none}
+.board-card__details summary::after{content:"\2192";transition:transform .2s}
+.board-card__details[open] summary::after{transform:rotate(90deg)}
+/* Bio popup (native <dialog>) — compact board cards open bios here instead of
+   expanding inline. Built and populated by main.js; <details> is the no-JS fallback. */
+.bio-modal{margin:auto;border:0;border-radius:var(--r);padding:0;max-width:min(560px,92vw);width:min(560px,92vw);max-height:min(80vh,720px);box-shadow:var(--shadow-md);background:#fff;color:var(--ink)} /* margin:auto restores dialog centering killed by the global reset */
+.bio-modal::backdrop{background:rgba(27,45,55,.62)}
+.bio-modal__inner{position:relative;padding:26px 28px;overflow:auto;max-height:inherit}
+.bio-modal__close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--muted);cursor:pointer;border-radius:10px}
+.bio-modal__close:hover{color:var(--ink);background:var(--sky-pale)}
+.bio-modal__close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bio-modal__head{display:flex;gap:16px;align-items:center;margin-bottom:14px;padding-right:44px}
+.bio-modal__media{width:76px;height:91px;border-radius:12px;overflow:hidden;flex:none;background:var(--sky-pale)}
+.bio-modal__media img{width:100%;height:100%;object-fit:cover;display:block}
+.bio-modal__name{font-family:var(--font-display);font-weight:800;font-size:1.3rem}
+.bio-modal__bio{font-size:15.5px;line-height:1.7;color:var(--ink)}
+.bio-modal .board-card__links{margin-top:16px}
+@media (prefers-reduced-motion:no-preference){
+  .bio-modal[open]{animation:bioIn .22s var(--ease, ease)}
+  @keyframes bioIn{from{opacity:0;transform:translateY(10px)}}
+}
+/* Full (About). */
+.board-grid--full{grid-template-columns:1fr;max-width:920px;margin-inline:auto}
+.board-grid--full .board-card{display:flex;align-items:flex-start;gap:30px;padding:30px 34px}
+.board-grid--full .board-card__media{flex:none;width:168px;height:168px;border-radius:50%}
+.board-grid--full .board-card__body{flex:1;min-width:0}
+.board-grid--full .board-card__name{font-size:1.4rem}
+.board-grid--full .board-card__bio{font-size:15.5px;line-height:1.7}
 .board-intro{margin:clamp(40px,5vw,64px) 0 22px;text-align:center;font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;font-size:clamp(24px,2.6vw,32px);color:var(--ink)}
 .partner-row__note{margin:28px auto 0;max-width:60ch;text-align:center;font-size:16px;color:var(--muted)}
-.board-card__more .card__link{margin-top:0;font-size:14px}
 .board-card__videos{margin:14px 0 0}
 .board-watch__label{margin:0 0 8px;font:700 11px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .board-watch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -1011,7 +1041,7 @@ picture{display:contents}
    ========================================================================= */
 @media (max-width:1024px){
   .card-grid--4,.tier-grid,.post-grid,.gift-grid,.donor-wall{grid-template-columns:repeat(2,1fr)}
-  .board-grid{grid-template-columns:1fr;max-width:720px;margin-inline:auto}
+  .board-grid--tiles{grid-template-columns:repeat(2,1fr)}
   .tier--legacy{transform:none}
   .tier--legacy:hover{transform:translateY(-4px)}
 }
@@ -1031,14 +1061,15 @@ picture{display:contents}
 @media (max-width:620px){
   .card-grid--2,.card-grid--3,.card-grid--4,.tier-grid,.post-grid,.gift-grid,
   .donor-wall,.testimonials,.partner-list,.stat-strip,.form--grid{grid-template-columns:1fr}
-  /* Phones: the photo sits beside the name and role, and the bio runs the full width below. */
-  .board-card,.board-grid--full .board-card{display:grid;grid-template-columns:72px 1fr;column-gap:16px;row-gap:0;padding:20px}
-  .board-card__body{display:contents}
-  .board-card__media,.board-grid--full .board-card__media{width:72px;height:72px;grid-row:1 / span 2;align-self:center}
-  .board-card__name,.board-grid--full .board-card__name{grid-column:2;align-self:end;font-size:1.15rem}
-  .board-card__role{grid-column:2;align-self:start}
-  .board-card__bio,.board-card__more,.board-card__videos,.board-card__links{grid-column:1 / -1}
-  .board-card__bio,.board-grid--full .board-card__bio{margin-top:14px}
+  .board-grid--tiles{grid-template-columns:1fr}
+  /* Phones, About: the photo sits beside the name and role, and the bio runs the full width below. */
+  .board-grid--full .board-card{display:grid;grid-template-columns:72px 1fr;column-gap:16px;row-gap:0;padding:20px}
+  .board-grid--full .board-card__body{display:contents}
+  .board-grid--full .board-card__media{width:72px;height:72px;grid-row:1 / span 2;align-self:center}
+  .board-grid--full .board-card__name{grid-column:2;align-self:end;font-size:1.15rem}
+  .board-grid--full .board-card__role{grid-column:2;align-self:start}
+  .board-grid--full .board-card__bio,.board-grid--full .board-card__videos,.board-grid--full .board-card__links{grid-column:1 / -1}
+  .board-grid--full .board-card__bio{margin-top:14px}
   .stat-band__grid{grid-template-columns:1fr 1fr}
   .step,.stakes__beat{grid-template-columns:1fr}
   .step__num,.stakes__index{font-size:32px}
@@ -1731,7 +1762,7 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 @media (hover:none){
   .btn:hover,.header-cta__benefit:hover,.header-cta__mentor:hover,.gi-card:hover,.reel__watch:hover{transform:none}
   .btn:active,.header-cta__benefit:active,.header-cta__mentor:active,.gi-card:active,.reel__watch:active{transform:scale(.97)}
-  .card:hover,.post-card:hover,.tier:not(.tier--legacy):hover{transform:none}
+  .card:hover,.post-card:hover,.board-grid--tiles .board-card:hover,.tier:not(.tier--legacy):hover{transform:none}
 }
 
 /* ---------- tap targets (2026-12-14) ----------
@@ -1741,10 +1772,10 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .carousel-nav__dots{gap:20px}
 .carousel-nav__dot{position:relative}
 .carousel-nav__dot::after{content:"";position:absolute;inset:-10px}
-.card__link,.post-card__more,.breadcrumbs a,.portfolio-src{position:relative}
+.card__link,.post-card__more,.board-card__details summary,.breadcrumbs a,.portfolio-src{position:relative}
 /* the section after the breadcrumbs is positioned and would cover the lower half of that hit area */
 .breadcrumbs{position:relative;z-index:1}
-.card__link::before,.post-card__more::after,.breadcrumbs a::after,.portfolio-src::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.card__link::before,.board-card__details summary::before,.post-card__more::after,.breadcrumbs a::after,.portfolio-src::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 @media (max-width:620px){.header-cta .btn--primary{min-height:44px}}
 @media (pointer:coarse){
   :root{--status-h:44px}
@@ -1759,11 +1790,11 @@ img.benefit-pop__img:not([src]){visibility:hidden}
    can animate to an automatic height, the answer grows open over 260 ms and closes the same
    way. Elsewhere it opens at once, as before. */
 @supports (interpolate-size:allow-keywords) and selector(::details-content){
-  .faq__item,.role__d{interpolate-size:allow-keywords}
-  .faq__item::details-content,.role__d::details-content{block-size:0;overflow-y:clip;transition:block-size .26s var(--ease),content-visibility .26s allow-discrete}
-  .faq__item[open]::details-content,.role__d[open]::details-content{block-size:auto}
+  .faq__item,.role__d,.board-card__details{interpolate-size:allow-keywords}
+  .faq__item::details-content,.role__d::details-content,.board-card__details::details-content{block-size:0;overflow-y:clip;transition:block-size .26s var(--ease),content-visibility .26s allow-discrete}
+  .faq__item[open]::details-content,.role__d[open]::details-content,.board-card__details[open]::details-content{block-size:auto}
   /* the site-wide reduced-motion rule names *, ::before and ::after, which leaves this pseudo-element out */
-  @media (prefers-reduced-motion:reduce){.faq__item::details-content,.role__d::details-content{transition:none}}
+  @media (prefers-reduced-motion:reduce){.faq__item::details-content,.role__d::details-content,.board-card__details::details-content{transition:none}}
 }
 
 /* ---------- phone menu: fade in and out (2026-12-14) ----------

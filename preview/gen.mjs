@@ -768,7 +768,7 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/main.js?v=60"></script>
+<script src="${A}/js/main.js?v=61"></script>
 </body></html>`);
     return;
   }
@@ -782,7 +782,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=115">
+<link rel="stylesheet" href="${A}/css/main.css?v=116">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -793,7 +793,7 @@ ${coralPeriods(newsletter)}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-<script src="${A}/js/main.js?v=60"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+<script src="${A}/js/main.js?v=61"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -835,7 +835,14 @@ const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.f
 // full = true (About): one column, the whole bio. full = false (home): two columns, the bio's first
 // sentence and a link to the full bios on About.
 const boardLead = (bio) => bio.split(/(?<=\.)\s+/)[0];
-const boardGrid = (full = false, shown = board.filter(b => !b.archived), lead = (b) => boardLead(b.bio)) => `<div class="board-grid${full ? ' board-grid--full' : ''}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 600, alt: b.n, sizes: '(max-width:620px) 96px, 168px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><p class="board-card__bio">${full ? b.bio : lead(b)}</p>${full ? '' : `<p class="board-card__more"><a class="card__link" href="about.html#board" aria-label="Full bio of ${b.n}">Full bio</a></p>`}${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
+const boardLinks = (b) => (b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : '';
+const boardPhoto = (b, h, sizes) => b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h, alt: b.n, sizes, style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : '';
+// Two layouts (Luke, 2026-12-29). full = About: horizontal panels, round photo, whole bio beside it.
+// Otherwise tiles side by side with the photo on top: the home page has "Read bio" (popup, main.js);
+// pass `line` (cities page) to show one line of text in place of the toggle.
+const boardGrid = (full = false, shown = board.filter(b => !b.archived), line = null) => full
+  ? `<div class="board-grid board-grid--full">${shown.map(b => `<article class="board-card">${boardPhoto(b, 600, '(max-width:620px) 72px, 168px')}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><p class="board-card__bio">${b.bio}</p>${boardVideos(b)}${boardLinks(b)}</div></article>`).join('')}</div>`
+  : `<div class="board-grid board-grid--tiles" style="--board-cols:${shown.length}">${shown.map(b => `<article class="board-card">${boardPhoto(b, 720, '(max-width:620px) 92vw, (max-width:1024px) 45vw, 280px')}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p>${line ? `<p class="board-card__bio">${line(b)}</p>` : `<details class="board-card__details"><summary>Read bio</summary><p class="board-card__bio">${b.bio}</p></details>`}${boardVideos(b)}${boardLinks(b)}</div></article>`).join('')}</div>`;
 
 // Testimonials (mirror sv_testimonials(), verbatim) + partner logos (mirror sv_partners()).
 const testimonials = [
