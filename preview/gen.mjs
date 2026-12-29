@@ -708,13 +708,17 @@ const NEWSLETTER_HIDE = /^(apply|contact|giving|mentor\.|404|thank-you|connected
 // label. NF_SCRIPT sets data-state on the button and flips aria-hidden; with no state, or
 // without JavaScript, only the first label shows.
 const submitLabel = (label) => `<span class="swap"><span data-for="idle">${label}</span><span data-for="busy" aria-hidden="true"><i class="btn-spin"></i>Sending</span><span data-for="done" aria-hidden="true"><svg class="btn-tick" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg>Sent</span></span>`;
+// Slim since 2026-12-29 (Luke: "can it just be like a single line of buttons and stuff i feel like its
+// the same size as the main CTA and distracts from it"): one row of text, email, role and a quiet
+// outline button. The labels are still there for screen readers. The Turnstile widget takes no room
+// until it loads, which happens the first time someone taps into the form.
 const newsletterBlock = () => `<section class="newsletter" id="newsletter" aria-labelledby="nl-heading"><div class="wrap newsletter__inner">
-  <div class="newsletter__copy"><p class="eyebrow">${seasonMark()}Start Local Stay Local</p><h2 class="newsletter__title" id="nl-heading">One email a month from Ventura County&rsquo;s founders.</h2><p class="newsletter__line">News, events, and what founders are building here. No spam, unsubscribe any time.</p></div>
+  <div class="newsletter__copy"><h2 class="newsletter__title" id="nl-heading">${seasonMark()}Start Local Stay Local</h2><p class="newsletter__line">One email a month from Ventura County&rsquo;s founders.</p></div>
   <form class="newsletter__form" name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="website" action="/thanks-newsletter" data-redirect="/thanks-newsletter" data-success="You are on the list. We send one email a month.">
 <input type="hidden" name="form-name" value="newsletter">
 ${FORM_GUARD_FIELDS}
-<div class="newsletter__fields"><div class="field"><label for="nl-email">Email <span class="req">*</span></label><input id="nl-email" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="nl-interest">I am a</label><select id="nl-interest" name="interest"><option value="">Choose one</option><option>Founder</option><option>Investor</option><option>Donor or supporter</option><option>Partner or sponsor</option><option>Government or public agency</option><option>Just curious</option></select></div></div>
-${TURNSTILE_SITE_KEY ? `<div class="newsletter__turnstile">${turnstileWidget('dark')}</div>` : ''}<div class="newsletter__submit"><button class="btn btn--primary" type="submit">${submitLabel('Subscribe')}</button></div>
+<div class="newsletter__fields"><div class="field field--email"><label class="sr-only" for="nl-email">Email (required)</label><input id="nl-email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field field--role"><label class="sr-only" for="nl-interest">I am a</label><select id="nl-interest" name="interest"><option value="">I am a...</option><option>Founder</option><option>Investor</option><option>Donor or supporter</option><option>Partner or sponsor</option><option>Government or public agency</option><option>Just curious</option></select></div><div class="newsletter__submit"><button class="btn btn--ghost" type="submit">${submitLabel('Subscribe')}</button></div></div>
+${TURNSTILE_SITE_KEY ? `<div class="newsletter__turnstile">${turnstileWidget('dark')}</div>` : ''}
 <p class="form__status" role="status" aria-live="polite"></p></form>
 </div></section>`;
 
@@ -831,7 +835,7 @@ const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.f
 // full = true (About): one column, the whole bio. full = false (home): two columns, the bio's first
 // sentence and a link to the full bios on About.
 const boardLead = (bio) => bio.split(/(?<=\.)\s+/)[0];
-const boardGrid = (full = false, shown = board.filter(b => !b.archived)) => `<div class="board-grid${full ? ' board-grid--full' : ''}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 600, alt: b.n, sizes: '(max-width:620px) 96px, 168px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><p class="board-card__bio">${full ? b.bio : boardLead(b.bio)}</p>${full ? '' : `<p class="board-card__more"><a class="card__link" href="about.html#board" aria-label="Full bio of ${b.n}">Full bio</a></p>`}${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
+const boardGrid = (full = false, shown = board.filter(b => !b.archived), lead = (b) => boardLead(b.bio)) => `<div class="board-grid${full ? ' board-grid--full' : ''}">${shown.map(b => `<article class="board-card">${b.p ? `<div class="board-card__media">${pic(`${A}/img/${b.p}`, { cls: 'board-card__photo', w: 600, h: 600, alt: b.n, sizes: '(max-width:620px) 96px, 168px', style: `${b.pos ? `object-position:${b.pos};` : ''}${b.zoom ? `transform:scale(${b.zoom});transform-origin:${b.pos || 'center'};` : ''}` })}</div>` : ''}<div class="board-card__body"><h3 class="board-card__name">${b.n}</h3><p class="board-card__role">${b.r}</p><p class="board-card__bio">${full ? b.bio : lead(b)}</p>${full ? '' : `<p class="board-card__more"><a class="card__link" href="about.html#board" aria-label="Full bio of ${b.n}">Full bio</a></p>`}${boardVideos(b)}${(b.li || b.ig || b.site) ? `<p class="board-card__links">${b.li ? `<a href="${b.li}" target="_blank" rel="noopener">LinkedIn &nearr;</a>` : ''}${b.ig ? `<a href="${b.ig}" target="_blank" rel="noopener">Instagram &nearr;</a>` : ''}${b.site ? `<a href="${b.site}" target="_blank" rel="noopener">${b.site.replace(/^https?:\/\/(www\.)?/, '')} &nearr;</a>` : ''}</p>` : ''}</div></article>`).join('')}</div>`;
 
 // Testimonials (mirror sv_testimonials(), verbatim) + partner logos (mirror sv_partners()).
 const testimonials = [
@@ -925,7 +929,7 @@ const SCALED_ALL = [
   ['Lynda.com', '', 'lynda', '', '1:33', '', 'board'],
   ['Mindbody', '', 'mindbody', '', '1:15', '', 'board'],
   ['SevenRooms', '', 'sevenrooms', '', '1:35', '', 'board'],
-  ['Starlink', '', 'starlink', '', '1:14', '', 'board'],
+  ['Starlink', 'agQPri1A5ao', 'starlink', '', '1:14', '', 'board'],
 ].filter((v) => v[1]);
 const SCALED_VIDEOS = SCALED_ALL.filter((v) => !v[6]);
 const scaledLink = ([n, id], loc) => `href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" data-film-youtube="${id}" data-film-title="How ${n} scaled, a Startup Ventura video" data-cta="scaled-video" data-cta-location="${loc}"`;
@@ -2471,6 +2475,15 @@ page('partner.html', {
 });
 
 // PARTNER - CITIES & COUNTY
+// The board on this page (2026-12-29, Luke: "the board you can almost miss the text is so small and
+// no visuals"): the same profile cards as the home page, in place of one paragraph of names. These
+// lines are that paragraph's own wording, one per director; anyone not listed gets the first
+// sentence of their bio.
+const CITY_BOARD_LINES = {
+  'Brent Stig-Kraus': 'Senior revenue executive and former Chief Revenue Officer of SevenRooms, acquired by DoorDash.',
+  'Brian Gonzalez': 'Co-Founder and CTO of Curri, a Y Combinator company backed by Bessemer Venture Partners.',
+  'Sean Herwaldt': 'Director at Curri and former Global Supply Manager at SpaceX.',
+};
 page('partner-cities-county.html', {
   title: 'For Cities & County', crumbsTrail: [['Home', 'index.html'], ['Partner', 'partner.html'], ['For Cities & County', '']],
   desc: 'Startup Ventura asks Ventura County cities and the County to fund reserved accelerator seats for their founders, and reports the outcomes every year.',
@@ -2488,7 +2501,7 @@ page('partner-cities-county.html', {
     <p>Reports go to each public partner and are posted on the <a href="impact.html">Impact page</a>.</p>
     </div></div></section>
     <section class="section section--pale"><div class="wrap">${headC('Progress and funding', 'What we have done, and who has funded it.')}${statGrid(PROGRESS_STATS)}<p class="muted center" style="margin-top:24px;max-width:72ch">The 12-week program is designed with national accelerator brands like Plug and Play. Donors and sponsors fund the rest through the <a href="give.html">Founder&rsquo;s Circle</a>.</p></div></section>
-    <section class="section"><div class="wrap">${headC('Who is already at the table', 'Partners and the board.')}${partnerRow()}<div class="entry-content" style="margin-top:40px;max-width:72ch;margin-inline:auto"><p><strong>Board of directors.</strong> Luke Erickson, Chairman and Executive Director. Brent Stig-Kraus, senior revenue executive and former Chief Revenue Officer of SevenRooms, acquired by DoorDash. Brian Gonzalez, Co-Founder and CTO of Curri, a Y Combinator company backed by Bessemer Venture Partners. Sean Herwaldt, Director at Curri and former Global Supply Manager at SpaceX. <a href="about.html#board">Full bios</a>.</p><p>Startup Ventura is a member of the Ventura Chamber of Commerce, which is also one of our supporting partners.</p></div></div></section>
+    <section class="section"><div class="wrap">${headC('Who is already at the table', 'Partners and the board.')}${partnerRow()}<p class="partner-row__note">Startup Ventura is a member of the Ventura Chamber of Commerce, which is also one of our supporting partners.</p><h3 class="board-intro">Board of directors</h3>${boardGrid(false, undefined, (b) => CITY_BOARD_LINES[b.n] || boardLead(b.bio))}</div></section>
     <section class="section section--pale"><div class="wrap"><div class="card-grid card-grid--2">
     <div class="card"><div class="card__body"><p class="eyebrow">Governance and transparency</p><h3 class="card__title">A 501(c)(3) public charity, founded 2025.</h3><p class="card__text">EIN 39-2204612. Candid Platinum Seal of Transparency, 2026: our <a href="https://app.candid.org/profile/16385291/startup-ventura-39-2204612" target="_blank" rel="noopener">Candid profile</a> lists the board, programs, and metrics. A board of directors governs the organization. Chairman and Executive Director: Luke Erickson.</p></div></div>
     <div class="card"><div class="card__body"><p class="eyebrow">Why this is low risk</p><h3 class="card__title">No equity, no tuition, and a yearly outcomes report.</h3><p class="card__text">The program format is a 12-week accelerator designed with national accelerator brands like Plug and Play. Startup Ventura takes no equity in any company and charges founders nothing. We report outcomes to every public partner once a year. The board has operating experience at SevenRooms, Curri, and SpaceX.</p></div></div>
@@ -2664,7 +2677,7 @@ const lukeProfileParas = [
   `Luke Erickson is the founder and Executive Director of <a href="index.html">Startup Ventura</a>, the 501(c)(3) nonprofit startup accelerator backing founders across Ventura County, California. He started the organization in 2025 to keep the region's ambitious, talented people building here rather than leaving for San Francisco or Los Angeles.`,
   `Luke brings a background in technology and business development to the civic sector, having built and exited his own company before turning his focus to building institutions. He launched Startup Ventura to bring a 12-week accelerator program, designed with national accelerator brands like Plug and Play, to Ventura County, giving local founders the mentorship, capital connections, and community to build high-growth companies at home.`,
   `Since then Startup Ventura has earned its 501(c)(3) status, won the backing of the City of Ventura’s Economic Development department, and earned Candid's Platinum Seal of Transparency, the highest level Candid grants. The inaugural cohort of founders launches in Spring 2027.`,
-  `He also serves on the board of directors of the New West Symphony, mentors students at CSU Channel Islands, and works with local civic and economic development organizations. He played lacrosse in college.`,
+  `He also serves on the board of directors of the New West Symphony, mentors students at CSU Channel Islands, and works with local civic and economic development organizations.`,
 ];
 page('lukeerickson.html', {
   title: 'Luke Erickson | Chairman & Executive Director',

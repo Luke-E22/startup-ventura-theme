@@ -612,6 +612,8 @@ picture{display:contents}
 .board-card__bio{margin-top:10px;font-size:15px;line-height:1.6;color:var(--muted)}
 .board-grid--full .board-card__bio{margin-top:12px;font-size:15.5px;line-height:1.7}
 .board-card__more{margin-top:8px}
+.board-intro{margin:clamp(40px,5vw,64px) 0 22px;text-align:center;font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;font-size:clamp(24px,2.6vw,32px);color:var(--ink)}
+.partner-row__note{margin:28px auto 0;max-width:60ch;text-align:center;font-size:16px;color:var(--muted)}
 .board-card__more .card__link{margin-top:0;font-size:14px}
 .board-card__videos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .board-card__videos li{margin:0}
@@ -1190,8 +1192,8 @@ picture{display:contents}
 /* AA contrast (2026-11-18): white on the brand coral #EA5A3D is 3.5:1, and its hover
    #D64E33 is 4.2:1. The header Apply button and the newsletter Subscribe button use a
    deeper coral so white text clears 4.5:1: #CC472D is 4.7:1, hover #B53C24 is 5.8:1. */
-.header-cta .btn--primary,.newsletter__submit .btn--primary{background:#CC472D}
-.header-cta .btn--primary:hover,.newsletter__submit .btn--primary:hover{background:#B53C24}
+.header-cta .btn--primary{background:#CC472D}
+.header-cta .btn--primary:hover{background:#B53C24}
 .mobile-menu a.btn--primary{background:var(--coral);text-align:center;padding:16px 24px;font-size:19px}
 /* Give text link beside Apply (shown until HEADER_GIVE_UNTIL in gen.mjs). Below the
    940px hamburger breakpoint it moves into the mobile sheet. */
@@ -1413,22 +1415,29 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 .faq-cat__title{font-size:clamp(22px,2.6vw,30px);margin-bottom:16px}
 .faq-chips .eco-pill:hover{background:var(--navy);border-color:var(--navy);color:#fff}
 /* ---------- newsletter block: Start Local Stay Local (every page, above the footer) ---------- */
-.newsletter{background:var(--navy);color:#fff;padding-block:clamp(40px,5vw,64px);position:relative;border-top:1px solid rgba(255,255,255,.08)}
-.newsletter__inner{display:grid;gap:28px;align-items:center}
-.newsletter__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.015em;line-height:1.12;font-size:clamp(22px,2.6vw,32px);color:#fff;margin-top:10px;max-width:22ch}
-.newsletter__line{color:#cfe0ea;font-size:15.5px;margin-top:10px;max-width:48ch}
-.newsletter__fields{display:grid;gap:12px}
-.newsletter .field{display:grid;gap:6px}
-.newsletter label{font-size:13px;font-weight:600;color:#cfe0ea}
-.newsletter .req{color:var(--coral-light)}
-.newsletter input,.newsletter select{font-family:var(--font-body);font-size:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);background:#fff;color:var(--ink);width:100%;min-height:48px}
+/* Slim band (2026-12-29): one row of text, email, role and a quiet outline button, so it does
+   not compete with the page's main button above it. */
+.newsletter{background:var(--navy);color:#fff;padding-block:18px;position:relative;border-top:1px solid rgba(255,255,255,.08)}
+.newsletter__inner{display:grid;gap:12px;align-items:center}
+.newsletter__copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.newsletter__title{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;line-height:1.2;font-size:17px;color:#fff;margin:0}
+.newsletter__title::after{content:none}
+.newsletter__line{color:#cfe0ea;font-size:15px;line-height:1.35;margin:0;max-width:none}
+.newsletter__fields{display:grid;grid-template-columns:1fr auto;gap:10px}
+.newsletter .field{display:block;min-width:0}
+.newsletter .field--email{grid-column:1 / -1}
+.newsletter input,.newsletter select{font-family:var(--font-body);font-size:16px;padding:8px 12px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);background:#fff;color:var(--ink);width:100%;min-height:44px}
 .newsletter input:focus,.newsletter select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(120,180,216,.45)}
-.newsletter__submit{align-self:end;margin-top:14px}
-.newsletter .btn{width:100%;min-height:48px;font-size:16px}
-.newsletter .form__status{margin-top:4px}
+.newsletter .btn{min-height:44px;padding:8px 18px;font-size:15px;white-space:nowrap}
+.newsletter .sv-turnstile{min-height:0}
+.newsletter__turnstile{margin-top:0}
+.newsletter__turnstile .sv-turnstile:not(:empty){margin-top:10px}
+.newsletter .form__status{margin-top:0}
+.newsletter .form__status:not(:empty){margin-top:10px}
 .newsletter .form__status.is-ok{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 .newsletter .form__status.is-err{background:#fcece8;color:#a23116}
-@media (min-width:760px){.newsletter__inner{grid-template-columns:1.1fr 1fr;gap:48px}.newsletter__fields{grid-template-columns:1.2fr 1fr;align-items:end}.newsletter .btn{width:auto}}
+@media (min-width:700px){.newsletter__fields{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}.newsletter .field--email{grid-column:auto}}
+@media (min-width:1000px){.newsletter__inner{grid-template-columns:auto minmax(0,560px);justify-content:space-between;gap:32px}.newsletter__copy{display:block}}
 /* ---------- mentor wall (mentors.html and the homepage strip) ---------- */
 .mentor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .mentor-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:22px 20px;text-align:center}
@@ -1449,7 +1458,6 @@ body.home .status-bar{margin-top:0;margin-bottom:0}
 /* ---------- Cloudflare Turnstile widget (2026-11-01): sits above every submit button ---------- */
 .form__turnstile{margin-top:4px}
 .sv-turnstile{min-height:65px}
-.newsletter__turnstile{margin-top:14px}
 
 /* =========================================================================
    ANNUAL BENEFIT 2026 (added 2026-11-12): event page (/benefit), site-wide
