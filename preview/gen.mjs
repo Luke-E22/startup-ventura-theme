@@ -782,7 +782,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=114">
+<link rel="stylesheet" href="${A}/css/main.css?v=115">
 ${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -829,7 +829,7 @@ const board = [
 // Videos on a board member's card (added 2026-12-29, Luke: "add the videos of our board members
 // under their board section"). `videos` on a board entry names rows of SCALED_ALL: the companies
 // that person founded or worked at. A video shows only once its row has a YouTube id.
-const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.find((v) => v[0] === n)).filter(Boolean); return vs.length ? `<ul class="board-card__videos">${vs.map((v) => `<li><a class="board-video" ${scaledLink(v, 'board')}><span class="board-video__pic"><img src="${A}/img/scaled/${v[2]}-360.webp" width="360" height="450" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg></span><span class="board-video__text"><b>How ${v[0]} scaled</b><small>Video, ${v[4]}</small></span></a></li>`).join('')}</ul>` : ''; };
+const boardVideos = (b) => { const vs = (b.videos || []).map((n) => SCALED_ALL.find((v) => v[0] === n && v[1])).filter(Boolean); return vs.length ? `<div class="board-card__videos"><p class="board-watch__label">Watch what they&rsquo;ve built</p><ul class="board-watch">${vs.map((v) => `<li><a class="board-watch__link" ${scaledLink(v, 'board')} aria-label="Play the video: how ${v[0]} scaled, ${v[4]}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.2l9 5.8-9 5.8z" fill="currentColor"/></svg><span>${v[0]}</span></a></li>`).join('')}</ul></div>` : ''; };
 // Layout since 2026-12-29 (Luke: "profile photo with text to the side instead of the drop down"):
 // a round profile photo with the name, role and bio beside it, and no "Read bio" toggle or popup.
 // full = true (About): one column, the whole bio. full = false (home): two columns, the bio's first
