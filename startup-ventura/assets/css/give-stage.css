@@ -58,6 +58,9 @@ a{color:inherit}
 /* ---------- the answers ---------- */
 .gs-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,20px)}
 .gs-tiles--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Four choices on the welcome screen: one row on a wide window, two by two below that. */
+.gs-tiles--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1180px){.gs-tiles--4{grid-template-columns:repeat(4,minmax(0,1fr))}.gs-tiles--4 .gs-tile{padding:20px 50px 20px 22px}.gs-tiles--4 .gs-tile svg{right:18px}.gs-tiles--4 .gs-tile b{font-size:clamp(20px,1.7vw,24px)}}
 .gs-tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;height:100%;min-height:clamp(112px,17vh,156px);padding:22px 62px 22px 26px;border:1px solid var(--line);border-radius:22px;background:var(--raise);color:var(--text);text-decoration:none;text-align:left;transition:background-color .16s,border-color .16s,transform .09s ease-out}
 .gs-tile b{font:800 clamp(22px,2vw,28px)/1.12 var(--display);letter-spacing:-.022em;color:var(--strong)}
 .gs-tile span{font-size:17px;line-height:1.36}
@@ -116,6 +119,20 @@ a{color:inherit}
 .gs-screen--long .gs-h--q{font-size:clamp(34px,min(4.4vw,8.5vh),60px)}
 .gs-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .gs-level{display:flex;flex-direction:column;padding:24px 22px 18px;border:1px solid var(--line);border-radius:22px;background:var(--raise)}
+/* What a level's amount covers, in the calculator's words. */
+.gs-covers{margin:-8px 0 16px;font-size:15px;line-height:1.4;color:var(--strong)}
+/* Levels under $1,000: one quiet row under the Founder's Circle. */
+.gs-friends{margin:22px 0 0;padding:22px 22px 8px;border:1px solid var(--line);border-radius:22px;background:var(--raise)}
+.gs-friends h3{margin:0;font:800 20px/1.2 var(--display);color:var(--strong)}
+.gs-friends>p{margin:6px 0 0;font-size:16px;line-height:1.5}
+.gs-friends>p a{color:var(--strong);text-decoration-color:var(--line-sky);text-underline-offset:3px}
+.gs-friends ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+.gs-friends li{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.gs-friends li b{font:800 18px/1.2 var(--display);color:var(--strong)}
+.gs-friends__amt{justify-self:end;font:900 24px/1 var(--display);letter-spacing:-.03em;color:var(--sky)}
+.gs-friends .gs-covers{grid-column:1/-1;margin:0;color:inherit}
+.gs-friends .gs-link{grid-column:1/-1;justify-self:start;margin-top:4px}
+@media (max-width:900px){.gs-friends ul{grid-template-columns:minmax(0,1fr)}}
 .gs-level--top{border-color:var(--line-sky);background:var(--raise-2)}
 .gs-level h3{margin:0;font:800 20px/1.2 var(--display);color:var(--strong)}
 .gs-amount{margin:4px 0 16px;font:900 38px/1 var(--display);letter-spacing:-.035em;color:var(--sky)}
@@ -155,7 +172,7 @@ a{color:inherit}
 
 @media (max-width:820px){
   .gs .gs-screen[data-screen="welcome"] .gs-h{max-width:9.5em;font-size:clamp(42px,8.2vw,60px)}
-  .gs-tiles,.gs-tiles--2{grid-template-columns:minmax(0,1fr)}
+  .gs-tiles,.gs-tiles--2,.gs-tiles--4{grid-template-columns:minmax(0,1fr)}
   .gs-tile{min-height:84px;padding:16px 56px 16px 20px;border-radius:18px}
   .gs-tile span{font-size:16.5px}
   .gs-photo img{width:100%;top:0;height:min(52vh,430px);object-position:var(--focus-phone);-webkit-mask-image:linear-gradient(180deg,#000 34%,rgba(0,0,0,.42) 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 34%,rgba(0,0,0,.42) 62%,transparent 96%)}
@@ -169,7 +186,7 @@ a{color:inherit}
 }
 /* a phone held sideways, or a short window */
 @media (max-height:520px){.gs-photo{display:none}.gs-top{min-height:60px;padding-block:8px}.gs-screen{justify-content:flex-start}.gs .gs-screen[data-screen="welcome"]{padding-top:12px}.gs-tile{min-height:72px}}
-@media (max-height:520px) and (min-width:600px){.gs-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.gs-tiles--2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:520px) and (min-width:600px){.gs-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.gs-tiles--2,.gs-tiles--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- motion ---------- */
 @keyframes gs-fwd{from{opacity:0;transform:translate(48px,10px)}}
@@ -181,4 +198,5 @@ a{color:inherit}
 .gs[data-dir="first"] [data-screen="welcome"].is-on .gs-tiles>li:nth-child(1){animation-delay:120ms}
 .gs[data-dir="first"] [data-screen="welcome"].is-on .gs-tiles>li:nth-child(2){animation-delay:200ms}
 .gs[data-dir="first"] [data-screen="welcome"].is-on .gs-tiles>li:nth-child(3){animation-delay:280ms}
+.gs[data-dir="first"] [data-screen="welcome"].is-on .gs-tiles>li:nth-child(4){animation-delay:360ms}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.gs-tile:active,.gs-ctl:active,.gs-btn:active{transform:none}}

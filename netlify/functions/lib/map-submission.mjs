@@ -20,6 +20,7 @@ export const FORMS = {
   board:               { label: 'Board of Directors interest', interest: ['Volunteering'],        relationship: ['Board Candidate'], topics: ['Mission'] },
   invest:              { label: 'Investor inquiry',        interest: [],                          relationship: ['Connector'],      topics: ['Intro'] },
   careers:             { label: 'Job application',         interest: [],                          relationship: [],                 topics: ['Operations'] },
+  'legacy-gift':       { label: 'Legacy gift meeting request', interest: ['Donating'],            relationship: ['Prospect'],       topics: ['Donation'] },
   newsletter:          { label: 'Newsletter signup',       interest: [],                          relationship: [],                 topics: ['Mission'] },
   'partner-foundations': { label: 'Foundation partnership', interest: ['Partnership / sponsorship'], relationship: ['Prospect'],    topics: ['Partnership'] },
   'soft-landing':        { label: 'Soft landing inquiry',    interest: ['Partnership / sponsorship'], relationship: ['Prospect'],       topics: ['Partnership'] },
