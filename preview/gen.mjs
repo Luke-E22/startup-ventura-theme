@@ -911,7 +911,7 @@ const SCALED_ALL = [
   ['Patagonia', 'ACUwK2sBwEI', 'patagonia', 'Ventura', '1:50', 'From climbing hardware in a car trunk to $1.47 billion in sales.'],
   ['Amgen', 'O4U4Usy_cTQ', 'amgen', 'Thousand Oaks', '1:42', 'From a staff of three to about 28,000 people.'],
   ['Haas Automation', '-nCOcKLIi_g', 'haas', 'Oxnard', '1:42', 'From one shop owner\u2019s tool to 200,000 machines.'],
-  ['Semtech', '', 'semtech', 'Camarillo', '1:45', 'From nearly missing payroll to $1.05 billion in sales.'],
+  ['Semtech', 'dc3_HIQKadE', 'semtech', 'Camarillo', '1:45', 'From nearly missing payroll to $1.05 billion in sales.'],
   ['The Trade Desk', '', 'the-trade-desk', 'Ventura', '1:45', 'From a 2009 start in Ventura to $2.9 billion in revenue.'],
   ['Curri', '', 'curri', 'Ventura', '1:48', 'Two friends, a plumbing job and a delivery fleet on demand.'],
   ['Swarm Aero', '', 'swarm-aero', 'Oxnard', '1:52', 'Four years old, with an aircraft designed to be built 1,000 times a year.'],
