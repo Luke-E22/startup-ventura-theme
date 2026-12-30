@@ -8,7 +8,7 @@ import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
 import { APPS_PHASE, APPS_OPEN, AP } from './apps-phase.mjs';
 import { visionTimeline } from './vision-timeline.mjs';
-import { FEEDS, SITE_ORIGIN, feedEvents, calendarText, googleCopyUrl, nextOccurrence, repeatLabel, singleText, subscribeLinks, timeLabel } from './calendar.mjs';
+import { FEEDS, SITE_ORIGIN, anchorFor, feedEvents, calendarText, googleCopyUrl, nextOccurrence, repeatLabel, singleText, subscribeLinks, timeLabel } from './calendar.mjs';
 import { createRequire } from 'node:module';
 // The donor calculator's words come from the same code the browser runs (see giftCalc).
 const { describeGift, money: giftMoney } = createRequire(import.meta.url)('../startup-ventura/assets/js/gift-calc.js');
@@ -531,8 +531,8 @@ const analyticsHead = () => {
 const analyticsBody = () => GTM_ID ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n` : '';
 
 // Events schedule and calendar feeds. preview/events-data.json is refreshed at build time by
-// scripts/fetch-events.mjs (the committed JSON is the last fallback; edit events at the
-// source, not here). calendar.mjs turns it into dates, feeds and subscribe links. Titles
+// scripts/fetch-events.mjs from the public Google calendar (the committed JSON is the last
+// fallback; edit events in Google Calendar, not here). calendar.mjs turns it into dates, feeds and subscribe links. Titles
 // and descriptions are external data, so the renderer escapes them.
 const EVENTS_JSON = path.join(path.dirname(new URL(import.meta.url).pathname), 'events-data.json');
 // EVENTS_NOW=<ISO time> builds the schedule and the feeds as if it were that moment.
@@ -549,7 +549,7 @@ const fmtEventDate = (iso) => {
 // The rows on /events and /workshops: upcoming only, soonest first, undated ("Date coming")
 // last. A repeating event is one row showing its next date. A cancelled event stays, marked,
 // until its date passes.
-const workshopEvents = allEvents.filter((e) => e.status !== 'completed').map((e) => ({ ...e, at: nextOccurrence(e, EVENTS_BUILD_NOW) }))
+const workshopEvents = allEvents.map((e) => ({ ...e, at: nextOccurrence(e, EVENTS_BUILD_NOW) }))
   .filter((e) => !e.start || e.at)
   .map((e) => ({ ...e, iso: e.at ? e.at.start.slice(0, 10) : '', date: e.at ? fmtEventDate(e.at.start) : 'TBD' }))
   .sort((a, b) => (a.at?.start || '9999').localeCompare(b.at?.start || '9999'));
@@ -594,7 +594,7 @@ const icsEsc = (s) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 // One event as a download: a one-time copy, and the page says so.
 const icsFile = (e) => {
-  const file = `event-${slugify(e.title)}${e.num ? `-${e.num}` : ''}.ics`;
+  const file = `${anchorFor(e)}-${slugify(e.title)}.ics`;
   fs.writeFileSync(path.join(OUT, file), singleText(e));
   return file;
 };
@@ -3399,10 +3399,10 @@ page('events.html', {
   body: pageHead('Events', 'Be in the room.', 'Free workshops for Ventura County small businesses and founders. We are setting dates now. Plus Lunch &amp; Learns and Demo Day. Get on the list and we will email you every invitation.', true, { photo: 'fullRoom', dark: true }) +
     `<section class="section"><div class="wrap wrap--narrow">${headC('The schedule', 'The workshop series and beyond.', 'Free sessions on starting and growing a business. We are setting dates now; invitations go out by email first.')}
     ${calendarOpener}
-    ${workshopEvents.length ? `<ol class="event-list">${workshopEvents.map((e) => `<li class="event-row${e.status === 'cancelled' ? ' event-row--off' : ''}"${e.num ? ` id="event-${e.num}"` : ''}>${eventDate(e)}<div>
+    ${workshopEvents.length ? `<ol class="event-list">${workshopEvents.map((e) => `<li class="event-row${e.status === 'cancelled' ? ' event-row--off' : ''}"${e.at ? ` id="${anchorFor(e)}"` : ''}>${eventDate(e)}<div>
       <h3 class="event-row__title">${e.benefit ? `<a href="benefit.html">${esc(e.title)}</a>` : esc(e.title)}</h3>
       ${e.at ? `<p class="event-row__when">${eventWhen(e)}</p>` : ''}
-      ${e.desc ? `<p class="event-row__desc">${esc(e.desc)}</p>` : ''}
+      ${e.desc ? `<p class="event-row__desc">${esc(e.desc).replace(/\n+/g, '<br>')}</p>` : ''}
       ${e.benefit ? '<p><a class="event-rsvp__link" href="benefit.html#rsvp">Details and tickets</a></p>' : !e.at || e.status === 'cancelled' ? '' : `<p>${e.link ? `<a class="event-rsvp__link" href="${esc(e.link)}" target="_blank" rel="noopener">Details and RSVP</a>` : `<a class="event-rsvp__link" data-rsvp-open href="${NOTION_RSVP_FORM_URL}" target="_blank" rel="noopener">RSVP</a>`}</p>`}
       ${e.benefit ? `<p class="event-row__add">Save just this event: <a href="${benefitGcal()}" target="_blank" rel="noopener">Google</a> &middot; <a href="${BENEFIT_ICS}">Apple / Outlook</a>. A one-time copy that will not update.</p>` : !e.at || e.status === 'cancelled' ? '' : `<p class="event-row__add">Save just this event: <a href="${esc(googleCopyUrl(e, e.at))}" target="_blank" rel="noopener">Google</a> &middot; <a href="${icsFile(e)}">Apple / Outlook</a>. A one-time copy that will not update.</p>`}
     </div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>` : `<p class="muted" style="margin-top:12px">The next series is being scheduled now. Get on the list below and you will hear first.</p>`}

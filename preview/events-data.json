@@ -1,7 +1,6 @@
 [
   {
     "id": "3a1b850d-eb8d-81ef-82d3-cd325246356e",
-    "num": 2,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Get Your Local Business on Google Search and Maps",
@@ -11,14 +10,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-81df-a2e6-d91269536ac9",
-    "num": 3,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Make Your Website Work for You",
@@ -28,14 +23,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-81c7-88a5-f484ec4e3265",
-    "num": 4,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Reach Customers Online with Google",
@@ -45,14 +36,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-818c-b46e-d753d239b2db",
-    "num": 5,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Launch Your Business with Customer-Focused Marketing",
@@ -62,14 +49,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-81af-aaa1-e6ead4882274",
-    "num": 6,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Learn the Basics of Google Ads",
@@ -79,14 +62,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-81dd-9cf6-c5ec62911e21",
-    "num": 7,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Increase Your Sales with Google Tools",
@@ -96,14 +75,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-8189-9f1f-dfc087fdbc92",
-    "num": 8,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Make Better Business Decisions with Analytics",
@@ -113,14 +88,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-8192-9c69-f5b9ed1ed8a5",
-    "num": 9,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Use YouTube To Grow Your Business",
@@ -130,14 +101,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-81fe-8b0d-e60dd1b1de30",
-    "num": 10,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Grow Your Business with AI-Powered Tools by Google",
@@ -147,14 +114,10 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   },
   {
     "id": "3a1b850d-eb8d-8180-b6fe-c6682ee5ccda",
-    "num": 11,
     "kind": "workshop",
     "status": "confirmed",
     "title": "Cybersecurity and Your Small Business",
@@ -164,9 +127,6 @@
     "end": "",
     "location": "",
     "link": "",
-    "repeat": "",
-    "until": "",
-    "skip": [],
     "edited": "2026-11-10T04:32:00.000Z"
   }
 ]
