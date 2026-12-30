@@ -84,3 +84,53 @@ test('the sync ignores a submission that did not come through submit', async () 
   assert.notEqual(signed.body, 'ignored');
   assert.ok(calls.some((c) => c.url.includes('api.notion.com')), 'Notion was called for the signed one');
 });
+
+test('a form without a name field gets the email in the notification subject', async () => {
+  globalThis.fetch = fakeFetch({ 'https://challenges.cloudflare.com/turnstile/v0/siteverify': { status: 200, json: { success: true } } });
+  await submit(post({ 'form-name': 'newsletter', email: 'pat@example.org', subject: 'Newsletter sign-up', 'cf-turnstile-response': 'good' }));
+  assert.equal(new URLSearchParams(calls[1].body).get('subject'), 'Newsletter sign-up: pat@example.org');
+});
+
+const KLAVIYO = 'https://a.klaviyo.com/api/';
+const syncOne = async (form_name, data, replies = {}) => {
+  const { handler: sync } = await import('../netlify/functions/submission-created.mjs');
+  process.env.NOTION_TOKEN = 'secret_test';
+  process.env.KLAVIYO_PRIVATE_KEY = 'pk_test';
+  process.env.KLAVIYO_LIST_ID = 'LIST';
+  globalThis.fetch = fakeFetch({ [`${KLAVIYO}profile-subscription-bulk-create-jobs`]: { status: 202, json: {} }, [`${KLAVIYO}profile-import`]: { status: 201, json: { data: { id: 'P1' } } }, ...replies });
+  try {
+    const res = await sync({ body: JSON.stringify({ payload: { form_name, data: { ...data, 'sv-verified': signSubmission(form_name, data.email) }, created_at: '2026-12-30T12:00:00Z' } }) });
+    const klaviyo = calls.filter((c) => c.url.startsWith(KLAVIYO)).map((c) => ({ path: c.url.slice(KLAVIYO.length), data: JSON.parse(c.body).data }));
+    const interaction = calls.filter((c) => c.url.endsWith('/v1/pages')).map((c) => JSON.parse(c.body).properties).find((p) => p.Notes);
+    return { res, klaviyo, notes: interaction?.Notes.rich_text[0].text.content };
+  } finally { delete process.env.KLAVIYO_PRIVATE_KEY; delete process.env.KLAVIYO_LIST_ID; }
+};
+
+test('every form adds the person to the Klaviyo list, and only the newsletter subscribes', async () => {
+  const job = await syncOne('careers', { name: 'Pat van Lee', email: 'pat@example.org', message: 'Hi', subject: 'Job application: Pat van Lee' });
+  assert.deepEqual(job.klaviyo.map((c) => c.path), ['profile-import', 'lists/LIST/relationships/profiles']);
+  assert.deepEqual(job.klaviyo[1].data, [{ type: 'profile', id: 'P1' }]);
+  assert.deepEqual(job.klaviyo[0].data.attributes, { email: 'pat@example.org', properties: { 'Website form: Job application': '2026-12-30' }, first_name: 'Pat', last_name: 'van Lee' });
+  assert.match(job.notes, /\nKlaviyo: added to the Email List$/);
+  assert.doesNotMatch(job.notes, /subject:/);
+  calls.length = 0;
+  const news = await syncOne('newsletter', { email: 'sam@example.org', interest: 'Founder' });
+  assert.deepEqual(news.klaviyo.map((c) => c.path), ['profile-import', 'profile-subscription-bulk-create-jobs']);
+  assert.equal(news.klaviyo[0].data.attributes.properties.interest, 'Founder');
+  assert.equal(news.klaviyo[0].data.attributes.first_name, undefined);
+  assert.equal(news.klaviyo[1].data.relationships.list.data.id, 'LIST');
+  assert.match(news.notes, /\nKlaviyo: subscribed/);
+});
+
+test('a Klaviyo failure still files the person in the CRM and says so in the notes', async () => {
+  const r = await syncOne('contact', { name: 'Pat Lee', email: 'pat@example.org', message: 'x'.repeat(5000) }, { [`${KLAVIYO}profile-import`]: { status: 403, json: { errors: [] } } });
+  assert.equal(r.res.body, 'synced');
+  assert.match(r.notes, /\nKlaviyo: FAILED, not added$/);
+  assert.ok(r.notes.length <= 2000);
+});
+
+test('a giving inquiry reaches the CRM', async () => {
+  const r = await syncOne('giving', { name: 'Pat Lee', email: 'pat@example.org', message: 'Hi', interest: 'An individual gift' });
+  assert.equal(r.res.body, 'synced');
+  assert.ok(r.notes);
+});
