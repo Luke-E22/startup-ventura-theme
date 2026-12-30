@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
+import { FEEDS } from './calendar.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GEN = path.join(root, 'preview', 'gen.mjs');
@@ -74,6 +75,17 @@ for (const name of fs.readdirSync(SITE)) {
     pages++;
   } else {
     fs.copyFileSync(src, path.join(DIST, name));
+  }
+}
+
+// 4b. The calendar feeds (preview/site/calendar/). Their addresses are permanent, so a build
+//     that lost one must stop here and leave the last good deploy up.
+fs.cpSync(path.join(SITE, 'calendar'), path.join(DIST, 'calendar'), { recursive: true });
+for (const feed of FEEDS) {
+  const file = path.join(DIST, feed.path);
+  if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').endsWith('END:VCALENDAR\r\n')) {
+    console.error(`ERROR: calendar feed ${feed.path} is missing or incomplete`);
+    process.exit(1);
   }
 }
 

@@ -1,67 +1,92 @@
-// Pulls the events schedule from the Notion "Website Events" database into
-// preview/events-data.json, which gen.mjs renders on /events.
+// Pulls the events schedule from the Notion CRM "Events" database into
+// preview/events-data.json, which gen.mjs renders on /events, /workshops and in the
+// calendar feeds (preview/calendar.mjs).
 //
-// Design: fail-soft. This script NEVER breaks the build — if NOTION_TOKEN is
-// missing (local dev) or Notion errors, it logs and leaves the committed
-// snapshot in place, so the site simply serves the last known schedule.
+// Design: fail-soft. This script NEVER breaks the build. If NOTION_TOKEN is missing (local
+// dev) or Notion errors, it falls back to the list the live site published last, and only
+// then to the committed snapshot. The live list comes first because an old snapshot would
+// silently drop events from every subscriber's calendar until the next good build.
 //
-// Source of truth: Notion > Startup Ventura CRM > "Events" — the SAME database
-// the CRM uses for RSVPs/outreach, so there is exactly one events list.
-// Published rows: Status = "Upcoming" or "Registration Open", sorted by Date.
-// (Draft/Planning stay internal; Completed ages out; Cancelled disappears.)
-// The "Website Category" select is the tag pill on the site (optional).
+// Source of truth: Notion > Startup Ventura CRM > "Events", the SAME database the CRM uses
+// for RSVPs and outreach, so there is exactly one events list.
+//   Upcoming, Registration Open: on the site, and in the feeds once the row has a Date.
+//   Cancelled: marked as cancelled on the site and in the feeds, then dropped. Use this
+//     instead of deleting a row, so subscribers see that it is off.
+//   Completed: off the site, kept in the feeds for a year so it stays in people's calendars.
+//   Draft, Planning: internal.
+// Rows also need Audience = Public. Event Type "Workshop Series" is a workshop, everything
+// else a community event. "Website Category" is the tag pill on the site (optional).
+// Repeating events: Repeats, Repeat Until and Skip Dates (optional; one-time without them).
 // Rebuilds nightly via .github/workflows/nightly-rebuild.yml -> Netlify hook.
 //
-// Requires (Netlify env): NOTION_TOKEN — internal integration secret with
-// read access, connected to the Events database in Notion.
+// Requires (Netlify env): NOTION_TOKEN, an internal integration secret with read access,
+// connected to the Events database in Notion.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { fromNotion, NOTION_STATUSES, SITE_ORIGIN } from '../preview/calendar.mjs';
 
 const DB_ID = '5ae3efc8789848eba86180096ffd78ef'; // CRM "Events" DB (not secret)
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'preview', 'events-data.json');
+export const LIVE_LIST = `${SITE_ORIGIN}/calendar/events.json`;
 
-const token = process.env.NOTION_TOKEN;
-if (!token) {
-  console.log('events: NOTION_TOKEN not set — using the committed snapshot.');
-  process.exit(0);
+/** The list the live site published last, or null (not launched yet, offline, bad data). */
+export async function lastPublished() {
+  try {
+    const res = await fetch(LIVE_LIST, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return null;
+    const list = await res.json();
+    return Array.isArray(list) && list.length && list.every((e) => e && e.id && e.title && 'start' in e) ? list : null;
+  } catch { return null; }
 }
 
-try {
-  const res = await fetch(`https://api.notion.com/v1/databases/${DB_ID}/query`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Notion-Version': '2022-06-28',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      filter: { or: [
-        { property: 'Status', select: { equals: 'Upcoming' } },
-        { property: 'Status', select: { equals: 'Registration Open' } },
-      ] },
-      sorts: [{ property: 'Date', direction: 'ascending' }],
-      page_size: 100,
-    }),
-  });
-  if (!res.ok) throw new Error(`Notion API ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const data = await res.json();
+/** Every publishable row in Notion. Throws on any problem. */
+export async function fromNotionDb(token) {
+  const pages = [];
+  let cursor;
+  do {
+    const res = await fetch(`https://api.notion.com/v1/databases/${DB_ID}/query`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        filter: { or: NOTION_STATUSES.map((name) => ({ property: 'Status', select: { equals: name } })) },
+        sorts: [{ property: 'Date', direction: 'ascending' }],
+        page_size: 100,
+        ...(cursor ? { start_cursor: cursor } : {}),
+      }),
+    });
+    if (!res.ok) throw new Error(`Notion API ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const data = await res.json();
+    pages.push(...(data.results || []));
+    cursor = data.has_more ? data.next_cursor : undefined;
+  } while (cursor);
+  const events = pages.map(fromNotion).filter(Boolean);
+  if (!events.length) throw new Error('query returned zero publishable events');
+  return events;
+}
 
-  // Only Public events reach the website. Before the Audience property exists every row counts as Public.
-  const events = (data.results || []).filter((p) => !p.properties?.Audience || p.properties.Audience.select?.name === 'Public').map((p) => ({
-    date: p.properties?.Date?.date?.start || '',
-    tag: p.properties?.['Website Category']?.select?.name || '',
-    title: (p.properties?.['Event Name']?.title || []).map((t) => t.plain_text).join('').trim(),
-    desc: (p.properties?.Description?.rich_text || []).map((t) => t.plain_text).join('').trim(),
-  })).filter((e) => e.title && (!e.date || /^\d{4}-\d{2}-\d{2}/.test(e.date)));
-  // Rows without a Date publish as "TBD" on the site (no calendar links);
-  // they gain everything back automatically once a date is set in Notion.
+/** The list to build with, and where it came from. list is null when the snapshot should stay. */
+export async function loadEvents(token) {
+  const live = await lastPublished();
+  if (token) {
+    try {
+      const rows = await fromNotionDb(token);
+      // An event cancelled before the public ever saw it is nobody's business.
+      const list = live ? rows.filter((e) => e.status !== 'cancelled' || live.some((l) => l.id === e.id)) : rows;
+      return { list, from: 'Notion' };
+    } catch (err) {
+      console.warn(`events: Notion fetch failed (${err.message}).`);
+    }
+  } else console.log('events: NOTION_TOKEN not set.');
+  return { list: live, from: live ? 'the live site' : 'the committed snapshot' };
+}
 
-  if (!events.length) throw new Error('query returned zero valid publishable events — keeping snapshot');
-
-  fs.writeFileSync(OUT, JSON.stringify(events, null, 2) + '\n');
-  console.log(`events: fetched ${events.length} from Notion.`);
-} catch (err) {
-  console.warn(`events: Notion fetch failed (${err.message}) — using the committed snapshot.`);
-  process.exit(0);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { list, from } = await loadEvents(process.env.NOTION_TOKEN);
+  if (list) fs.writeFileSync(OUT, JSON.stringify(list, null, 2) + '\n');
+  console.log(`events: using ${from}${list ? ` (${list.length} events)` : ''}.`);
+  for (const e of list || []) {
+    if (e.start.includes('T') && !e.end) console.warn(`events: "${e.title}" has no end time; the calendar shows one hour.`);
+    if (e.until && !e.repeat) console.warn(`events: "${e.title}" has Repeat Until but no Repeats value.`);
+  }
 }
