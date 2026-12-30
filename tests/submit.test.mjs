@@ -97,7 +97,7 @@ const syncOne = async (form_name, data, replies = {}) => {
   process.env.NOTION_TOKEN = 'secret_test';
   process.env.KLAVIYO_PRIVATE_KEY = 'pk_test';
   process.env.KLAVIYO_LIST_ID = 'LIST';
-  globalThis.fetch = fakeFetch({ [`${KLAVIYO}profile-subscription-bulk-create-jobs`]: { status: 202, json: {} }, ...replies });
+  globalThis.fetch = fakeFetch({ [`${KLAVIYO}profile-subscription-bulk-create-jobs`]: { status: 202, json: {} }, [`${KLAVIYO}profile-import`]: { status: 201, json: { data: { id: 'P1' } } }, ...replies });
   try {
     const res = await sync({ body: JSON.stringify({ payload: { form_name, data: { ...data, 'sv-verified': signSubmission(form_name, data.email) }, created_at: '2026-12-30T12:00:00Z' } }) });
     const klaviyo = calls.filter((c) => c.url.startsWith(KLAVIYO)).map((c) => ({ path: c.url.slice(KLAVIYO.length), data: JSON.parse(c.body).data }));
@@ -106,11 +106,12 @@ const syncOne = async (form_name, data, replies = {}) => {
   } finally { delete process.env.KLAVIYO_PRIVATE_KEY; delete process.env.KLAVIYO_LIST_ID; }
 };
 
-test('every form adds a Klaviyo profile, and only the newsletter subscribes', async () => {
+test('every form adds the person to the Klaviyo list, and only the newsletter subscribes', async () => {
   const job = await syncOne('careers', { name: 'Pat van Lee', email: 'pat@example.org', message: 'Hi', subject: 'Job application: Pat van Lee' });
-  assert.deepEqual(job.klaviyo.map((c) => c.path), ['profile-import']);
+  assert.deepEqual(job.klaviyo.map((c) => c.path), ['profile-import', 'lists/LIST/relationships/profiles']);
+  assert.deepEqual(job.klaviyo[1].data, [{ type: 'profile', id: 'P1' }]);
   assert.deepEqual(job.klaviyo[0].data.attributes, { email: 'pat@example.org', properties: { 'Website form: Job application': '2026-12-30' }, first_name: 'Pat', last_name: 'van Lee' });
-  assert.match(job.notes, /\nKlaviyo: added/);
+  assert.match(job.notes, /\nKlaviyo: added to the Email List$/);
   assert.doesNotMatch(job.notes, /subject:/);
   calls.length = 0;
   const news = await syncOne('newsletter', { email: 'sam@example.org', interest: 'Founder' });

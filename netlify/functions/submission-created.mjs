@@ -80,16 +80,15 @@ function interactionProperties(m, personId, klaviyo) {
 }
 
 // Klaviyo (no Zapier, no on-page Klaviyo script): with KLAVIYO_PRIVATE_KEY and
-// KLAVIYO_LIST_ID in the Netlify environment, everyone who sends a form becomes a
-// Klaviyo profile, with one property per form they sent ("Website form: Job
-// application" = the date), so each form can be a segment. Without the two variables
-// this step is skipped.
-// ONLY the newsletter form subscribes someone, because it is the only one that asks
-// for the newsletter. The other forms never touch marketing consent: subscribing
-// through the API also lifts an earlier unsubscribe, which a job application or a
-// contact message does not ask for.
-// The outcome is written as the "Klaviyo:" line of the CRM interaction's notes, which
-// the form tracker page reads.
+// KLAVIYO_LIST_ID in the Netlify environment, everyone who sends a form gets a Klaviyo
+// profile and joins that list (the Email List the newsletter goes to), with one property
+// per form they sent ("Website form: Job application" = the date), so each form can be
+// a segment. Until December 2026 only the newsletter form did this and everyone else
+// was imported by hand. Without the two variables this step is skipped.
+// ONLY the newsletter form records marketing consent. The others are added to the list
+// with their consent left as it was, because subscribing through the API also lifts an
+// earlier unsubscribe, which a job application or a contact message does not ask for.
+// The outcome is written as the "Klaviyo:" line of the CRM interaction's notes.
 // If the newsletter's profile step fails, the subscription still goes through. Klaviyo
 // retires an API revision two years after release: move KLAVIYO_REVISION forward before
 // 2028-10. Functions read environment variables at deploy time, so redeploy after
@@ -113,14 +112,20 @@ async function klaviyoAdd(m) {
     if (rest.length) attributes.last_name = rest.join(' ');
   }
   if (m.company) attributes.organization = m.company;
+  let profileId;
   try {
     const up = await send('profile-import', { type: 'profile', attributes });
     if (!up.ok) throw new Error(`${up.status}: ${(await up.text()).slice(0, 200)}`);
+    profileId = (await up.json()).data?.id;
   } catch (err) {
     if (!newsletter) throw err;
     console.error(`submission-created: Klaviyo profile step failed for ${m.email}, subscribing anyway: ${err.message}`);
   }
-  if (!newsletter) return 'added (not subscribed to the newsletter by this form)';
+  if (!newsletter) {
+    const join = await send(`lists/${encodeURIComponent(list)}/relationships/profiles`, [{ type: 'profile', id: profileId }]);
+    if (!join.ok) throw new Error(`list ${join.status}: ${(await join.text()).slice(0, 200)}`);
+    return 'added to the Email List';
+  }
 
   const res = await send('profile-subscription-bulk-create-jobs', {
     type: 'profile-subscription-bulk-create-job',
