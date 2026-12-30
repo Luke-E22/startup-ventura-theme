@@ -59,7 +59,7 @@
 
 /* 4. Give */
 .gcalc__go{margin-top:clamp(22px,3vw,30px)}
-.gcalc__btn{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:54px;padding:14px 30px;border:1.5px solid var(--g-line);border-radius:999px;color:var(--g-ink);font:800 18px/1.15 var(--g-display);letter-spacing:-.01em;text-align:center;text-decoration:none;transition:background-color .16s,border-color .16s,transform .09s ease-out}
+.gcalc__btn{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .3em;min-height:54px;padding:14px 30px;border:1.5px solid var(--g-line);border-radius:999px;color:var(--g-ink);font:800 18px/1.15 var(--g-display);letter-spacing:-.01em;text-align:center;text-decoration:none;transition:background-color .16s,border-color .16s,transform .09s ease-out}
 .gcalc__btn:hover{border-color:var(--g-blue)}
 .gcalc__btn:active{transform:scale(.97)}
 .gcalc__btn--give{background:var(--g-coral);border-color:var(--g-coral);color:var(--g-coral-ink)}
