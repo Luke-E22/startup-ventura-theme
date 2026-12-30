@@ -1,0 +1,134 @@
+/* The founder application, /founder-application: the Give page's dark stage with a few questions a
+   screen. Loads after give-stage.css, on that page alone. Everything here starts with .fa so it
+   cannot reach the Give page or the mentor sign-up. No coral: coral is for giving money. */
+.fa-form{flex:1;display:flex;flex-direction:column}
+.fa .nf-hp{display:none}
+.fa [hidden]{display:none!important}
+.fa-step{font:700 13px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sky)}
+.fa-btn{background:var(--strong);color:var(--bg);border:0;cursor:pointer}
+.fa-btn[disabled]{opacity:.7;cursor:progress}
+@media (hover:hover){.fa-btn:hover{background:#fff}}
+.fa-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.fa-hint{font-size:15.5px;line-height:1.5;color:#A9C0CD;max-width:62ch}
+.fa-hint a,.fa-note a{color:var(--strong);text-decoration-color:var(--line-sky);text-underline-offset:3px}
+.fa-note{padding:14px 18px;border:1px solid var(--line-sky);border-radius:14px;background:var(--raise);color:var(--strong);font-size:17px;max-width:62ch}
+.fa-saved{min-height:1.5em;font-size:15px;color:#A9C0CD}
+
+/* how far along: a line at the foot of the top bar */
+.fa-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08);opacity:0;transition:opacity .2s}
+.fa:not([data-at="welcome"]) .fa-bar{opacity:1}
+.fa-bar i{display:block;height:100%;width:100%;background:var(--sky);transform:scaleX(var(--done,0));transform-origin:0 50%;transition:transform var(--step) var(--ease)}
+
+/* the first screen: the film beside what happens next */
+.gs.fa .gs-screen[data-screen="welcome"]{justify-content:center}
+.gs.fa .gs-screen[data-screen="welcome"] .gs-h{max-width:none;font-size:clamp(42px,min(6vw,10vh),88px)}
+.gs.fa .gs-screen[data-screen="welcome"] .gs-lead{max-width:52ch}
+.fa-first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.fa-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;background:#000}
+.fa-video-note{margin-top:10px;font-size:15px;color:#A9C0CD}
+.fa-expect{border:1px solid var(--line);border-radius:22px;background:var(--raise);padding:clamp(20px,2.2vw,30px)}
+.fa-expect h2{margin:0 0 14px;font:800 clamp(21px,1.9vw,26px)/1.15 var(--display);letter-spacing:-.02em;color:var(--strong)}
+.fa-steps{list-style:none;margin:0;padding:0;counter-reset:fa;display:flex;flex-direction:column;gap:12px}
+.fa-steps li{counter-increment:fa;position:relative;padding-left:40px;font-size:17px;line-height:1.42}
+.fa-steps li::before{content:counter(fa);position:absolute;left:0;top:-1px;width:27px;height:27px;border:1px solid var(--line-sky);border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--mono);color:var(--sky)}
+.fa-steps b{color:var(--strong);font-weight:600}
+.fa-open,.fa-shut{display:flex;flex-direction:column;gap:14px}
+
+/* the questions */
+.js .gs.fa .gs-screen:not([data-screen="welcome"]){justify-content:flex-start;padding-top:clamp(20px,5vh,56px);padding-bottom:clamp(40px,9vh,96px)}
+.fa-q{display:flex;flex-direction:column;gap:clamp(24px,3.4vh,34px);max-width:680px}
+.fa-q--wide{max-width:none}
+.fa-field,.fa-founder{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:9px}
+.fa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px;align-items:start}
+.fa-grid>.fa-field:not(.fa-field--half){grid-column:1/-1}
+.fa-field>label:first-child,.fa-field legend,.fa-label{padding:0;font:600 18.5px/1.35 var(--body);color:var(--strong)}
+.fa-field legend{margin-bottom:9px}
+.fa-field em{font-style:normal;font-weight:400;font-size:15px;color:#A9C0CD}
+.fa-field .fa-hint{margin-top:-4px}
+.fa-field input:is([type="text"],[type="email"]),.fa-field select,.fa-field textarea{width:100%;min-height:56px;padding:14px 18px;border:1px solid rgba(255,255,255,.26);border-radius:14px;background:rgba(14,24,30,.82);color:var(--strong);font:400 18px/1.45 var(--body)}
+.fa-field textarea{display:block;resize:vertical}
+@supports (field-sizing:content){.fa-field textarea{field-sizing:content;max-height:70vh}}
+.fa-field ::placeholder{color:#7F99A8}
+.fa-field select{appearance:none;padding-right:48px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2378B4D8' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+.fa-field select option{background:#142530;color:#F2F7FA}
+.fa-field :is(input,select,textarea):focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-color:var(--sky);border-radius:14px}
+.fa-field [aria-invalid="true"]:not([type="radio"],[type="checkbox"]){border-color:#F0937E}
+.fa-under{display:flex;justify-content:space-between;gap:16px}
+.fa-under:has(>.fa-err[hidden]:only-child){display:none}
+.fa-count{margin-left:auto;font:400 13px/1.4 var(--mono);color:#A9C0CD;white-space:nowrap}
+.fa-count.is-over{color:#FFB5A3;font-weight:700}
+.fa-err{font-size:15.5px;line-height:1.45;color:#FFB5A3}
+.fa-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px}
+.fa-opts--stack{grid-template-columns:minmax(0,1fr);max-width:none}
+.fa-opt{display:flex;align-items:center;gap:14px;min-height:56px;padding:13px 18px;border:1px solid var(--line);border-radius:16px;background:var(--raise);color:var(--strong);font:600 17.5px/1.35 var(--body);cursor:pointer;transition:background-color .16s,border-color .16s}
+.fa-opt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--sky)}
+.fa-opt:has(input:checked){background:var(--raise-2);border-color:var(--sky)}
+.fa-opt:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:3px}
+.fa-opt input:focus-visible{outline:0}
+@media (hover:hover){.fa-opt:hover{background:var(--raise-2);border-color:var(--line-sky)}}
+
+/* co-founders, schools and jobs */
+.fa-founders{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.fa-founder{width:100%;gap:22px;border:1px solid var(--line);border-radius:22px;background:rgba(20,37,48,.92);padding:clamp(18px,2.4vw,28px)}
+.fa-founder>legend{float:left;width:100%;padding:0;font:800 24px/1.2 var(--display);letter-spacing:-.02em;color:var(--strong)}
+.fa-founder>legend+*{clear:both}
+.fa-row{display:grid;grid-template-columns:1.3fr 1.2fr .8fr;gap:10px;margin-bottom:12px}
+.fa-cell{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fa-cell label{font:400 15px/1.3 var(--body);color:#A9C0CD}
+.fa-rows .fa-row input:is([type="text"]){min-height:50px;padding:11px 14px;font-size:17px}
+.fa-add{align-self:flex-start;min-height:46px;padding:10px 20px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:none;color:var(--strong);font:600 16px/1.3 var(--body);text-align:left;cursor:pointer;transition:border-color .16s,color .16s}
+.fa-add--quiet{border-color:transparent;padding-inline:0;color:#A9C0CD;text-decoration:underline;text-decoration-color:var(--line-sky);text-underline-offset:4px}
+.fa-add.is-sure{color:#FFB5A3;text-decoration-color:currentColor}
+.fa-add:focus-visible{border-radius:999px}
+@media (hover:hover){.fa-add:hover{border-color:var(--sky);color:var(--sky)}.fa-add--quiet:hover{border-color:transparent}}
+
+/* the deck */
+.fa-deck__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.fa-file{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:12px 24px;border:1px solid var(--line-sky);border-radius:999px;background:var(--raise);color:var(--strong);font:600 17px/1.2 var(--body);cursor:pointer}
+.fa-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.fa-file:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:3px}
+.fa-file:has(input:disabled){opacity:.7}
+.fa-deck__state{font-size:16px;color:var(--strong);overflow-wrap:anywhere}
+.fa-deck__state:empty{display:none}
+
+/* check and send */
+.fa-sections{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px;align-items:start}
+.fa-sections>li{border:1px solid var(--line);border-radius:18px;background:var(--raise)}
+.fa-sections>li.is-left{border-color:var(--line-sky)}
+.fa-sections>li>a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;min-height:56px;padding:15px 18px;color:var(--strong);text-decoration:none;border-radius:18px}
+.fa-sections b{font:800 18px/1.25 var(--display);letter-spacing:-.012em}
+.fa-sections [data-state]{flex:none;font-size:15px;color:var(--sky)}
+.fa-sections .is-done [data-state]::before{content:"";display:inline-block;width:12px;height:6px;margin-right:8px;border-left:2px solid var(--sky);border-bottom:2px solid var(--sky);transform:translateY(-4px) rotate(-45deg)}
+.fa-sections ul{list-style:none;margin:0;padding:0 18px 14px;display:flex;flex-direction:column;gap:2px}
+.fa-sections ul:empty{display:none}
+.fa-sections ul a{display:block;padding:6px 0;font-size:15.5px;line-height:1.4;color:var(--text);text-decoration-color:var(--line-sky);text-underline-offset:3px}
+.fa-sections ul a.is-wrong{color:#FFB5A3}
+@media (hover:hover){.fa-sections a:hover{color:var(--sky)}}
+.fa-finish{display:flex;flex-direction:column;gap:18px;max-width:680px}
+.fa-status{font-size:17px;line-height:1.5}
+.fa-status:empty{display:none}
+.fa-status{padding:14px 18px;border:1px solid var(--line-sky);border-radius:14px;background:var(--raise);color:var(--strong)}
+.fa-status.is-err{border-color:#F0937E;color:#FFD9CF}
+/* the send button's three labels (as .swap in main.css) */
+.fa .swap{display:grid}
+.fa .swap>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+.fa .swap>span[aria-hidden="true"]{visibility:hidden}
+.fa .btn-spin{width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fa-spin .7s linear infinite}
+.fa .btn-tick{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes fa-spin{to{transform:rotate(360deg)}}
+
+@media (max-width:900px){
+  .fa-first{grid-template-columns:minmax(0,1fr)}
+  .gs.fa .gs-screen[data-screen="welcome"]{padding-top:12px;justify-content:flex-start}
+  .gs.fa .gs-screen[data-screen="welcome"] .gs-h{font-size:clamp(40px,9vw,56px)}
+}
+@media (max-width:820px){.js .gs.fa .gs-screen[data-photo="side"]{padding-top:min(16vh,132px)}}
+@media (max-width:640px){
+  .fa-grid{grid-template-columns:minmax(0,1fr)}
+  .fa-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .fa-row .fa-cell:first-child{grid-column:1/-1}
+  .fa-act .gs-btn{width:100%}
+  .fa-opt{font-size:17px}
+}
+/* with no JavaScript there is nothing to fill in: only the first screen shows, with its note */
+html:not(.js) .fa .gs-screen:not([data-screen="welcome"]),html:not(.js) .fa .gs-photo,html:not(.js) .fa-open{display:none}

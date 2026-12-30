@@ -6,7 +6,8 @@
 import fs from 'fs';
 import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
-import { APPS_PHASE, APPS_OPEN, AP } from './apps-phase.mjs';
+import { APPS_PHASE, APPS_OPEN, APPS_OPEN_AT, APPS_CLOSE_AT, APPS_GRACE_HOURS, AP } from './apps-phase.mjs';
+import { founderStage, founderTimeline } from './founder-application.mjs';
 import { visionTimeline } from './vision-timeline.mjs';
 import { FEEDS, SITE_ORIGIN, anchorFor, feedEvents, calendarText, googleCopyUrl, nextOccurrence, repeatLabel, singleText, subscribeLinks, timeLabel } from './calendar.mjs';
 import { createRequire } from 'node:module';
@@ -129,6 +130,10 @@ const PORTAL_MENTOR = `${PORTAL}/sign-in?tab=create&amp;next=/me/mentor`;
 // i feel its confusing with the form and the apply button"). The sign-up takes the person's answers
 // first and sends them on to the portal from /thanks-mentor, with mentorPortal().
 const MENTOR_SIGNUP = 'mentor-signup.html';
+// Where a founder applies (preview/founder-application.mjs), and where anyone finds an application they sent.
+const FOUNDER_APPLICATION = 'founder-application.html';
+const PORTAL_FIND = `${PORTAL}/find-application`;
+const startApplication = (loc, cls = 'btn--blue btn--lg', label = AP.formBtn) => `<a class="btn ${cls}" href="${FOUNDER_APPLICATION}" data-cta="founder-application" data-cta-location="${loc}">${label}</a>`;
 const mentorApply = (loc, cls = 'btn--blue', label = 'Apply to mentor') => `<a class="btn ${cls}" href="${MENTOR_SIGNUP}" data-cta="mentor-apply" data-cta-location="${loc}">${label}</a>`;
 const mentorPortal = (loc, cls = 'btn--blue', label = 'Create your portal account') => `<a class="btn ${cls}" href="${PORTAL_MENTOR}" data-cta="mentor-portal" data-cta-location="${loc}">${label}</a>`;
 // What a mentor can expect, in the order Luke gave (2026-12-29): "Mentor application in founder
@@ -807,12 +812,12 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
 <link rel="stylesheet" href="${A}/css/give-stage.css?v=5">
-${stage === 'mentor' ? `<link rel="stylesheet" href="${A}/css/mentor-stage.css?v=1">` : `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">`}
+${stage === 'founder' ? `<link rel="stylesheet" href="${A}/css/founder-stage.css?v=1">` : stage === 'mentor' ? `<link rel="stylesheet" href="${A}/css/mentor-stage.css?v=1">` : `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">`}
 <script>document.documentElement.className='js'</script>${analyticsHead()}</head>
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-${stage === 'mentor' ? `<script src="${A}/js/mentor-stage.js?v=1"></script>` : `<script src="${A}/js/gift-calc.js?v=4"></script>`}
+${stage === 'founder' ? `<script src="${A}/js/founder-stage.js?v=1"></script>` : stage === 'mentor' ? `<script src="${A}/js/mentor-stage.js?v=1"></script>` : `<script src="${A}/js/gift-calc.js?v=4"></script>`}
 <script src="${A}/js/main.js?v=61"></script>
 ${body.includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`);
@@ -3093,15 +3098,17 @@ const applyTimeline = [
   ['After you apply', 'A screening call, then a founder deep-dive. Decisions take four to six weeks from a complete application.'],
   ['Spring 2027', 'The 12 weeks begin and end with Demo Day in Ventura, roughly June or July 2027.'],
 ];
+// While applications are open, what the first-access form's place holds: what to have ready, and the way in.
+const applyStart = () => `<div class="entry-content"><h3>Have these ready</h3><ul><li><strong>A short video</strong> with every founder on camera, as an unlisted YouTube, Loom or Vimeo link. A phone video is fine.</li><li><strong>Your co-founders&rsquo; details:</strong> name, email, role, background, and the best thing each has built.</li><li><strong>The company:</strong> what you are making, how far along you are, who uses it, and how you make money or will.</li><li><strong>A pitch deck,</strong> if you have one. It is optional, a PDF up to 10 MB.</li></ul></div><div class="btn-row" style="margin-top:24px;justify-content:flex-start">${startApplication('apply-ready')}<a class="btn btn--outline btn--lg" href="${PORTAL_FIND}">Find an application you sent</a></div>`;
 page('apply.html', {
   title: AP.applyTitle, crumbsTrail: [['Home', 'index.html'], ['The Program', 'program.html'], ['Apply', '']],
   desc: AP.applyDesc,
   canonical: `${SITE}/apply`,
   body: pageHead('Founders &middot; Spring 2027 cohort', AP.head, AP.applySub) +
-    `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts">${applyTimeline.map(([k, v]) => `<div class="facts__item"><dt class="facts__k">${k}</dt><dd class="facts__v">${v}</dd></div>`).join('')}</dl><div class="center" style="margin-top:28px"><a class="btn btn--blue btn--lg" href="#first-access">${AP.formBtn}</a></div></div></section>
+    `<section class="section section--tight" style="padding-top:0"><div class="wrap"><dl class="facts">${applyTimeline.map(([k, v]) => `<div class="facts__item"><dt class="facts__k">${k}</dt><dd class="facts__v">${v}</dd></div>`).join('')}</dl><div class="center" style="margin-top:28px">${APPS_OPEN ? startApplication('apply-top') : `<a class="btn btn--blue btn--lg" href="#first-access">${AP.formBtn}</a>`}</div></div></section>
     ${filmBand('apply', `Your twelve weeks &middot; ${FILM_FOUNDER.length} video`, 'Week one to Demo Day, in 66 seconds.', 'A cohort of five to ten companies. Mentors who know your industry, a weekly Lunch &amp; Learn, and warm introductions to investors before Demo Day, for 8 to 12 hours of your week. You own your company, and we take no equity.', FILM_FOUNDER)}
     <section class="section section--pale" id="first-access"><div class="wrap"><div class="contact-layout">
-    <div>${head(...AP.listHead)}<div style="margin-top:28px">${form('apply', AP.formBtn, false, true, { twoCol: true, interest: ['Idea stage', 'Building, pre-revenue', 'Revenue, growing', 'Not sure yet'], interestLabel: 'What stage are you at?', msgLabel: 'What are you building? A sentence or two is perfect.', linkLabel: 'Company or LinkedIn link', redirect: '/thanks-apply' })}</div></div>
+    <div>${head(...AP.listHead)}<div style="margin-top:28px">${APPS_OPEN ? applyStart() : form('apply', AP.formBtn, false, true, { twoCol: true, interest: ['Idea stage', 'Building, pre-revenue', 'Revenue, growing', 'Not sure yet'], interestLabel: 'What stage are you at?', msgLabel: 'What are you building? A sentence or two is perfect.', linkLabel: 'Company or LinkedIn link', redirect: '/thanks-apply' })}</div></div>
     <aside class="contact-aside">
       ${eventPhoto('laughing')}
       <div class="contact-card"><h3>What you are applying to</h3><p>A 12-week accelerator for Ventura County founders, Spring 2027, designed with national accelerator brands like Plug and Play. Mentorship from operators who have built and scaled companies, weekly Lunch &amp; Learns, warm introductions to investors, and a Demo Day in front of invited investors. 5 to 10 companies per cohort. We do not invest; we introduce you to investors who do.</p></div>
@@ -3119,8 +3126,26 @@ page('apply.html', {
       <div class="eco-item"><h3>Prior funding: case by case</h3><p>If you have already raised money, apply anyway. We review those case by case if the company is still early.</p></div>
     </div></div></section>
     <section class="section section--pale grain"><div class="wrap">${headC('After you apply', 'We pick founders, not decks.', 'A great founder with an early idea beats a polished deck and a mediocre team.')}<div class="steps"><div class="step"><div class="step__num">01</div><div class="step__content"><h3 class="step__title">Application</h3><p class="step__body">We weight the founder over the idea.</p></div></div><div class="step"><div class="step__num">02</div><div class="step__content"><h3 class="step__title">Screening Call</h3><p class="step__body">We listen for clarity, drive, and commitment.</p></div></div><div class="step"><div class="step__num">03</div><div class="step__content"><h3 class="step__title">Founder Deep-Dive</h3><p class="step__body">The core interview, where founder quality shows.</p></div></div></div><div class="entry-content" style="margin-top:28px;max-width:72ch"><p>We look for commitment to building in Ventura County, clarity about the problem and the customer, how fast you have executed so far, and how you take feedback. We prefer two or more founders with complementary skills. Traction helps, but it is not required.</p><p>Every applicant hears back. Decisions take four to six weeks from a complete application. We announce the start date with decisions.</p><p>Need to add something after you submit? Email <a href="mailto:info@startupventura.com">info@startupventura.com</a> with your company name in the subject line. Founders who are not accepted are welcome to apply to a later cohort.</p></div></div></section>
-    <section class="section"><div class="wrap wrap--narrow">${head('Common questions', 'Before you apply.')}<div class="faq" style="margin-top:24px">${faqPick('Does it cost anything to apply?', 'Do I need to attend the workshop series before applying?', 'I have two ideas. Which should I apply with?', 'Can I update my application after submitting?', 'Can I get feedback if I am not accepted?', 'Can I reapply?', 'What is Demo Day?', 'What happens after Demo Day?')}</div><div class="btn-row" style="margin-top:28px;justify-content:flex-start"><a class="btn btn--blue btn--lg" href="#first-access">${AP.formBtn}</a><a class="btn btn--outline btn--lg" href="faq.html#applying">All questions</a></div></div></section>` +
+    <section class="section"><div class="wrap wrap--narrow">${head('Common questions', 'Before you apply.')}<div class="faq" style="margin-top:24px">${faqPick('Does it cost anything to apply?', 'Do I need to attend the workshop series before applying?', 'I have two ideas. Which should I apply with?', 'Can I update my application after submitting?', 'Can I get feedback if I am not accepted?', 'Can I reapply?', 'What is Demo Day?', 'What happens after Demo Day?')}</div><div class="btn-row" style="margin-top:28px;justify-content:flex-start">${APPS_OPEN ? startApplication('apply-faq') : `<a class="btn btn--blue btn--lg" href="#first-access">${AP.formBtn}</a>`}<a class="btn btn--outline btn--lg" href="faq.html#applying">All questions</a></div></div></section>` +
     ctaBand('Not looking to apply? Fund the founders who are.', 'none', { photo: 'smilingCrowd' }),
+});
+
+// THE FOUNDER APPLICATION → /founder-application (2026-12-30): the questions, the screens and why
+// they work the way they do are in founder-application.mjs. The page itself holds the dates: before
+// applications open it says when, and after they close it says so, without a rebuild. On a deploy
+// preview the dates are off, so the application can be looked at before it opens.
+page('founder-application.html', {
+  title: 'Founder Application', titleExact: 'Founder Application | Startup Ventura',
+  desc: 'Apply to Startup Ventura\'s Spring 2027 accelerator for Ventura County founders. No tuition, no fees, no equity.',
+  canonical: `${SITE}/founder-application`, robots: 'noindex', stage: 'founder',
+  body: founderStage({
+    A, gsPhoto, submitLabel, film: FILM_FOUNDER, findUrl: PORTAL_FIND,
+    openAt: APPS_OPEN_AT, closeAt: APPS_CLOSE_AT, graceHours: APPS_GRACE_HOURS, preview: process.env.CONTEXT === 'deploy-preview',
+    honeypot: '<p class="nf-hp" hidden aria-hidden="true"><label>Do not fill this out if you are human: <input name="website" tabindex="-1" autocomplete="off"></label></p>',
+    // Not .cf-turnstile yet: founder-stage.js adds that on the last screen. A token lasts five
+    // minutes, and nobody fills in this application in five minutes.
+    turnstile: TURNSTILE_SITE_KEY ? `<div class="sv-turnstile" data-turnstile data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark" data-size="flexible"></div>` : '',
+  }),
 });
 
 // MENTOR SIGN-UP → /mentor-signup (2026-12-29). The Give page's stage with a video first and one
@@ -3602,7 +3627,18 @@ funnelThanks('thanks-apply.html', {
   desc: AP.thanks.desc,
   h1: AP.thanks.h1,
   lede: AP.thanks.lede,
-  primary: ['See the program', 'accelerator.html'], secondary: ['Read the FAQ', 'faq.html#applying'],
+  primary: AP.thanks.primary || ['See the program', 'accelerator.html'], secondary: ['Read the FAQ', 'faq.html#applying'],
+});
+// After the founder application. The portal gives the same answer whether it stored the application
+// or already had one from that address, so nothing here may promise that this one was stored.
+funnelThanks('thanks-founder.html', {
+  title: 'Check Your Email', eyebrow: 'Founder application', event: 'founder_application',
+  desc: 'What happens after you apply to Startup Ventura\'s Spring 2027 accelerator.',
+  h1: 'Check your email.',
+  lede: 'We wrote to the lead founder&rsquo;s address. The email confirms that your application is in, or says what to do if we already had one from that address. If it does not arrive, look in the spam folder.',
+  extra: `<div class="thanks-next"><h2 class="thanks-next__title">What happens next</h2>${founderTimeline(APPS_CLOSE_AT, 'mentor-order', { sent: true })}<p class="thanks-next__note">Your answers are still saved in this browser, in case you need them. On a shared computer, clear them now. <span style="display:block;margin-top:12px"><button type="button" class="btn btn--outline" id="fa-clear">Clear my answers</button></span></p></div>
+  <script>(function(){var b=document.getElementById('fa-clear');b.addEventListener('click',function(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('sv.founder-application.')===0){localStorage.removeItem(k);}});}catch(e){}b.closest('p').textContent='Your answers are cleared from this browser.';});})();</script>`,
+  actions: `<a class="btn btn--blue" href="${PORTAL}/sign-in?tab=create" data-cta="founder-portal" data-cta-location="thanks-founder">Create an account to follow it</a><a class="btn btn--outline" href="${PORTAL_FIND}">Find an earlier application</a>`,
 });
 funnelThanks('thanks-mentor.html', {
   title: 'Thank You for Offering to Mentor', eyebrow: 'Mentor',

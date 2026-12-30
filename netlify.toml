@@ -266,6 +266,16 @@
   status = 200
 
 [[redirects]]
+  from = "/founder-application"
+  to = "/founder-application.html"
+  status = 200
+
+[[redirects]]
+  from = "/thanks-founder"
+  to = "/thanks-founder.html"
+  status = 200
+
+[[redirects]]
   from = "/mentor-signup"
   to = "/mentor-signup.html"
   status = 200

@@ -13,6 +13,8 @@ export const FORMS = {
   contact:             { label: 'Contact',                 interest: [],                          relationship: [],                 topics: ['Mission'] },
   connect:             { label: 'Connect (ad landing)',    interest: ['Donating'],                relationship: ['Prospect'],       topics: ['Donation'] },
   apply:               { label: 'Founder first access',    interest: ['Applying as a founder'],   relationship: ['Prospect'],       topics: ['Mission'] },
+  // Sent by founder-application.mjs once the member portal has the application. Name, email and company only.
+  'founder-application': { label: 'Founder application',   interest: ['Applying as a founder'],   relationship: ['Prospect'],       topics: ['Mission'] },
   notify:              { label: 'Founder notify list',     interest: ['Applying as a founder'],   relationship: [],                 topics: ['Mission'] },
   mentor:              { label: 'Mentor signup',           interest: ['Mentoring'],               relationship: ['Mentor'],         topics: ['Mentoring'] },
   workshop:            { label: 'Workshop seat request',   interest: ['Attending events'],        relationship: ['Event Attendee'], topics: ['Event'] },
