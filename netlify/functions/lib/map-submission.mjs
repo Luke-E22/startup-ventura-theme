@@ -21,7 +21,7 @@ export const FORMS = {
   // Sent by founder-application.mjs once the member portal has the application: name, email and company only.
   'founder-application': { label: 'Founder application', subject: 'Founder application', interest: ['Applying as a founder'], relationship: ['Prospect'], topics: ['Mission'] },
   notify:              { label: 'Founder notify list', subject: 'Founder list sign-up',     interest: ['Applying as a founder'],   relationship: [],                 topics: ['Mission'] },
-  mentor:              { label: 'Mentor signup', subject: 'Mentor inquiry',           interest: ['Mentoring'],               relationship: ['Mentor'],         topics: ['Mentoring'] },
+  mentor:              { label: 'Mentor application', subject: 'Mentor application',       interest: ['Mentoring'],               relationship: ['Mentor'],         topics: ['Mentoring'] },
   workshop:            { label: 'Workshop seat request', subject: 'Workshop invitations sign-up',   interest: ['Attending events'],        relationship: ['Event Attendee'], topics: ['Event'] },
   events:              { label: 'Events calendar signup', subject: 'Event invitations sign-up',  interest: ['Attending events'],        relationship: [],                 topics: ['Event'] },
   board:               { label: 'Board of Directors interest', subject: 'Board interest', interest: ['Volunteering'],        relationship: ['Board Candidate'], topics: ['Mission'] },
