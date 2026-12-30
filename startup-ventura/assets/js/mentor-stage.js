@@ -23,12 +23,37 @@
 		var next = screenOf(e.target).querySelector('[data-next]');
 		if (next) { e.preventDefault(); next.click(); }
 	});
-	// The ways to help are tick boxes. They go to us as one line.
-	var help = form.querySelector('input[name="help"]');
-	var ticks = [].slice.call(form.querySelectorAll('[data-help]'));
-	function gather() { if (help) { help.value = ticks.filter(function (t) { return t.checked; }).map(function (t) { return t.value; }).join('; '); } }
+	// The areas and the ways to help are tick boxes. Each group goes to us as one line, in the hidden
+	// field its data-join names.
+	var ticks = [].slice.call(form.querySelectorAll('[data-join]'));
+	var other = form.querySelector('[data-other]'), otherBox = form.querySelector('[data-other-box]');
+	function gather() {
+		var groups = {};
+		ticks.forEach(function (t) {
+			var g = groups[t.dataset.join] = groups[t.dataset.join] || [];
+			if (t.checked) { g.push(t.value); }
+		});
+		Object.keys(groups).forEach(function (name) { form.querySelector('input[type=hidden][name="' + name + '"]').value = groups[name].join('; '); });
+		// A group with data-need wants at least one tick. The browser shows the words on its first box.
+		[].slice.call(form.querySelectorAll('[data-need]')).forEach(function (g) {
+			g.querySelector('input').setCustomValidity(g.querySelector('input:checked') ? '' : g.dataset.need);
+		});
+		if (other && otherBox) {
+			var line = otherBox.querySelector('input');
+			otherBox.hidden = !other.checked;
+			line.required = other.checked;
+			line.disabled = !other.checked;
+		}
+	}
 	ticks.forEach(function (t) { t.addEventListener('change', gather); });
 	gather();
+	// How many characters are left in a text box with a limit.
+	[].slice.call(form.querySelectorAll('[data-left]')).forEach(function (p) {
+		var box = document.getElementById(p.dataset.left);
+		function count() { p.textContent = box.value.length + ' of ' + box.maxLength + ' characters used.'; }
+		box.addEventListener('input', count);
+		if (box.value) { count(); }
+	});
 	// Send: every answer is checked here, because the form does not use the browser's own check
 	// (it cannot point at a box on a screen that is not showing).
 	form.addEventListener('submit', function (e) {
