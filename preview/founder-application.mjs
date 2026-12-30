@@ -124,7 +124,7 @@ const DAY = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', ye
 /** What happens after a founder applies. Also on the thank-you page. */
 export const founderTimeline = (closeAt, cls, { sent = false } = {}) => `<ol class="${cls}">${[
   sent ? '<b>Check your email.</b> We write to the lead founder&rsquo;s address.' : `<b>Send your application</b> by ${DAY.format(new Date(closeAt))}. We confirm it by email.`,
-  '<b>Follow it in the member portal.</b> An account is optional. Use the same email address.',
+  '<b>Follow it in the member portal.</b> An account is optional. The link is in our email.',
   '<b>Screening call,</b> then a founder deep-dive with the teams that move forward.',
   '<b>A decision</b> four to six weeks after a complete application. Every applicant hears back.',
   '<b>Spring 2027:</b> the 12 weeks begin and end with Demo Day in Ventura.',

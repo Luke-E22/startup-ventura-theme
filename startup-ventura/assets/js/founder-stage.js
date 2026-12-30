@@ -162,7 +162,7 @@
 			mine.forEach(function (i) {
 				var a = document.createElement('a'), row = document.createElement('li');
 				a.href = '#' + li.dataset.section; a.dataset.goto = i.name;
-				a.textContent = label(i.name) + (i.wrong ? '. ' + i.text : '');
+				a.textContent = label(i.name) + (i.wrong ? (/[?.]$/.test(label(i.name)) ? ' ' : '. ') + i.text : '');
 				a.className = i.wrong ? 'is-wrong' : '';
 				row.appendChild(a); ul.appendChild(row);
 			});
@@ -375,6 +375,7 @@
 		e.preventDefault();
 		if (sending) { return; }
 		save();
+		delete server.deck_path; // the refused file is gone, and the application can go without one
 		var items = review(), here = items.filter(function (i) { return screenOf(i.name) === 'review'; }), away = items.length - here.length;
 		['age_attested', 'confirm_true'].forEach(function (n) { say(n, get(n) ? '' : n === 'age_attested' ? 'Confirm that you are 18 or older to apply.' : 'Tick the box to confirm that the answers are true, then send.'); });
 		if (upload) { tell('The deck is still uploading. Wait until it finishes, then send again.', true); return; }

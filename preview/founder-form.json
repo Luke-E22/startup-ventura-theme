@@ -578,7 +578,7 @@
       {
         "key": "email",
         "label": "Email",
-        "hint": "Co-founders receive the confirmation and every status email at this address.",
+        "hint": "Co-founders receive status emails at this address.",
         "max": 254
       },
       {
