@@ -82,7 +82,9 @@ export async function loadEvents(token) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { list, from } = await loadEvents(process.env.NOTION_TOKEN);
+  let { list, from } = await loadEvents(process.env.NOTION_TOKEN);
+  // TEMPORARY, remove before merging: made-up events so the pull request preview has dates to try.
+  if (process.env.CONTEXT === 'deploy-preview') list = [...(list || JSON.parse(fs.readFileSync(OUT, 'utf8'))), ...JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'events-sample.json'), 'utf8'))];
   if (list) fs.writeFileSync(OUT, JSON.stringify(list, null, 2) + '\n');
   console.log(`events: using ${from}${list ? ` (${list.length} events)` : ''}.`);
   for (const e of list || []) {
