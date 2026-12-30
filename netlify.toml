@@ -93,6 +93,38 @@
     Access-Control-Allow-Origin = "*"
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Calendar feeds people subscribe to (preview/calendar.mjs). PERMANENT ADDRESSES: calendar
+# apps keep asking for exactly these, so never rename or remove them. If the site ever moves
+# to another domain, keep startupventura.com answering here or redirecting. Always
+# revalidated, so an edit reaches an app the next time it checks.
+[[headers]]
+  for = "/calendar/all.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/calendar/workshops.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/calendar/community.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# The published event list, read back by a build that cannot reach the event source.
+[[headers]]
+  for = "/calendar/events.json"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # Default /favicon.ico request (crawlers, old clients) → the real icon, so it
 # never 404s. Modern browsers use the <link rel="icon"> tags instead.
 [[redirects]]

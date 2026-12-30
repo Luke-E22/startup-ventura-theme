@@ -8,6 +8,7 @@ import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
 import { APPS_PHASE, APPS_OPEN, AP } from './apps-phase.mjs';
 import { visionTimeline } from './vision-timeline.mjs';
+import { FEEDS, SITE_ORIGIN, anchorFor, feedEvents, calendarText, googleCopyUrl, nextOccurrence, repeatLabel, singleText, subscribeLinks, timeLabel } from './calendar.mjs';
 import { createRequire } from 'node:module';
 // The donor calculator's words come from the same code the browser runs (see giftCalc).
 const { describeGift, money: giftMoney } = createRequire(import.meta.url)('../startup-ventura/assets/js/gift-calc.js');
@@ -529,67 +530,72 @@ const analyticsHead = () => {
 // GTM noscript fallback — emitted immediately after <body> on every page.
 const analyticsBody = () => GTM_ID ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n` : '';
 
-// Public calendar-subscribe URL for the /events page. NOTE: Luke's original
-// link had /u/1/ in it, which targets the SECOND signed-in account of whoever
-// clicks it; /calendar/r?cid=... works for any visitor's default account.
-const EVENTS_CAL_URL = 'https://calendar.google.com/calendar/r?cid=Y18yZjM4Y2Y3Y2EwMDU5ZGQxYmIyZDBiYzEwMjFlMjhlN2YwYTlhODRhYmY1ZTQzNzJhMmY1MWQ3NjY4YTk0ZTljQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20';
-
-// Events schedule — sourced from the Notion "Website Events" database via
-// scripts/fetch-events.mjs, which refreshes preview/events-data.json at build
-// time (the committed JSON is the fail-soft snapshot; edit events in NOTION,
-// not here). Rendering rules: upcoming only (past events fall off on the next
-// nightly rebuild), sorted by date, year shown when it differs from the build
-// year. Titles/tags are external data, so the renderer escapes them.
+// Events schedule and calendar feeds. preview/events-data.json is refreshed at build time by
+// scripts/fetch-events.mjs from the public Google calendar (the committed JSON is the last
+// fallback; edit events in Google Calendar, not here). calendar.mjs turns it into dates, feeds and subscribe links. Titles
+// and descriptions are external data, so the renderer escapes them.
 const EVENTS_JSON = path.join(path.dirname(new URL(import.meta.url).pathname), 'events-data.json');
+// EVENTS_NOW=<ISO time> builds the schedule and the feeds as if it were that moment.
+const EVENTS_BUILD_NOW = process.env.EVENTS_NOW ? Date.parse(process.env.EVENTS_NOW) : Date.now();
+// Events held off the site and the feeds for now (2026-10-26, per Luke): matched by title, so a
+// refetch at build time cannot republish them. Delete the pattern to restore.
+const HIDDEN_EVENTS = [/annual benefit/i];
+const allEvents = JSON.parse(fs.readFileSync(EVENTS_JSON, 'utf8')).filter((e) => !HIDDEN_EVENTS.some((re) => re.test(e.title || '')));
 const fmtEventDate = (iso) => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
   const label = `${d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${d.getUTCDate()}`;
-  return d.getUTCFullYear() === new Date().getUTCFullYear() ? label : `${label}, ${d.getUTCFullYear()}`;
+  return d.getUTCFullYear() === new Date(EVENTS_BUILD_NOW).getUTCFullYear() ? label : `${label}, ${d.getUTCFullYear()}`;
 };
-const eventCutoff = new Date(Date.now() - 864e5).toISOString().slice(0, 10); // yesterday
-// Events held off the site for now (2026-10-26, per Luke): matched by title, so a
-// Notion refetch at build time cannot republish them. Delete the pattern to restore.
-const HIDDEN_EVENTS = [/annual benefit/i];
-const workshopEvents = JSON.parse(fs.readFileSync(EVENTS_JSON, 'utf8'))
-  .filter((e) => !HIDDEN_EVENTS.some((re) => re.test(e.title || '')))
-  .filter((e) => !e.date || e.date.slice(0, 10) >= eventCutoff)
-  .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
-  .map((e) => ({ iso: e.date ? e.date.slice(0, 10) : '', date: e.date ? fmtEventDate(e.date) : 'TBD', tag: e.tag, title: e.title, desc: e.desc || '' }));
-// The Annual Benefit row comes from BENEFIT above, not from Notion (the Notion row
-// stays hidden by HIDDEN_EVENTS), so the events page and the event page can never
-// disagree. It links to benefit.html for details and RSVP and drops off after the event.
+// The rows on /events and /workshops: upcoming only, soonest first, undated ("Date coming")
+// last. A repeating event is one row showing its next date. A cancelled event stays, marked,
+// until its date passes.
+const workshopEvents = allEvents.map((e) => ({ ...e, at: nextOccurrence(e, EVENTS_BUILD_NOW) }))
+  .filter((e) => !e.start || e.at)
+  .map((e) => ({ ...e, iso: e.at ? e.at.start.slice(0, 10) : '', date: e.at ? fmtEventDate(e.at.start) : 'TBD' }))
+  .sort((a, b) => (a.at?.start || '9999').localeCompare(b.at?.start || '9999'));
+// The Annual Benefit row comes from BENEFIT above (the source row stays hidden by
+// HIDDEN_EVENTS), so the events page and the event page can never disagree. It links to
+// benefit.html for details and RSVP and drops off after the event.
 if (BENEFIT_LIVE) {
-  workshopEvents.push({ iso: BENEFIT.start.slice(0, 10), date: fmtEventDate(BENEFIT.start), tag: 'Community', title: BENEFIT.name, desc: '6 to 9 PM at the Transmission Brewing Rooftop, Ventura. Tickets on sale now. Food and open bar included.', benefit: true });
+  workshopEvents.push({ kind: 'community', iso: BENEFIT.start.slice(0, 10), date: fmtEventDate(BENEFIT.start), tag: 'Community', title: BENEFIT.name, desc: '6 to 9 PM at the Transmission Brewing Rooftop, Ventura. Tickets on sale now. Food and open bar included.', benefit: true });
   workshopEvents.sort((a, b) => (a.iso || '9999').localeCompare(b.iso || '9999'));
 }
+// When and where, under an event's title: "Tue, 6 to 7:30 PM · Every Tuesday until May 4 · Venue".
+const eventWhen = (e) => {
+  if (!e.at) return '';
+  const day = new Date(`${e.iso}T12:00:00Z`).toLocaleString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  const place = /^https?:\/\//i.test(e.location) ? 'Online' : e.location;
+  return [[day, timeLabel(e.at)].filter(Boolean).join(', '), repeatLabel(e), place].filter(Boolean).map(esc).join(' &middot; ');
+};
+// The date column of a row.
+const eventDate = (e) => (e.iso
+  ? `<span class="event-row__date">${esc(e.date)}${e.status === 'cancelled' ? '<span class="event-row__off">Cancelled</span>' : ''}</span>`
+  : '<span class="event-row__date event-row__date--tbd">Date coming</span>');
 
-// Per-event "add to calendar": a Google Calendar template link plus a static
-// .ics file (Apple/Outlook), one per event, generated alongside the pages.
-// All-day events until times are set in Notion; description points at /events.
+// The subscription feeds. Their addresses are permanent: see calendar.mjs before touching this.
+// events.json is the published list, the fallback for a build that cannot reach the source.
+fs.mkdirSync(path.join(OUT, 'calendar'), { recursive: true });
+const inFeeds = feedEvents(allEvents, EVENTS_BUILD_NOW);
+for (const feed of FEEDS) fs.writeFileSync(path.join(OUT, feed.path), calendarText(feed, inFeeds));
+fs.writeFileSync(path.join(OUT, 'calendar', 'events.json'), JSON.stringify(allEvents, null, 2) + '\n');
+const datedCount = inFeeds.filter((e) => e.status === 'confirmed' && nextOccurrence(e, EVENTS_BUILD_NOW)).length;
+// A pull request preview hands out its own feed addresses so subscribing can be tried before
+// launch. Everywhere else the links always carry the permanent address.
+const FEED_PREVIEW = process.env.CONTEXT === 'deploy-preview' && process.env.DEPLOY_PRIME_URL;
+const FEED_LINKS = FEEDS.map((f) => ({ key: f.key, label: f.label, note: f.note, ...subscribeLinks(f, FEED_PREVIEW || SITE_ORIGIN) }));
+
 // Public Notion RSVP form (a form view on the CRM RSVPs database). RSVP buttons
 // open the embed in an on-page modal (lazy iframe); the plain URL is the no-JS
 // and new-tab fallback. Submissions land directly in the RSVPs DB; the
 // invite-sv-rsvps scheduled task turns them into Google Calendar invites.
 const NOTION_RSVP_FORM_URL = 'https://daisy-socks-9fb.notion.site/b0102e5cd47c4bba86fbfb1c7d35f2c0?pvs=105';
 const NOTION_RSVP_FORM_EMBED = 'https://daisy-socks-9fb.notion.site/ebd/b0102e5cd47c4bba86fbfb1c7d35f2c0';
-const EVENT_LINK = 'Details and invitations: https://startupventura.com/events';
-const eventBlurb = (e) => `${e.desc ? `${e.desc}\n\n` : ''}${EVENT_LINK}`;
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const dayAfter = (iso) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-};
-const gcalAddUrl = (e) => `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${e.iso.replace(/-/g, '')}/${dayAfter(e.iso).replace(/-/g, '')}&details=${encodeURIComponent(eventBlurb(e))}&ctz=America/Los_Angeles`;
 const icsEsc = (s) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// One event as a download: a one-time copy, and the page says so.
 const icsFile = (e) => {
-  const file = `event-${slugify(e.title)}.ics`;
-  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Startup Ventura//Events//EN', 'BEGIN:VEVENT',
-    `UID:sv-${slugify(e.title)}-${e.iso}@startupventura.com`, `DTSTAMP:${e.iso.replace(/-/g, '')}T000000Z`,
-    `DTSTART;VALUE=DATE:${e.iso.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${dayAfter(e.iso).replace(/-/g, '')}`,
-    `SUMMARY:${icsEsc(e.title)}`, `DESCRIPTION:${icsEsc(eventBlurb(e))}`,
-    'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
-  fs.writeFileSync(path.join(OUT, file), body);
+  const file = `${anchorFor(e)}-${slugify(e.title)}.ics`;
+  fs.writeFileSync(path.join(OUT, file), singleText(e));
   return file;
 };
 
@@ -822,7 +828,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=119">
+<link rel="stylesheet" href="${A}/css/main.css?v=120">
 ${body.includes('data-gift-calc') ? `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">\n` : ''}${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1836,8 +1842,9 @@ page('workshops.html', {
     <p>Workshops are free to attend, paid for by donors and community partners. The City of Ventura backs the program through its Economic Development department. Seats are limited and invitations go out by email first. The series is separate from the accelerator and has no bearing on selection. Many founders use it to get ready for the Spring 2027 accelerator cohort, which adds mentorship from experienced operators, capital connections, weekly Lunch &amp; Learns, and a Demo Day in front of invited investors.</p>
     </div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${headC('The lineup', 'Ten sessions. Dates announced soon.', 'Sign up below and we will email you each date as it is set.')}
-    <ol class="event-list">${workshopEvents.filter((e) => e.tag !== 'Community').map((e) => `<li class="event-row">${e.iso ? `<span class="event-row__date">${esc(e.date)}</span>` : `<span class="event-row__date${e.when ? '' : ' event-row__date--tbd'}">${esc(e.when || 'Date coming')}</span>`}<div><h3 class="event-row__title">${esc(e.title)}</h3>${e.desc ? `<p class="event-row__desc">${esc(e.desc)}</p>` : ''}</div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="event-list">${workshopEvents.filter((e) => e.kind === 'workshop').map((e) => `<li class="event-row${e.status === 'cancelled' ? ' event-row--off' : ''}">${eventDate(e)}<div><h3 class="event-row__title">${esc(e.title)}</h3>${e.at ? `<p class="event-row__when">${eventWhen(e)}</p>` : ''}${e.desc ? `<p class="event-row__desc">${esc(e.desc)}</p>` : ''}</div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>
     <div class="center" style="margin-top:28px"><a class="btn btn--blue" href="workshop.html" data-cta="apply" data-cta-location="workshops">Get workshop invitations</a></div>
+    <p class="center" style="margin-top:14px"><a href="events.html#calendar">Add the workshops to your calendar</a></p>
     </div></section>` +
     ctaBand('Come to a workshop. Then build the company here.', 'founder', { photo: 'phoneUp' }),
 });
@@ -3338,6 +3345,49 @@ page('workshop.html', {
     ctaBand('Help keep founder programming free.', 'none', { photo: 'smilingCrowd' }),
 });
 
+// "Add our events to your calendar": a button on /events that opens a dialog. Pick a feed,
+// then an app. Every choice here is a subscription, so later changes reach people by
+// themselves; the one-time copies live beside each event and say what they are.
+// /events#calendar opens it directly (the thank-you page and /workshops link there).
+// Phones cannot subscribe from the Google Calendar app (Android or iPhone, per Google's
+// help page), so on a phone the Google choice explains what to do and never falls back to a copy.
+const calendarOpener = `<div class="cal-open"><button class="btn btn--blue" type="button" id="sv-cal-open" aria-haspopup="dialog" hidden>Add our events to your calendar</button>
+      <p class="cal-open__note">${datedCount ? 'Subscribe once and every new date, change or cancellation shows up by itself.' : 'We are setting dates now. Subscribe once and each event shows up in your calendar after we set its date.'}</p>
+      <noscript><p class="cal-open__note">Subscribe in your calendar app with one of these addresses: ${FEED_LINKS.map((f) => `<a href="${f.apple}">${f.label}</a>`).join(' &middot; ')}</p></noscript></div>`;
+const CAL_APPS = [['google', 'Google Calendar', 'On a computer'], ['apple', 'Apple Calendar', 'iPhone, iPad or Mac'], ['outlook', 'Outlook.com', 'Personal account'], ['office', 'Outlook for work or school', 'Microsoft 365 account']];
+const calendarDialog = `<dialog class="cal-dialog" id="sv-cal" aria-labelledby="sv-cal-title"><div class="cal-dialog__inner">
+    <button class="bio-modal__close" type="button" id="sv-cal-close" aria-label="Close">&times;</button>
+    <h2 class="cal-dialog__title" id="sv-cal-title">Add our events to your calendar</h2>
+    ${FEED_PREVIEW ? '<p class="cal-dialog__preview"><strong>Preview only.</strong> These links subscribe you to a test calendar that stops working later. Remove it when you are done.</p>' : ''}
+    <fieldset class="cal-feeds"><legend>1. Which events?</legend>${FEED_LINKS.map((f, i) => `<label class="cal-feed"><input type="radio" name="sv-cal-feed" value="${f.key}"${i ? '' : ' checked'}><span><strong>${f.label}</strong><small>${esc(f.note)}</small></span></label>`).join('')}</fieldset>
+    <p class="cal-dialog__step" id="sv-cal-step">2. Which calendar do you use?</p>
+    <div class="cal-apps" role="group" aria-labelledby="sv-cal-step">${CAL_APPS.map(([key, label, note]) => `<a class="cal-app" data-cal-app="${key}" href="${esc(FEED_LINKS[0][key])}"${key === 'apple' ? '' : ' target="_blank" rel="noopener"'}><strong>${label}</strong><small>${note}</small></a>`).join('')}</div>
+    <div class="cal-phone" id="sv-cal-phone" role="status" hidden></div>
+    <div class="cal-copy"><label for="sv-cal-url">Another app? Copy the link and paste it where your calendar says &ldquo;subscribe&rdquo; or &ldquo;add from URL.&rdquo;</label><div class="cal-copy__row"><input id="sv-cal-url" type="text" readonly value="${esc(FEED_LINKS[0].copy)}"><button class="btn btn--outline" type="button" id="sv-cal-copy">Copy link</button></div><p class="cal-copy__status" id="sv-cal-status" role="status"></p></div>
+    <p class="cal-dialog__note">This is a live subscription, so you never need to add it again. New events and changes can take up to a day or so to appear, because calendar apps choose when to refresh.</p>
+  </div></dialog>
+  <script>(function(){var d=document.getElementById('sv-cal'),o=document.getElementById('sv-cal-open');if(!d||!o||!d.showModal)return;
+  var F=${JSON.stringify(Object.fromEntries(FEED_LINKS.map((f) => [f.key, f]))).replace(/</g, '\\u003c')};
+  var url=document.getElementById('sv-cal-url'),phone=document.getElementById('sv-cal-phone'),status=document.getElementById('sv-cal-status'),apps=d.querySelectorAll('[data-cal-app]');
+  var ua=navigator.userAgent,onPhone=/Android|iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function feed(){return F[d.querySelector('input[name="sv-cal-feed"]:checked').value];}
+  function sent(app){try{var p={calendar_feed:feed().key,calendar_app:app};if(window.dataLayer){dataLayer.push(Object.assign({event:'calendar_subscribe'},p));}if(window.gtag){gtag('event','calendar_subscribe',p);}}catch(e){}}
+  function fill(){var f=feed();apps.forEach(function(a){a.href=f[a.getAttribute('data-cal-app')];});url.value=f.copy;status.textContent='';}
+  function open(){fill();phone.hidden=true;if(!d.open)d.showModal();}
+  o.hidden=false;o.addEventListener('click',open);
+  document.getElementById('sv-cal-close').addEventListener('click',function(){d.close();});
+  d.addEventListener('click',function(e){if(e.target===d)d.close();});
+  d.addEventListener('close',function(){if(location.hash==='#calendar')history.replaceState(null,'',location.pathname+location.search);});
+  d.addEventListener('change',fill);
+  apps.forEach(function(a){a.addEventListener('click',function(e){var app=a.getAttribute('data-cal-app');
+    if(app==='google'&&onPhone){e.preventDefault();phone.hidden=false;phone.innerHTML='<p><strong>Google Calendar needs a computer for this step.</strong> Its phone app cannot subscribe to a calendar from a link.</p><p>On a computer, open <strong>startupventura.com/events</strong> and choose Google Calendar. You do this once. After that, our events show in the app on your phone too, as long as it uses the same Google account.</p>';phone.scrollIntoView({block:'nearest'});sent('google_phone_notice');return;}
+    phone.hidden=true;sent(app);});});
+  function copied(ok){status.textContent=ok?'Link copied.':'Select the link above and copy it by hand.';if(ok)sent('copy');else url.select();}
+  document.getElementById('sv-cal-copy').addEventListener('click',function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url.value).then(function(){copied(true);},function(){copied(false);});}else{url.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}copied(ok);}});
+  url.addEventListener('focus',function(){url.select();});
+  function fromHash(){if(location.hash==='#calendar')open();}
+  window.addEventListener('hashchange',fromHash);fromHash();})();</script>`;
+
 // EVENTS → /events (form 'events' → /thanks-events → events_subscribe).
 // Full events page: fall workshop schedule + calendar subscribe + invite list.
 // Hidden until SHOW_EVENTS_NAV flips: no nav tab, noindex, out of sitemap.
@@ -3348,14 +3398,15 @@ page('events.html', {
   canonical: `${SITE}/events`,
   body: pageHead('Events', 'Be in the room.', 'Free workshops for Ventura County small businesses and founders. We are setting dates now. Plus Lunch &amp; Learns and Demo Day. Get on the list and we will email you every invitation.', true, { photo: 'fullRoom', dark: true }) +
     `<section class="section"><div class="wrap wrap--narrow">${headC('The schedule', 'The workshop series and beyond.', 'Free sessions on starting and growing a business. We are setting dates now; invitations go out by email first.')}
-    ${workshopEvents.length ? `<ol class="event-list">${workshopEvents.map((e, i) => `<li class="event-row">${e.iso ? `<span class="event-row__date">${esc(e.date)}</span>` : `<span class="event-row__date${e.when ? '' : ' event-row__date--tbd'}">${esc(e.when || 'Date coming')}</span>`}<div>
+    ${calendarOpener}
+    ${workshopEvents.length ? `<ol class="event-list">${workshopEvents.map((e) => `<li class="event-row${e.status === 'cancelled' ? ' event-row--off' : ''}"${e.at ? ` id="${anchorFor(e)}"` : ''}>${eventDate(e)}<div>
       <h3 class="event-row__title">${e.benefit ? `<a href="benefit.html">${esc(e.title)}</a>` : esc(e.title)}</h3>
-      ${e.desc ? `<p class="event-row__desc">${esc(e.desc)}</p>` : ''}
-      ${e.benefit ? `<p class="event-row__add">Add to calendar: <a href="${benefitGcal()}" target="_blank" rel="noopener">Google</a> &middot; <a href="${BENEFIT_ICS}">Apple / Outlook</a></p>` : e.iso ? `<p class="event-row__add">Add to calendar: <a href="${gcalAddUrl(e)}" target="_blank" rel="noopener">Google</a> &middot; <a href="${icsFile(e)}">Apple / Outlook</a></p>` : ''}
-      ${e.benefit ? '<p><a class="event-rsvp__link" href="benefit.html#rsvp">Details and tickets</a></p>' : !e.iso ? '' : NOTION_RSVP_FORM_URL ? `<p><a class="event-rsvp__link" data-rsvp-open href="${NOTION_RSVP_FORM_URL}" target="_blank" rel="noopener">RSVP</a></p>` : `<details class="event-rsvp"><summary>RSVP</summary><div class="event-rsvp__form">${form('rsvp', 'RSVP', false, false, { idSuffix: i, hidden: { event: `${e.title} | ${e.iso}` } })}</div></details>`}
+      ${e.at ? `<p class="event-row__when">${eventWhen(e)}</p>` : ''}
+      ${e.desc ? `<p class="event-row__desc">${esc(e.desc).replace(/\n+/g, '<br>')}</p>` : ''}
+      ${e.benefit ? '<p><a class="event-rsvp__link" href="benefit.html#rsvp">Details and tickets</a></p>' : !e.at || e.status === 'cancelled' ? '' : `<p>${e.link ? `<a class="event-rsvp__link" href="${esc(e.link)}" target="_blank" rel="noopener">Details and RSVP</a>` : `<a class="event-rsvp__link" data-rsvp-open href="${NOTION_RSVP_FORM_URL}" target="_blank" rel="noopener">RSVP</a>`}</p>`}
+      ${e.benefit ? `<p class="event-row__add">Save just this event: <a href="${benefitGcal()}" target="_blank" rel="noopener">Google</a> &middot; <a href="${BENEFIT_ICS}">Apple / Outlook</a>. A one-time copy that will not update.</p>` : !e.at || e.status === 'cancelled' ? '' : `<p class="event-row__add">Save just this event: <a href="${esc(googleCopyUrl(e, e.at))}" target="_blank" rel="noopener">Google</a> &middot; <a href="${icsFile(e)}">Apple / Outlook</a>. A one-time copy that will not update.</p>`}
     </div>${e.tag ? `<span class="event-tag">${esc(e.tag)}</span>` : ''}</li>`).join('')}</ol>` : `<p class="muted" style="margin-top:12px">The next series is being scheduled now. Get on the list below and you will hear first.</p>`}
-    <div class="event-photos">${eventStrip(['highTable', 'tableGroup', 'circleTalk'])}</div>
-    ${EVENTS_CAL_URL ? `<div class="center" style="margin-top:30px"><a class="btn btn--blue" href="${EVENTS_CAL_URL}" target="_blank" rel="noopener">Subscribe to the events calendar</a></div><p class="center muted" style="margin-top:10px;font-size:14px">Adds the series to your Google Calendar, updates included.</p>` : ''}</div></section>
+    <div class="event-photos">${eventStrip(['highTable', 'tableGroup', 'circleTalk'])}</div></div></section>
     <section class="section section--pale"><div class="wrap"><div class="contact-layout">
     <div>${head('Get invited', 'Get every invitation first.')}<div style="margin-top:28px">${form('events', 'Get event invites', false, false, { redirect: '/thanks-events' })}</div></div>
     <aside class="contact-aside">
@@ -3364,6 +3415,7 @@ page('events.html', {
     </aside>
   </div></div></section>
   <div class="rsvp-modal" id="sv-rsvp-modal" role="dialog" aria-modal="true" aria-label="RSVP form" hidden><div class="rsvp-modal__card"><button class="rsvp-modal__close" type="button" aria-label="Close">&times;</button><iframe id="sv-rsvp-frame" title="RSVP form"></iframe></div></div>
+  ${calendarDialog}
   <script>(function(){var m=document.getElementById('sv-rsvp-modal');var fr=document.getElementById('sv-rsvp-frame');if(!m)return;
   function openM(){if(!fr.src)fr.src='${NOTION_RSVP_FORM_EMBED}';m.hidden=false;document.body.style.overflow='hidden';try{if(window.dataLayer){dataLayer.push({event:'rsvp_open'});}if(window.gtag){gtag('event','rsvp_open');}}catch(e){}}
   function closeM(){m.hidden=true;document.body.style.overflow='';}
@@ -3602,7 +3654,7 @@ funnelThanks('thanks-events.html', {
   desc: 'You are on the Startup Ventura events list: workshops, Lunch & Learns, Demo Day, and the Annual Benefit.',
   h1: 'See you in the room.',
   lede: 'We will email you every Startup Ventura event invitation, from founder workshops to Demo Day to the Annual Benefit.',
-  extra: EVENTS_CAL_URL ? `<p style="margin-top:26px"><a class="btn btn--outline" href="${EVENTS_CAL_URL}" target="_blank" rel="noopener">Subscribe to the events calendar</a></p>` : '',
+  extra: '<p style="margin-top:26px"><a class="btn btn--outline" href="events.html#calendar">Add our events to your calendar</a></p>',
   primary: ['See what we are building', 'index.html'], secondary: ['Latest news', 'news.html'],
 });
 

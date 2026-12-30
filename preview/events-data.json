@@ -1,62 +1,132 @@
 [
   {
-    "date": "",
-    "tag": "Online presence",
+    "id": "3a1b850d-eb8d-81ef-82d3-cd325246356e",
+    "kind": "workshop",
+    "status": "confirmed",
     "title": "Get Your Local Business on Google Search and Maps",
-    "desc": "Set up and optimize your free Google Business Profile so local customers find you on Search and Maps."
+    "desc": "Set up and optimize your free Google Business Profile so local customers find you on Search and Maps.",
+    "tag": "Online presence",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
   },
   {
-    "date": "",
-    "tag": "Online presence",
+    "id": "3a1b850d-eb8d-81df-a2e6-d91269536ac9",
+    "kind": "workshop",
+    "status": "confirmed",
     "title": "Make Your Website Work for You",
-    "desc": "How a small business website works: structure, content, and the basics of getting found."
-  },
-  {
-    "date": "",
-    "tag": "Reach customers",
-    "title": "Reach Customers Online with Google",
-    "desc": "A tour of Google's free and paid tools for putting your business in front of local customers."
-  },
-  {
-    "date": "",
-    "tag": "Reach customers",
-    "title": "Launch Your Business with Customer-Focused Marketing",
-    "desc": "Identify your best customers and build a simple marketing plan around what they need."
-  },
-  {
-    "date": "",
-    "tag": "Reach customers",
-    "title": "Learn the Basics of Google Ads",
-    "desc": "How Google Ads works: search campaigns, keywords, budgets, and writing ads people click."
-  },
-  {
-    "date": "",
-    "tag": "Sell online",
-    "title": "Increase Your Sales with Google Tools",
-    "desc": "Tools for selling more, online and in person, and the numbers that show what is working."
-  },
-  {
-    "date": "",
-    "tag": "Reach customers",
-    "title": "Make Better Business Decisions with Analytics",
-    "desc": "Use Google Analytics to understand your visitors and make decisions with data instead of guesses."
-  },
-  {
-    "date": "",
-    "tag": "Reach customers",
-    "title": "Use YouTube To Grow Your Business",
-    "desc": "Reach customers with video: setting up a channel, planning content, and what works on YouTube."
-  },
-  {
-    "date": "",
+    "desc": "What makes a small business website actually work: structure, content, and the basics of getting found.",
     "tag": "Online presence",
-    "title": "Grow Your Business with AI-Powered Tools by Google",
-    "desc": "Hands-on with Google's AI tools to save time on writing, marketing, and everyday business tasks."
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
   },
   {
-    "date": "",
-    "tag": "Security",
+    "id": "3a1b850d-eb8d-81c7-88a5-f484ec4e3265",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Reach Customers Online with Google",
+    "desc": "A practical tour of Google's free and paid tools for putting your business in front of local customers.",
+    "tag": "Reach customers",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-818c-b46e-d753d239b2db",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Launch Your Business with Customer-Focused Marketing",
+    "desc": "Identify your best customers and build a simple marketing plan around what they actually need.",
+    "tag": "Reach customers",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-81af-aaa1-e6ead4882274",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Learn the Basics of Google Ads",
+    "desc": "How Google Ads works: search campaigns, keywords, budgets, and writing ads people click.",
+    "tag": "Reach customers",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-81dd-9cf6-c5ec62911e21",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Increase Your Sales with Google Tools",
+    "desc": "Practical tools for selling more, online and in person, and the numbers that show what is working.",
+    "tag": "Sell online",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-8189-9f1f-dfc087fdbc92",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Make Better Business Decisions with Analytics",
+    "desc": "Use Google Analytics to understand your visitors and make decisions with data instead of guesses.",
+    "tag": "Reach customers",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-8192-9c69-f5b9ed1ed8a5",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Use YouTube To Grow Your Business",
+    "desc": "Reach customers with video: setting up a channel, planning content, and what works on YouTube.",
+    "tag": "Reach customers",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-81fe-8b0d-e60dd1b1de30",
+    "kind": "workshop",
+    "status": "confirmed",
+    "title": "Grow Your Business with AI-Powered Tools by Google",
+    "desc": "Hands-on with Google's AI tools to save time on writing, marketing, and everyday business tasks.",
+    "tag": "Online presence",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
+  },
+  {
+    "id": "3a1b850d-eb8d-8180-b6fe-c6682ee5ccda",
+    "kind": "workshop",
+    "status": "confirmed",
     "title": "Cybersecurity and Your Small Business",
-    "desc": "Steps to protect your business, your customers, and your accounts online."
+    "desc": "Simple, practical steps to protect your business, your customers, and your accounts online.",
+    "tag": "Security",
+    "start": "",
+    "end": "",
+    "location": "",
+    "link": "",
+    "edited": "2026-11-10T04:32:00.000Z"
   }
 ]
