@@ -132,12 +132,14 @@ const mentorApply = (loc, cls = 'btn--blue', label = 'Apply to mentor') => `<a c
 const mentorPortal = (loc, cls = 'btn--blue', label = 'Create your portal account') => `<a class="btn ${cls}" href="${PORTAL_MENTOR}" data-cta="mentor-portal" data-cta-location="${loc}">${label}</a>`;
 // What a mentor can expect, in the order Luke gave (2026-12-29): "Mentor application in founder
 // applications open, founders selected then mentors are selected based on the founders needs".
-// Applying is not a promise of a match, and the last line says so.
+// Applying is not a promise of a match, and the last line says so. "Expect to hear from us in the
+// spring" and the time line ("Give what your schedule allows...") are from the video script Luke
+// approved the same day; he had said of "an hour counts": "true but i dont love the wording".
 const MENTOR_ORDER = [
   ['Mentor applications are open now.', ''],
   [APPS_OPEN ? 'Founder applications are open.' : 'Founder applications open January 11, 2027.', APPS_OPEN ? ' They close in late February 2027.' : ''],
   ['We select the founders', ' for the Spring 2027 cohort.'],
-  ['We select mentors', ' based on what those founders need.'],
+  ['We select mentors', ' based on what those founders need. Expect to hear from us in the spring.'],
 ];
 // The second sentence is Luke's choice of 2026-12-29 for mentors who are not picked ("We keep you
 // in mind for the next cohort"), in the words of the new mentor video's script.
@@ -1305,7 +1307,7 @@ const newsPosts = [
       '<h2>What Startup Ventura mentors do</h2>',
       'Mentors help founders in four ways:',
       '<ul><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get ready for Demo Day.</li><li>Take one founder under your wing.</li></ul>',
-      'You set the time, and an hour counts. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely. The <a href="mentor.html">mentor page</a> has a 63-second video on what mentoring looks like.',
+      'Give what your schedule allows. One good conversation can change a founder\'s direction. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely. The <a href="mentor.html">mentor page</a> has a 63-second video on what mentoring looks like.',
       '<h2>How to apply to mentor</h2>',
       `<ol><li>Open the <a href="${MENTOR_SIGNUP}" data-cta="mentor-apply" data-cta-location="news-mentor-open-steps">mentor sign-up</a>, watch the short video and answer four questions.</li><li>Create a member portal account.</li><li>Fill in the mentor application in the portal.</li></ol>`,
       '<h2>What happens after you apply</h2>',
@@ -1756,7 +1758,7 @@ const HERO_SLIDES = [
     copy: () => `<p class="eyebrow">Our approach &middot; ${FILM.length} video</p><h2 class="display hero-h">${heroWords('Measure a region by the companies that stay.')}</h2><p class="sub">${heroWords('In 69 seconds: how we select founders and help each company grow and hire in Ventura County.')}</p><div class="cta-row">${filmButton('home-hero-film')}</div><a class="film-card hero-film" ${filmLink('home-hero-film-card')} tabindex="-1" aria-hidden="true"><span class="film-card__pic">${heroLazy('film', `${FILM.poster}-1280.webp`, filmPosterSet(FILM), ' data-hero-fit="card" data-hero-need="600"')}</span>${filmPlay}<span class="film-card__len">${FILM.length}</span></a>` },
   ...(HERO_MENTOR_TAB ? [{ key: 'mentors', label: 'Mentors', shade: HERO_MENTOR_PHOTO, plain: !HERO_MENTOR_PHOTO,
     photo: () => HERO_MENTOR_PHOTO ? heroLazy('mentors', `${A}/img/hero-mentor-960.webp`, `${A}/img/hero-mentor-960.webp 960w, ${A}/img/hero-mentor-1600.webp 1600w`) : '',
-    copy: () => `<p class="eyebrow">Mentor applications are open</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('Coach the founders in our first cohort. You set the time, and an hour counts.')}</p><div class="cta-row">${mentorApply('home-hero-mentors')}<a class="btn btn--ghost" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">What mentors do</a></div>` }] : []),
+    copy: () => `<p class="eyebrow">Mentor applications are open</p><h2 class="display hero-h">${heroWords('Lend your skills to a founder.')}</h2><p class="sub">${heroWords('Coach the founders in our first cohort. Give what your schedule allows.')}</p><div class="cta-row">${mentorApply('home-hero-mentors')}<a class="btn btn--ghost" href="mentor.html" data-cta="mentor" data-cta-location="home-hero-mentors">What mentors do</a></div>` }] : []),
   { key: 'news', label: 'News', plain: true,
     // No photo: a navy backdrop, with the fan of posts beside the copy (under it on narrow screens).
     photo: () => '',
@@ -3160,7 +3162,7 @@ ${msScreen('expertise', 'welcome', 1, 'What do you know best?', `<div class="ms-
 ${msScreen('help', 'expertise', 2, 'How would you like to help?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How would you like to help? Pick any that fit.</legend>${MS_HELP.map((o) => `<label class="ms-opt"><input type="checkbox" data-help value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
     <div class="ms-act">${msNext('time', 'mentor-signup-help')}</div></div>`, { lead: 'Pick any that fit. Nothing here commits you.' })}
 ${msScreen('time', 'help', 3, 'How much time can you give?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How much time can you give?</legend>${MS_TIME.map((o) => `<label class="ms-opt"><input type="radio" name="time" value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
-    <div class="ms-act">${msNext('details', 'mentor-signup-time')}</div></div>`, { lead: 'You set the time. Mentors are unpaid volunteers, in person in Ventura County or remotely.' })}
+    <div class="ms-act">${msNext('details', 'mentor-signup-time')}<p class="ms-hint">Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely.</p></div></div>`, { lead: 'Give what your schedule allows. One good conversation can change a founder\'s direction.' })}
 ${msScreen('details', 'time', 4, 'Where can we reach you?', `<div class="ms-q"><div class="ms-fields"><div class="ms-field"><label for="ms-name">Name <span>*</span></label><input id="ms-name" name="name" type="text" autocomplete="name" required></div><div class="ms-field"><label for="ms-email">Email <span>*</span></label><input id="ms-email" name="email" type="email" autocomplete="email" required></div><div class="ms-field"><label for="ms-link">LinkedIn URL <em>(optional)</em></label><input id="ms-link" name="link" type="url" placeholder="https://" autocomplete="url"></div><div class="ms-field"><label for="ms-org">Company and role <em>(optional)</em></label><input id="ms-org" name="organization" type="text" autocomplete="organization"></div></div>
     ${TURNSTILE_SITE_KEY ? turnstileWidget('dark') : ''}
     <div class="ms-act"><button class="gs-btn ms-btn" type="submit">${submitLabel('Send my answers')}</button><p class="ms-hint">Next you create a member portal account and fill in the mentor application there. We only use your details to reply to you.</p></div>
@@ -3204,7 +3206,7 @@ page('mentor.html', {
     </div>
     <div class="mentor-what"><h2 class="mentor-what__title">What mentors do</h2>
       <ul class="giving-points"><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get Demo Day ready.</li><li>Take one founder under your wing.</li></ul>
-      <p class="mentor-what__terms">You set the time, and an hour counts. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely.</p>
+      <p class="mentor-what__terms">Give what your schedule allows. One good conversation can change a founder's direction. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely.</p>
       ${eventPhoto('lights', { cls: 'mentor-what__photo' })}
     </div>
   </div></div></section>`,
@@ -3403,7 +3405,7 @@ page('benefit.html', {
 </section>
 <section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Thank you to our sponsors</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
 ${benefitReel('benefit', { sponsors: false })}
-<section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(MENTOR_SIGNUP, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. You set the time, and an hour counts.', 'Apply to mentor')}${card('apply.html', 'Founders', AP.card, AP.listLine, AP.btn)}</div></div></section>` +
+<section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(MENTOR_SIGNUP, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. Give what your schedule allows.', 'Apply to mentor')}${card('apply.html', 'Founders', AP.card, AP.listLine, AP.btn)}</div></div></section>` +
     ctaBand('Back the Spring 2027 cohort.', 'partner', { note: 'Funds the inaugural Spring 2027 cohort.', photo: 'phoneUp' }),
 });
 
