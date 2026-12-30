@@ -1292,10 +1292,10 @@ const newsPosts = [
     alt: BREEZE_ALT, imgTop: true, shareImg: 'og/ventura-breeze-front-page-2.jpg',
     excerpt: 'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
     noHero: true, figure: breezeFigure, figureIsImg: true, bandPhoto: 'phoneUp',
-    source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs' },
+    source: { name: 'Ventura Breeze', url: 'https://venturabreeze.com', headline: 'Startup Ventura Seeks Local Entrepreneurs', article: 'https://venturabreeze.com/startup-ventura-seeks-local-entrepreneurs/' },
     paras: [
       'Startup Ventura is on the front page of the Ventura Breeze&rsquo;s December 23 to January 5 issue. Here is the story as it ran.',
-      '<p class="entry-credit">Originally published by the <a href="https://venturabreeze.com" target="_blank" rel="noopener">Ventura Breeze</a>, Vol. 20, No. 7, under the headline &ldquo;Startup Ventura Seeks Local Entrepreneurs.&rdquo;</p>',
+      '<p class="entry-credit">Originally published by the <a href="https://venturabreeze.com" target="_blank" rel="noopener">Ventura Breeze</a>, Vol. 20, No. 7, under the headline &ldquo;Startup Ventura Seeks Local Entrepreneurs.&rdquo; <a href="https://venturabreeze.com/startup-ventura-seeks-local-entrepreneurs/" target="_blank" rel="noopener">Read it on the Ventura Breeze website</a>.</p>',
       'Startup Ventura, a Ventura County nonprofit business accelerator, will open applications January 11, 2027, for its inaugural Spring 2027 cohort. The announcement was made at the organization&rsquo;s Annual Benefit on December 9, where more than 100 founders, mentors, sponsors and community leaders gathered at Transmission Brewing in Ventura.',
       entryPhoto('fullRoom'),
       'Ventura Mayor Doug Halter, Deputy Mayor Ryyn Schumacher and Councilmember Alex Mangone attended the event, one day after the City Council elected Halter and Schumacher to their new leadership roles.',
@@ -2643,7 +2643,7 @@ const newsArticleSchema = (p, canon, imgAbs) => ({
   publisher: { '@type': 'Organization', name: 'Startup Ventura', logo: { '@type': 'ImageObject', url: `${SITE}/assets/img/logo-mark.png` } },
   mainEntityOfPage: { '@type': 'WebPage', '@id': canon },
   // A reprinted story names the publication it came from.
-  ...(p.source ? { isBasedOn: { '@type': 'NewsArticle', headline: p.source.headline, publisher: { '@type': 'NewsMediaOrganization', name: p.source.name, url: p.source.url } } } : {}),
+  ...(p.source ? { isBasedOn: { '@type': 'NewsArticle', headline: p.source.headline, ...(p.source.article ? { url: p.source.article } : {}), publisher: { '@type': 'NewsMediaOrganization', name: p.source.name, url: p.source.url } } } : {}),
 });
 
 newsPosts.filter(p => !p.custom && !p.archived).forEach(p => {
