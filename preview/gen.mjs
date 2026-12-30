@@ -137,9 +137,9 @@ const mentorPortal = (loc, cls = 'btn--blue', label = 'Create your portal accoun
 // approved the same day; he had said of "an hour counts": "true but i dont love the wording".
 const MENTOR_ORDER = [
   ['Mentor applications are open now.', ''],
-  [APPS_OPEN ? 'Founder applications are open.' : 'Founder applications open January 11, 2027.', APPS_OPEN ? ' They close in late February 2027.' : ''],
-  ['We select the founders', ' for the Spring 2027 cohort.'],
-  ['We select mentors', ' based on what those founders need. Expect to hear from us in the spring.'],
+  APPS_OPEN ? ['Founder applications are open.', ' They close in late February 2027.'] : ['Founder applications open January 11, 2027', ' and close in late February.'],
+  ['We choose five to ten companies', ' for the Spring 2027 cohort.'],
+  ['We pick mentors', ' to fit what those founders need. Expect to hear from us in the spring.'],
 ];
 // The second sentence is Luke's choice of 2026-12-29 for mentors who are not picked ("We keep you
 // in mind for the next cohort"), in the words of the new mentor video's script.
@@ -3121,13 +3121,14 @@ page('apply.html', {
 // know best, because we match on that." Luke: "id like the mentors to watch a short video before filling it out", and
 // he chose that the video is encouraged, not required: Continue works at any time, and the order of
 // events is also written beside the video for anyone who skips it.
-// MENTOR_SIGNUP_FILM is the video on the first screen. A new cut that says what to expect is being
-// made; when it is ready, point this at it (a new cut needs a new file name).
+// MENTOR_SIGNUP_FILM is the video on the first screen: the cut that says what to expect (version 3,
+// 64.6 seconds, approved by Luke 2026-12-29). The /mentor page keeps FILM_MENTOR, the earlier film,
+// which also has a vertical cut. A new cut needs a new file name, because /assets is cached a year.
 // The answers go to the Netlify form 'mentor', as the old "Raise your hand" form did, with two new
 // fields (help, time). On success the form script sends the person to /thanks-mentor, which asks
 // them to create a portal account and finish the application there.
 // Without JavaScript every screen shows in order as one long form. No coral here.
-const MENTOR_SIGNUP_FILM = FILM_MENTOR;
+const MENTOR_SIGNUP_FILM = { file: `${A}/video/startup-ventura-mentor-expectations-v3-720p.mp4`, poster: `${A}/img/film/mentor-expectations-poster`, spoken: '1 minute 5 seconds', title: 'What to expect as a mentor, a Startup Ventura video' };
 const MS_PHOTOS = {
   expertise: { key: 'handTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
   help: { key: 'circleTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
@@ -3153,7 +3154,7 @@ ${Object.keys(MS_PHOTOS).map((id) => gsPhoto(id, MS_PHOTOS)).join('\n')}
 <input type="hidden" name="help" value="">
 ${FORM_GUARD_FIELDS}
 ${msScreen('welcome', '', 0, 'Start with a <span class="gs-grad">short video.</span>', `<div class="ms-first">
-    <div><video class="ms-video" controls playsinline preload="none" poster="${MENTOR_SIGNUP_FILM.poster}-1280.webp" width="1280" height="720" aria-label="${MENTOR_SIGNUP_FILM.title}, ${MENTOR_SIGNUP_FILM.spoken}"><source src="${MENTOR_SIGNUP_FILM.file}" type="video/mp4"></video><p class="ms-video-note">${MENTOR_SIGNUP_FILM.spoken}. It shows what mentoring a founder looks like.</p></div>
+    <div><video class="ms-video" controls playsinline preload="none" poster="${MENTOR_SIGNUP_FILM.poster}-1280.webp" width="1280" height="720" aria-label="${MENTOR_SIGNUP_FILM.title}, ${MENTOR_SIGNUP_FILM.spoken}"><source src="${MENTOR_SIGNUP_FILM.file}" type="video/mp4"></video><p class="ms-video-note">${MENTOR_SIGNUP_FILM.spoken}. It shows what happens after you apply.</p></div>
     <div class="ms-expect"><h2>What to expect</h2>${mentorOrder('ms-steps')}<p>${MENTOR_NO_PROMISE}</p></div>
   </div>
   <div class="ms-act">${msNext('expertise', 'mentor-signup-start', 'Continue to the questions')}<p class="ms-hint">Four short questions. Then you create a member portal account and fill in the mentor application there.</p></div>`, { h: 1, lead: 'Mentor applications are open for the Spring 2027 cohort. Watch the video, then tell us what you know best.' })}
