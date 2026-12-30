@@ -1,0 +1,679 @@
+{
+  "cohort": "spring-2027",
+  "yesno": [
+    {
+      "value": "yes",
+      "label": "Yes"
+    },
+    {
+      "value": "no",
+      "label": "No"
+    }
+  ],
+  "fields": [
+    {
+      "key": "based_in_county",
+      "kind": "choice",
+      "label": "Is the company based in Ventura County?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": [
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "will",
+          "label": "Not yet, and we will base it here for the program"
+        },
+        {
+          "value": "no",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "based_in_county_note",
+      "kind": "text",
+      "label": "Tell us about the move",
+      "hint": "One line on where the company is now and when it will be based here.",
+      "max": 200,
+      "required": false,
+      "requiredWhen": {
+        "key": "based_in_county",
+        "value": "will"
+      },
+      "choices": null
+    },
+    {
+      "key": "can_attend_weekly",
+      "kind": "yesno",
+      "label": "Can every founder attend the weekly in-person day in Ventura County?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "can_commit_hours",
+      "kind": "yesno",
+      "label": "Can you give the company the time the program asks for during the 12 weeks?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "time_plan",
+      "kind": "text",
+      "label": "How will you make the time?",
+      "hint": "If you study, hold a full time job or are a solo founder, apply and tell us how you will make it work.",
+      "max": 400,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "incorporation_ack",
+      "kind": "ack",
+      "label": "We understand that admission requires the company to be incorporated by kickoff.",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "technical_work",
+      "kind": "text",
+      "label": "Who does the technical work?",
+      "hint": "Tell us who on the team writes the code or builds the product, and whether anyone outside the founders built part of it.",
+      "max": 600,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "seeking_cofounder",
+      "kind": "yesno",
+      "label": "Are you looking for a co-founder?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "seeking_cofounder_skills",
+      "kind": "text",
+      "label": "What skills are you looking for?",
+      "hint": null,
+      "max": 200,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "company_name",
+      "kind": "text",
+      "label": "Company name",
+      "hint": null,
+      "max": 80,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "one_liner",
+      "kind": "text",
+      "label": "What the company does, in one line",
+      "hint": null,
+      "max": 50,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "website_url",
+      "kind": "url",
+      "label": "Company website",
+      "hint": null,
+      "max": 300,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "product_url",
+      "kind": "url",
+      "label": "Link to the product, demo or prototype",
+      "hint": null,
+      "max": 300,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "description",
+      "kind": "text",
+      "label": "What are you making?",
+      "hint": "Describe what it is and what it does, for someone who has never heard of it.",
+      "max": 1500,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "base_location",
+      "kind": "text",
+      "label": "Where will the company be based during and after the program?",
+      "hint": null,
+      "max": 80,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "location_reason",
+      "kind": "text",
+      "label": "Why that location?",
+      "hint": null,
+      "max": 400,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "progress",
+      "kind": "text",
+      "label": "How far along are you?",
+      "hint": null,
+      "max": 800,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "time_spent",
+      "kind": "text",
+      "label": "How long has each founder worked on this?",
+      "hint": "Say how much of that time was full time.",
+      "max": 400,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "tech_stack",
+      "kind": "text",
+      "label": "What is your tech stack?",
+      "hint": "Include any AI models and AI coding tools you rely on.",
+      "max": 400,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "users",
+      "kind": "text",
+      "label": "Do people use the product today?",
+      "hint": "Tell us how many, and how you know.",
+      "max": 600,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "revenue",
+      "kind": "text",
+      "label": "Revenue so far",
+      "hint": "Write none, or the amount and the period.",
+      "max": 200,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "applied_before",
+      "kind": "text",
+      "label": "Have you applied before, or changed ideas?",
+      "hint": "If you applied before with this idea, tell us what changed. If you changed ideas, tell us why and what you learned.",
+      "max": 800,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "other_programs",
+      "kind": "text",
+      "label": "Other incubators or accelerators",
+      "hint": "List any program you have joined or committed to.",
+      "max": 400,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "headcount",
+      "kind": "int",
+      "label": "How many people work on the company today, founders included?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "why_idea",
+      "kind": "text",
+      "label": "Why this idea?",
+      "hint": "Tell us why you chose it, what you know about the area, and how you know people need it.",
+      "max": 1200,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "competitors",
+      "kind": "text",
+      "label": "Who are your competitors?",
+      "hint": "Tell us what you understand about the business that they do not.",
+      "max": 1000,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "business_model",
+      "kind": "text",
+      "label": "How do you make money, or how will you?",
+      "hint": "Include how much it could make.",
+      "max": 800,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "other_ideas",
+      "kind": "text",
+      "label": "Other ideas you considered",
+      "hint": null,
+      "max": 300,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "sector",
+      "kind": "choice",
+      "label": "Sector",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": [
+        {
+          "value": "aerospace-and-defense",
+          "label": "Aerospace and defense"
+        },
+        {
+          "value": "agtech",
+          "label": "Agtech"
+        },
+        {
+          "value": "animal-health",
+          "label": "Animal health"
+        },
+        {
+          "value": "biotech",
+          "label": "Biotech"
+        },
+        {
+          "value": "brand-and-retail",
+          "label": "Brand and retail"
+        },
+        {
+          "value": "crypto",
+          "label": "Crypto"
+        },
+        {
+          "value": "deeptech",
+          "label": "Deeptech"
+        },
+        {
+          "value": "energy",
+          "label": "Energy"
+        },
+        {
+          "value": "enterprise-and-ai",
+          "label": "Enterprise and AI"
+        },
+        {
+          "value": "fintech",
+          "label": "Fintech"
+        },
+        {
+          "value": "food-and-beverage",
+          "label": "Food and beverage"
+        },
+        {
+          "value": "health",
+          "label": "Health"
+        },
+        {
+          "value": "insurtech",
+          "label": "Insurtech"
+        },
+        {
+          "value": "lifetech",
+          "label": "Lifetech"
+        },
+        {
+          "value": "media-and-advertising",
+          "label": "Media and advertising"
+        },
+        {
+          "value": "medtech",
+          "label": "Medtech"
+        },
+        {
+          "value": "mobility-and-physical-ai",
+          "label": "Mobility and physical AI"
+        },
+        {
+          "value": "new-materials-and-packaging",
+          "label": "New materials and packaging"
+        },
+        {
+          "value": "real-estate-and-construction",
+          "label": "Real estate and construction"
+        },
+        {
+          "value": "semiconductors",
+          "label": "Semiconductors"
+        },
+        {
+          "value": "smart-cities",
+          "label": "Smart cities"
+        },
+        {
+          "value": "supply-chain-and-logistics",
+          "label": "Supply chain and logistics"
+        },
+        {
+          "value": "sustainability",
+          "label": "Sustainability"
+        },
+        {
+          "value": "travel-and-hospitality",
+          "label": "Travel and hospitality"
+        },
+        {
+          "value": "other",
+          "label": "Other"
+        }
+      ]
+    },
+    {
+      "key": "has_entity",
+      "kind": "yesno",
+      "label": "Have you formed a legal entity?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "entity_details",
+      "kind": "text",
+      "label": "Type and state",
+      "hint": null,
+      "max": 120,
+      "required": false,
+      "requiredWhen": {
+        "key": "has_entity",
+        "value": "yes"
+      },
+      "choices": null
+    },
+    {
+      "key": "has_investment",
+      "kind": "yesno",
+      "label": "Have you taken investment?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "investment_details",
+      "kind": "text",
+      "label": "Total amount and from whom",
+      "hint": null,
+      "max": 200,
+      "required": false,
+      "requiredWhen": {
+        "key": "has_investment",
+        "value": "yes"
+      },
+      "choices": null
+    },
+    {
+      "key": "is_raising",
+      "kind": "yesno",
+      "label": "Are you raising now?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "raising_details",
+      "kind": "text",
+      "label": "How much are you raising?",
+      "hint": null,
+      "max": 120,
+      "required": false,
+      "requiredWhen": {
+        "key": "is_raising",
+        "value": "yes"
+      },
+      "choices": null
+    },
+    {
+      "key": "why_apply",
+      "kind": "text",
+      "label": "What convinced you to apply to Startup Ventura?",
+      "hint": "Tell us if anyone encouraged you, and whether you have been to one of our events or workshops.",
+      "max": 600,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "heard_from",
+      "kind": "choice",
+      "label": "How did you hear about Startup Ventura?",
+      "hint": null,
+      "max": null,
+      "required": true,
+      "requiredWhen": null,
+      "choices": [
+        {
+          "value": "event",
+          "label": "An event or workshop"
+        },
+        {
+          "value": "founder",
+          "label": "A founder"
+        },
+        {
+          "value": "mentor",
+          "label": "A mentor"
+        },
+        {
+          "value": "partner",
+          "label": "A partner organization"
+        },
+        {
+          "value": "search",
+          "label": "A web search"
+        },
+        {
+          "value": "social",
+          "label": "Social media"
+        },
+        {
+          "value": "news",
+          "label": "News or a newsletter"
+        },
+        {
+          "value": "luke-erickson",
+          "label": "Luke Erickson"
+        },
+        {
+          "value": "other",
+          "label": "Something else"
+        }
+      ]
+    },
+    {
+      "key": "heard_detail",
+      "kind": "text",
+      "label": "Tell us more",
+      "hint": null,
+      "max": 200,
+      "required": false,
+      "requiredWhen": null,
+      "choices": null
+    },
+    {
+      "key": "video_url",
+      "kind": "video",
+      "label": "Founder video",
+      "hint": "A short video with every founder on camera. Paste an unlisted link from YouTube, Loom or Vimeo.",
+      "max": 300,
+      "required": true,
+      "requiredWhen": null,
+      "choices": null
+    }
+  ],
+  "founder": {
+    "max": 4,
+    "required": ["full_name", "email", "role", "impressive", "full_time", "lives_in"],
+    "questions": [
+      {
+        "key": "full_name",
+        "label": "Full name",
+        "hint": null,
+        "max": 80
+      },
+      {
+        "key": "email",
+        "label": "Email",
+        "hint": "Co-founders receive status emails at this address.",
+        "max": 254
+      },
+      {
+        "key": "role",
+        "label": "Role or title at the company",
+        "hint": null,
+        "max": 60
+      },
+      {
+        "key": "linkedin_url",
+        "label": "LinkedIn",
+        "hint": null,
+        "max": 200
+      },
+      {
+        "key": "education",
+        "label": "Education",
+        "hint": null,
+        "max": null
+      },
+      {
+        "key": "work",
+        "label": "Work history",
+        "hint": null,
+        "max": null
+      },
+      {
+        "key": "impressive",
+        "label": "The most impressive thing this founder has built or achieved",
+        "hint": null,
+        "max": 600
+      },
+      {
+        "key": "full_time",
+        "label": "Is this founder full time on the company?",
+        "hint": null,
+        "max": null
+      },
+      {
+        "key": "full_time_since",
+        "label": "Since when",
+        "hint": null,
+        "max": 60
+      },
+      {
+        "key": "lives_in",
+        "label": "Where this founder lives now",
+        "hint": null,
+        "max": 80
+      }
+    ],
+    "education": {
+      "max": 4,
+      "columns": [
+        {
+          "key": "school",
+          "label": "School"
+        },
+        {
+          "key": "degree",
+          "label": "Degree"
+        },
+        {
+          "key": "years",
+          "label": "Years"
+        }
+      ]
+    },
+    "work": {
+      "max": 6,
+      "columns": [
+        {
+          "key": "company",
+          "label": "Company"
+        },
+        {
+          "key": "role",
+          "label": "Role"
+        },
+        {
+          "key": "years",
+          "label": "Years"
+        }
+      ]
+    },
+    "rowTextMax": 120
+  },
+  "intMax": 999,
+  "videoHosts": ["youtube.com", "youtu.be", "loom.com", "vimeo.com"],
+  "deck": {
+    "maxBytes": 10485760,
+    "keptHours": 48
+  },
+  "leadEmailHint": "We send the confirmation and every status email to this address. Use the same address if you create an account to track the application.",
+  "age": "I am 18 or older.",
+  "confirmTrue": "The answers in this application are true and complete.",
+  "confirmTrueNote": "Once submitted, the answers can no longer be changed."
+}

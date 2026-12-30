@@ -1898,3 +1898,5 @@ img.benefit-pop__img:not([src]){visibility:hidden}
 .thanks-next{margin:34px auto 0;max-width:520px;padding:clamp(18px,2.4vw,26px);border:1px solid var(--line);border-radius:var(--r);background:#fff;text-align:left}
 .thanks-next__title{margin:0;font-size:clamp(19px,2vw,22px)}
 .thanks-next__note{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--muted)}
+.thanks-track{margin-top:18px}
+.thanks-track p{margin:10px 0 0;font-size:16px;line-height:1.55}
