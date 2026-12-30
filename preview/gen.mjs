@@ -780,12 +780,12 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
 <link rel="stylesheet" href="${A}/css/give-stage.css?v=5">
-<link rel="stylesheet" href="${A}/css/gift-calc.css?v=3">
+<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">
 <script>document.documentElement.className='js'</script>${analyticsHead()}</head>
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/gift-calc.js?v=2"></script>
+<script src="${A}/js/gift-calc.js?v=3"></script>
 <script src="${A}/js/main.js?v=61"></script>
 </body></html>`);
     return;
@@ -801,7 +801,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
 <link rel="stylesheet" href="${A}/css/main.css?v=118">
-${body.includes('data-gift-calc') ? `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=3">\n` : ''}${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
+${body.includes('data-gift-calc') ? `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">\n` : ''}${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
 ${header(overHero, file)}
@@ -811,7 +811,7 @@ ${coralPeriods(newsletter)}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-${body.includes('data-gift-calc') ? `<script src="${A}/js/gift-calc.js?v=2"></script>\n` : ''}<script src="${A}/js/main.js?v=61"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+${body.includes('data-gift-calc') ? `<script src="${A}/js/gift-calc.js?v=3"></script>\n` : ''}<script src="${A}/js/main.js?v=61"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -837,14 +837,16 @@ const tierGrid = () => `<div class="tier-grid${tiers.length > 4 ? ' tier-grid--3
 // The donor calculator, "See what your gift does" (Luke, 2026-12-29: "make it feel truly meaningful
 // for donors ... put that in the give funnel as an option to measure impact and also in the thank
 // you"). One question, how much, answered in weeks of one founder team's place in the cohort.
-// cost: what one company's 12 weeks costs. Luke chose the planning model's figure on a card
-// (2026-12-29): $400,000 a year for 10 companies, the starting values of the model at
-// /assets/impact-calculator.html, so $40,000 a company. It is an estimate and the page says so.
-// If the model's starting values change, change this with them.
+// cost: what one company's 12 weeks costs. Luke, 2026-12-29: "lets change the math to 150k budget
+// and 10 companies", then "technically the 150k could be for 2 cohorts so its actually 75 k for 10
+// companies". So a cohort of 10 costs $75,000 and one company's place $7,500. (Before that it was
+// $40,000, from the planning model at /assets/impact-calculator.html: $400,000 a year and 10
+// companies. That model still starts from those values.) It is an estimate and the page says so.
+// cohort: the estimate's cohort size. The site says the Spring 2027 cohort takes 5 to 10.
 // Everything else it says is already on the site: 12 weeks, one in-person day a week, a weekly
 // Lunch & Learn, free for founders, the levels in `tiers`, and how each size of gift is paid
 // (Zeffy under $1,000, Stripe by card up to STRIPE_MAX, Luke from $25,000).
-const GIFT_CALC = { cost: 40000, weeks: 12, amounts: [100, 250, 500, 1000, 5000, 10000, 25000, 50000, 100000], levels: tiers.map(([n, a]) => [+a.replace(/\D/g, ''), n]) };
+const GIFT_CALC = { cost: 7500, weeks: 12, cohort: 10, amounts: [100, 250, 500, 1000, 5000, 10000, 25000, 50000, 100000], levels: tiers.map(([n, a]) => [+a.replace(/\D/g, ''), n]) };
 // What a level's amount covers, in the calculator's words, for a line on its card.
 const giftCovers = (amount) => describeGift(amount, GIFT_CALC).short;
 const giftCalc = (loc, { start = 1000, give = true, ways = 'give.html#ways', model = 'impact.html#model', dark = false } = {}) => {
@@ -852,11 +854,11 @@ const giftCalc = (loc, { start = 1000, give = true, ways = 'give.html#ways', mod
   const off = (on) => (on ? '' : ' hidden');
   const out = (label, href, key, cls) => `<a class="gcalc__btn${cls}" href="${href}" target="_blank" rel="noopener" data-cta="give" data-cta-location="${loc}-calc-${key}"${key === 'card' ? ' data-stripe' : ''}>${label}<span class="gcalc__sr"> (opens in a new tab)</span></a>`;
   const amt = `<span data-o="amount">${d.text}</span>`;
-  return `<div class="gcalc${dark ? ' gcalc--dark' : ''}" data-gift-calc data-cost="${GIFT_CALC.cost}" data-weeks="${GIFT_CALC.weeks}" data-levels="${esc(JSON.stringify(GIFT_CALC.levels))}" data-start="${start}">
+  return `<div class="gcalc${dark ? ' gcalc--dark' : ''}" data-gift-calc data-cost="${GIFT_CALC.cost}" data-weeks="${GIFT_CALC.weeks}" data-cohort="${GIFT_CALC.cohort}" data-levels="${esc(JSON.stringify(GIFT_CALC.levels))}" data-start="${start}">
   <div class="gcalc__ask"><p class="gcalc__label" id="gcalc-${loc}-q">${give ? 'Choose an amount' : 'Choose the amount you gave'}</p>
     <div class="gcalc__amts" role="group" aria-labelledby="gcalc-${loc}-q">${GIFT_CALC.amounts.map((a) => `<button type="button" class="gcalc__amt" data-amt="${a}" aria-pressed="${a === start}">${giftMoney(a)}${a === GIFT_CALC.amounts[GIFT_CALC.amounts.length - 1] ? '+' : ''}</button>`).join('')}<label class="gcalc__other"><span class="gcalc__sr">Another amount in dollars</span><span aria-hidden="true">$</span><input data-other type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="Other"></label></div></div>
   <p class="gcalc__lead" data-o="lead" aria-live="polite">${d.lead}</p>
-  <div class="gcalc__weeks" aria-hidden="true"><ol class="gcalc__bar">${d.fill.map((f, i) => `<li data-seg style="--f:${f};--i:${i}"></li>`).join('')}</ol><p class="gcalc__ends"><span>Week 1</span><span>Week ${GIFT_CALC.weeks}</span></p></div>
+  <div class="gcalc__weeks" aria-hidden="true"><ol class="gcalc__bar" data-bar style="--n:${d.fill.length}">${d.fill.map((f, i) => `<li style="--f:${f};--i:${i}"></li>`).join('')}</ol><p class="gcalc__ends"><span data-o="first">${d.unit} 1</span><span data-o="last">${d.unit} ${d.fill.length}</span></p></div>
   <p class="gcalc__week">A week in the accelerator gives a founder team one in-person day in Ventura County, a Lunch &amp; Learn and mentors who know its industry. The founders pay nothing: no tuition, no fees and no equity. The Spring 2027 cohort has 5 to 10 of these places.</p>
   <div class="gcalc__back"><h3 class="gcalc__h">What comes back to you</h3><ul class="gcalc__list"><li>A tax receipt. Startup Ventura is a 501(c)(3) nonprofit, EIN 39-2204612.</li><li>Our report to donors, once a year: founders served, companies launched, jobs created, follow-on capital raised and founders who remain in Ventura County.</li><li>Your name on our <a href="donor-wall.html">donor wall</a>, with every donor to the inaugural cohort.</li>${tiers.map(([n, , , bs]) => `<li data-level="${n}"${off(d.level === n)}><b>${n} recognition</b> in the Founder&rsquo;s Circle.<ul>${bs.map((b) => `<li>${b}</li>`).join('')}</ul></li>`).join('')}<li data-level=""${off(!d.level)}>Founder&rsquo;s Circle recognition starts at ${tiers[0][1]}.</li></ul></div>
   ${give ? `<div class="gcalc__go">
@@ -865,7 +867,7 @@ const giftCalc = (loc, { start = 1000, give = true, ways = 'give.html#ways', mod
     <div data-route="ways"${off(d.route === 'ways')}><a class="gcalc__btn" href="${ways}" data-cta="give-step" data-cta-location="${loc}-calc-ways">See how to give ${amt}</a><p class="gcalc__note">A gift above ${giftMoney(STRIPE_MAX)} comes by bank transfer, check or donor-advised fund.</p></div>
     <div data-route="talk"${off(d.route === 'talk')}><a class="gcalc__btn" ${talkAttrs('Gift to Startup Ventura')} data-cta="give-step" data-cta-location="${loc}-calc-talk">Talk with Luke about ${amt}${talkNewTab('gcalc__sr')}</a><p class="gcalc__note">A gift this size is above what Zeffy and Stripe take online. Luke Erickson, Executive Director, will set it up with you.${LUKE_BOOKING ? ` The button opens his calendar, where you pick a time for an hour in person. You can also <a href="${lukeMail('Gift to Startup Ventura')}" data-cta="give-step" data-cta-location="${loc}-calc-email">email Luke</a>.` : ''}</p></div>
   </div>` : ''}
-  <p class="gcalc__fine">An estimate. It uses ${giftMoney(GIFT_CALC.cost)} for one company&rsquo;s ${GIFT_CALC.weeks} weeks, from the starting figures of our <a href="${model}">planning model</a>: $400,000 a year and 10 companies. Gifts fund the whole cohort and are not set aside for one company.</p>
+  <p class="gcalc__fine">An estimate. It uses ${giftMoney(GIFT_CALC.cost)} for one company&rsquo;s ${GIFT_CALC.weeks} weeks: ${giftMoney(GIFT_CALC.cost * GIFT_CALC.cohort)} for a cohort of ${GIFT_CALC.cohort} companies. The Spring 2027 cohort will have 5 to 10. Gifts fund the whole cohort and are not set aside for one company.</p>
 </div>`;
 };
 
@@ -2419,7 +2421,7 @@ page('impact.html', {
     <div class="impact-photos">${eventStrip(['listeningCrowd', 'tableTalk', 'closeTalk'])}</div>
     <div class="entry-content" style="margin-top:32px;max-width:72ch"><p>The first Annual Benefit, in November 2025, brought 75 supporters and raised $17,000. A year later more than 100 people came.</p><p>Candid awarded Startup Ventura its 2026 Platinum Seal of Transparency, the highest seal it grants. Programming is free for founders: no tuition and no equity. Contributions pay for the workshop series, the Spring 2027 cohort, and the mentors, events and investor introductions around them.</p></div></div></section>
     <section class="section"><div class="wrap wrap--narrow">${head('What we will report, and when', 'Five numbers for every cohort, once a year.')}<div class="entry-content" style="margin-top:0"><p>Starting with the Spring 2027 cohort, this page will publish actual outcomes: founders served, companies launched in Ventura County, jobs created at graduation and at 12 months, follow-on capital raised, and founders who remain in Ventura County. Reports go to every public and philanthropic partner once a year.</p><p></p></div></div></section>
-    <section class="section section--pale" id="gift"><div class="wrap">${headC('Your gift', 'See what your gift does.', 'Choose an amount. The bar shows how much of one founder team&rsquo;s 12 weeks it covers.')}${giftCalc('impact')}</div></section>
+    <section class="section section--pale" id="gift"><div class="wrap">${headC('Your gift', 'See what your gift does.', 'Choose an amount. The bar shows what it covers in the 12-week accelerator.')}${giftCalc('impact')}</div></section>
     <section class="section" id="model"><div class="wrap wrap--narrow">${head('Planning model (projection)', 'The long view, for funders who want the full model.')}<div class="entry-content" style="margin-top:0"><p>Our planning model projects program cost, companies, jobs and revenue over the years ahead. It is a model, not a report. Its figures follow from the assumptions you set, and they are not results or guarantees.</p><p><a class="btn btn--outline" href="${A}/impact-calculator.html" target="_blank" rel="noopener" data-cta="impact-model" data-cta-location="impact-model">Open the planning model</a></p></div></div></section>` +
     ctaBand('Give Ventura County&rsquo;s founders a reason to stay.', 'partner', { photo: 'phoneUp' }),
 });
