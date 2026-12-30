@@ -52,7 +52,7 @@ export const FAQ_CATEGORIES = [
     ['What happens after Demo Day?', 'Your mentor relationships continue, you stay in the Startup Ventura founder community, and we keep making investor introductions.'],
   ] },
   { id: 'partners', label: 'Partners, mentors and donors', title: 'Partners, mentors and donors', items: [
-    ['How can I mentor?', 'Mentors commit to a cohort: speed dating sessions early on, office hours during the program, and matches with companies in your industry. Mentor applications are open: start on the <a href="mentor.html">Mentor page</a>.'],
+    ['How can I mentor?', 'Give what your schedule allows. Mentors meet founders in speed dating sessions early on, hold office hours during the program, and are matched with companies in their industry. Mentor applications are open: start on the <a href="mentor.html">Mentor page</a>.'],
     ['How can my company get involved?', 'Host a session at your office, sponsor the cohort, mentor, or be a pilot customer for a cohort company. Start on the <a href="partner.html">Partner page</a> or email <a href="mailto:sponsor@startupventura.com">sponsor@startupventura.com</a>.'],
     ['How are cities and the County involved?', 'The City of Ventura approved funding for the program through its Economic Development department. We report five metrics annually: founders served by jurisdiction, companies launched in the county, jobs at graduation and 12 months, follow-on capital, and founders retained. See <a href="partner-cities-county.html">For Cities &amp; County</a>.'],
     ['Can investors attend Demo Day?', 'Yes, by invitation. Request one on the <a href="invest.html">Invest page</a> or email <a href="mailto:info@startupventura.com">info@startupventura.com</a>.'],
