@@ -110,7 +110,7 @@ const waveDivider = `<div class="wave-divider" aria-hidden="true"><svg viewBox="
 // a small "Or email Luke" link sits beside it. Build with LUKE_BOOKING= (empty) and every such
 // button emails him instead. Use only an address from Luke's own Calendly: a guessed one would send
 // donors to a stranger. If he renames the meeting's link there, change it here too.
-const LUKE_BOOKING = process.env.LUKE_BOOKING ?? 'https://calendly.com/luke-startupventura/new-meeting';
+const LUKE_BOOKING = process.env.LUKE_BOOKING ?? 'https://calendly.com/startupventura/new-meeting';
 if (LUKE_BOOKING && !/^https:\/\/calendly\.com\/[A-Za-z0-9_\-\/]+$/.test(LUKE_BOOKING)) throw new Error(`LUKE_BOOKING is not a Calendly booking address: ${LUKE_BOOKING}`);
 const lukeMail = (subject) => `mailto:luke@startupventura.com?subject=${encodeURIComponent(subject)}`;
 // The attributes of a "Talk with Luke" link, and the words that tell a screen reader it opens a tab.
