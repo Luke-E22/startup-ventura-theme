@@ -139,7 +139,9 @@ const MENTOR_ORDER = [
   ['We select the founders', ' for the Spring 2027 cohort.'],
   ['We select mentors', ' based on what those founders need.'],
 ];
-const MENTOR_NO_PROMISE = 'We match mentors to the founders in the cohort, so applying does not guarantee a match.';
+// The second sentence is Luke's choice of 2026-12-29 for mentors who are not picked ("We keep you
+// in mind for the next cohort"), in the words of the new mentor video's script.
+const MENTOR_NO_PROMISE = 'We match mentors to the founders in the cohort, so applying does not guarantee a match. If we do not pick you this time, we keep your application and look at it again for the next cohort.';
 const mentorOrder = (cls) => `<ol class="${cls}">${MENTOR_ORDER.map(([b, rest]) => `<li><b>${b}</b>${rest}</li>`).join('')}</ol>`;
 const partnerBtn = (label = 'Partner with us', cls = 'btn--outline') => `<a class="btn ${cls}" href="partner.html" data-cta="partner">${label}</a>`;
 
@@ -3113,7 +3115,8 @@ page('apply.html', {
 });
 
 // MENTOR SIGN-UP → /mentor-signup (2026-12-29). The Give page's stage with a video first and one
-// question a screen. Luke: "id like the mentors to watch a short video before filling it out", and
+// question a screen. The first question is expertise, because the new video ends on "Tell us what you
+// know best, because we match on that." Luke: "id like the mentors to watch a short video before filling it out", and
 // he chose that the video is encouraged, not required: Continue works at any time, and the order of
 // events is also written beside the video for anyone who skips it.
 // MENTOR_SIGNUP_FILM is the video on the first screen. A new cut that says what to expect is being
@@ -3124,8 +3127,8 @@ page('apply.html', {
 // Without JavaScript every screen shows in order as one long form. No coral here.
 const MENTOR_SIGNUP_FILM = FILM_MENTOR;
 const MS_PHOTOS = {
-  help: { key: 'circleTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
   expertise: { key: 'handTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+  help: { key: 'circleTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
   time: { key: 'highTable', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
   details: { key: 'eveningCrowd', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
 };
@@ -3151,13 +3154,13 @@ ${msScreen('welcome', '', 0, 'Start with a <span class="gs-grad">short video.</s
     <div><video class="ms-video" controls playsinline preload="none" poster="${MENTOR_SIGNUP_FILM.poster}-1280.webp" width="1280" height="720" aria-label="${MENTOR_SIGNUP_FILM.title}, ${MENTOR_SIGNUP_FILM.spoken}"><source src="${MENTOR_SIGNUP_FILM.file}" type="video/mp4"></video><p class="ms-video-note">${MENTOR_SIGNUP_FILM.spoken}. It shows what mentoring a founder looks like.</p></div>
     <div class="ms-expect"><h2>What to expect</h2>${mentorOrder('ms-steps')}<p>${MENTOR_NO_PROMISE}</p></div>
   </div>
-  <div class="ms-act">${msNext('help', 'mentor-signup-start', 'Continue to the questions')}<p class="ms-hint">Four short questions. Then you create a member portal account and fill in the mentor application there.</p></div>`, { h: 1, lead: 'Mentor applications are open for the Spring 2027 cohort. Watch the video, then tell us how you would like to help.' })}
-${msScreen('help', 'welcome', 1, 'How would you like to help?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How would you like to help? Pick any that fit.</legend>${MS_HELP.map((o) => `<label class="ms-opt"><input type="checkbox" data-help value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
-    <div class="ms-act">${msNext('expertise', 'mentor-signup-help')}</div></div>`, { lead: 'Pick any that fit. Nothing here commits you.' })}
-${msScreen('expertise', 'help', 2, 'What do you know best?', `<div class="ms-q"><div class="ms-field"><label for="ms-expertise">Area of expertise <span>*</span></label><input id="ms-expertise" name="expertise" type="text" maxlength="120" required placeholder="For example: B2B sales, hardware, fundraising"></div>
-    <div class="ms-act">${msNext('time', 'mentor-signup-expertise')}</div></div>`, { lead: 'We match mentors to what each founder needs, so the more exact, the better.' })}
-${msScreen('time', 'expertise', 3, 'How much time can you give?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How much time can you give?</legend>${MS_TIME.map((o) => `<label class="ms-opt"><input type="radio" name="time" value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
-    <div class="ms-act">${msNext('details', 'mentor-signup-time')}</div></div>`, { lead: 'You set the time, and an hour counts. Mentors are unpaid volunteers, in person in Ventura County or remotely.' })}
+  <div class="ms-act">${msNext('expertise', 'mentor-signup-start', 'Continue to the questions')}<p class="ms-hint">Four short questions. Then you create a member portal account and fill in the mentor application there.</p></div>`, { h: 1, lead: 'Mentor applications are open for the Spring 2027 cohort. Watch the video, then tell us what you know best.' })}
+${msScreen('expertise', 'welcome', 1, 'What do you know best?', `<div class="ms-q"><div class="ms-field"><label for="ms-expertise">Area of expertise <span>*</span></label><input id="ms-expertise" name="expertise" type="text" maxlength="120" required placeholder="For example: B2B sales, hardware, fundraising"></div>
+    <div class="ms-act">${msNext('help', 'mentor-signup-expertise')}</div></div>`, { lead: 'We match mentors to what each founder needs, so the more exact, the better.' })}
+${msScreen('help', 'expertise', 2, 'How would you like to help?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How would you like to help? Pick any that fit.</legend>${MS_HELP.map((o) => `<label class="ms-opt"><input type="checkbox" data-help value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
+    <div class="ms-act">${msNext('time', 'mentor-signup-help')}</div></div>`, { lead: 'Pick any that fit. Nothing here commits you.' })}
+${msScreen('time', 'help', 3, 'How much time can you give?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How much time can you give?</legend>${MS_TIME.map((o) => `<label class="ms-opt"><input type="radio" name="time" value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
+    <div class="ms-act">${msNext('details', 'mentor-signup-time')}</div></div>`, { lead: 'You set the time. Mentors are unpaid volunteers, in person in Ventura County or remotely.' })}
 ${msScreen('details', 'time', 4, 'Where can we reach you?', `<div class="ms-q"><div class="ms-fields"><div class="ms-field"><label for="ms-name">Name <span>*</span></label><input id="ms-name" name="name" type="text" autocomplete="name" required></div><div class="ms-field"><label for="ms-email">Email <span>*</span></label><input id="ms-email" name="email" type="email" autocomplete="email" required></div><div class="ms-field"><label for="ms-link">LinkedIn URL <em>(optional)</em></label><input id="ms-link" name="link" type="url" placeholder="https://" autocomplete="url"></div><div class="ms-field"><label for="ms-org">Company and role <em>(optional)</em></label><input id="ms-org" name="organization" type="text" autocomplete="organization"></div></div>
     ${TURNSTILE_SITE_KEY ? turnstileWidget('dark') : ''}
     <div class="ms-act"><button class="gs-btn ms-btn" type="submit">${submitLabel('Send my answers')}</button><p class="ms-hint">Next you create a member portal account and fill in the mentor application there. We only use your details to reply to you.</p></div>
