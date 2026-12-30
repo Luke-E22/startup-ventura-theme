@@ -1,0 +1,70 @@
+/* The mentor sign-up, /mentor-signup: the Give page's dark stage with a video first and one
+   question a screen. Loads after give-stage.css, on that page alone. Everything here starts
+   with .ms so it cannot reach the Give page. No coral: coral is for giving money. */
+.ms-form{flex:1;display:flex;flex-direction:column}
+.ms-step{font:700 13px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sky)}
+.ms-btn{background:var(--strong);color:var(--bg);border:0;cursor:pointer}
+.ms-btn[disabled]{opacity:.7;cursor:progress}
+@media (hover:hover){.ms-btn:hover{background:#fff}}
+.ms-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.ms-hint{font-size:15.5px;line-height:1.5;color:#A9C0CD;max-width:60ch}
+.ms-hint a{color:var(--strong);text-decoration-color:var(--line-sky);text-underline-offset:3px}
+
+/* the first screen: the video beside what to expect */
+.gs.ms .gs-screen[data-screen="welcome"]{justify-content:center}
+.gs.ms .gs-screen[data-screen="welcome"] .gs-h{max-width:none;font-size:clamp(38px,min(5.2vw,9.5vh),76px)}
+.gs.ms .gs-screen[data-screen="welcome"] .gs-lead{max-width:46ch}
+.ms-first{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.ms-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:22px;background:#000}
+.ms-video-note{margin-top:10px;font-size:15px;color:#A9C0CD}
+.ms-expect{border:1px solid var(--line);border-radius:22px;background:var(--raise);padding:clamp(20px,2.2vw,30px)}
+.ms-expect h2{margin:0 0 14px;font:800 clamp(21px,1.9vw,26px)/1.15 var(--display);letter-spacing:-.02em;color:var(--strong)}
+.ms-steps{list-style:none;margin:0;padding:0;counter-reset:ms;display:flex;flex-direction:column;gap:12px}
+.ms-steps li{counter-increment:ms;position:relative;padding-left:40px;font-size:17px;line-height:1.42}
+.ms-steps li::before{content:counter(ms);position:absolute;left:0;top:-1px;width:27px;height:27px;border:1px solid var(--line-sky);border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--mono);color:var(--sky)}
+.ms-steps b{color:var(--strong);font-weight:600}
+.ms-expect p{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5}
+
+/* the questions */
+.ms-q{display:flex;flex-direction:column;gap:clamp(16px,2.4vh,24px);max-width:640px}
+.ms-opts{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ms-opts legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ms-opt{position:relative;display:flex;align-items:center;gap:14px;min-height:60px;padding:14px 20px;border:1px solid var(--line);border-radius:18px;background:var(--raise);color:var(--strong);font:600 18px/1.3 var(--body);cursor:pointer;transition:background-color .16s,border-color .16s}
+.ms-opt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--sky)}
+.ms-opt:has(input:checked){background:var(--raise-2);border-color:var(--sky)}
+.ms-opt:has(input:focus-visible){outline:3px solid var(--sky);outline-offset:3px}
+.ms-opt input:focus-visible{outline:0}
+@media (hover:hover){.ms-opt:hover{background:var(--raise-2);border-color:var(--line-sky)}}
+.ms-field{display:flex;flex-direction:column;gap:7px}
+.ms-field label{font:700 13px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.ms-field label span{color:var(--sky)}
+.ms-field label em{font-style:normal;letter-spacing:.06em;text-transform:none;font-family:var(--body);font-weight:400;font-size:14px}
+.ms-field input{width:100%;min-height:56px;padding:14px 18px;border:1px solid rgba(255,255,255,.26);border-radius:14px;background:rgba(14,24,30,.7);color:var(--strong);font:400 19px/1.3 var(--body)}
+.ms-field input::placeholder{color:#7F99A8}
+.ms-field input:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-color:var(--sky);border-radius:14px}
+.ms-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ms .nf-hp{display:none}
+.ms .sv-turnstile:not(:empty){margin-top:2px}
+.ms .form__status{font-size:16px;border-radius:12px}
+.ms .form__status:not(:empty){padding:12px 16px;border:1px solid var(--line-sky);background:var(--raise);color:var(--strong)}
+.ms .form__status.is-err{border-color:#F0937E;color:#FFD9CF}
+/* the send button's three labels (as .swap in main.css) */
+.ms .swap{display:grid}
+.ms .swap>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+.ms .swap>span[aria-hidden="true"]{visibility:hidden}
+.ms .btn-spin{width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ms-spin .7s linear infinite}
+.ms .btn-tick{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ms-spin{to{transform:rotate(360deg)}}
+
+@media (max-width:900px){
+  .ms-first{grid-template-columns:minmax(0,1fr)}
+  .gs.ms .gs-screen[data-screen="welcome"]{padding-top:12px;justify-content:flex-start}
+  .gs.ms .gs-screen[data-screen="welcome"] .gs-h{font-size:clamp(34px,8vw,52px)}
+}
+@media (max-width:640px){
+  .ms-fields{grid-template-columns:minmax(0,1fr)}
+  .ms-act .gs-btn{width:100%}
+  .ms-opt{font-size:17px;min-height:56px;padding:12px 16px}
+}
+/* with no JavaScript every screen shows in order, as one long form */
+html:not(.js) .ms [data-next]{display:none}

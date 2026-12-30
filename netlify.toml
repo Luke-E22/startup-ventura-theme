@@ -234,6 +234,11 @@
   status = 200
 
 [[redirects]]
+  from = "/mentor-signup"
+  to = "/mentor-signup.html"
+  status = 200
+
+[[redirects]]
   from = "/thanks-mentor"
   to = "/thanks-mentor.html"
   status = 200

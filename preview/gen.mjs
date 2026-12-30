@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
-import { APPS_PHASE, AP } from './apps-phase.mjs';
+import { APPS_PHASE, APPS_OPEN, AP } from './apps-phase.mjs';
 import { visionTimeline } from './vision-timeline.mjs';
 import { createRequire } from 'node:module';
 // The donor calculator's words come from the same code the browser runs (see giftCalc).
@@ -123,7 +123,24 @@ const apply = (label = AP.btn, cls = 'btn--outline', loc = '') => `<a class="btn
 // create-account tab and carries the visitor on to the mentor application once signed in.
 const PORTAL = 'https://app.startupventura.com';
 const PORTAL_MENTOR = `${PORTAL}/sign-in?tab=create&amp;next=/me/mentor`;
-const mentorApply = (loc, cls = 'btn--blue', label = 'Apply to mentor') => `<a class="btn ${cls}" href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="${loc}">${label}</a>`;
+// Since 2026-12-29 every "Apply to mentor" button opens the guided sign-up at /mentor-signup, not
+// the portal (Luke: "what do you think about having the mentor sign up have a similar walk through?
+// i feel its confusing with the form and the apply button"). The sign-up takes the person's answers
+// first and sends them on to the portal from /thanks-mentor, with mentorPortal().
+const MENTOR_SIGNUP = 'mentor-signup.html';
+const mentorApply = (loc, cls = 'btn--blue', label = 'Apply to mentor') => `<a class="btn ${cls}" href="${MENTOR_SIGNUP}" data-cta="mentor-apply" data-cta-location="${loc}">${label}</a>`;
+const mentorPortal = (loc, cls = 'btn--blue', label = 'Create your portal account') => `<a class="btn ${cls}" href="${PORTAL_MENTOR}" data-cta="mentor-portal" data-cta-location="${loc}">${label}</a>`;
+// What a mentor can expect, in the order Luke gave (2026-12-29): "Mentor application in founder
+// applications open, founders selected then mentors are selected based on the founders needs".
+// Applying is not a promise of a match, and the last line says so.
+const MENTOR_ORDER = [
+  ['Mentor applications are open now.', ''],
+  [APPS_OPEN ? 'Founder applications are open.' : 'Founder applications open January 11, 2027.', APPS_OPEN ? ' They close in late February 2027.' : ''],
+  ['We select the founders', ' for the Spring 2027 cohort.'],
+  ['We select mentors', ' based on what those founders need.'],
+];
+const MENTOR_NO_PROMISE = 'We match mentors to the founders in the cohort, so applying does not guarantee a match.';
+const mentorOrder = (cls) => `<ol class="${cls}">${MENTOR_ORDER.map(([b, rest]) => `<li><b>${b}</b>${rest}</li>`).join('')}</ol>`;
 const partnerBtn = (label = 'Partner with us', cls = 'btn--outline') => `<a class="btn ${cls}" href="partner.html" data-cta="partner">${label}</a>`;
 
 // ---------------------------------------------------------------------------
@@ -780,13 +797,14 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
 <link rel="stylesheet" href="${A}/css/give-stage.css?v=5">
-<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">
+${stage === 'mentor' ? `<link rel="stylesheet" href="${A}/css/mentor-stage.css?v=1">` : `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">`}
 <script>document.documentElement.className='js'</script>${analyticsHead()}</head>
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/gift-calc.js?v=4"></script>
+${stage === 'mentor' ? `<script src="${A}/js/mentor-stage.js?v=1"></script>` : `<script src="${A}/js/gift-calc.js?v=4"></script>`}
 <script src="${A}/js/main.js?v=61"></script>
+${body.includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`);
     return;
   }
@@ -800,7 +818,7 @@ ${overHero ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${HE
 <link rel="icon" href="${A}/img/favicon.png" sizes="any" type="image/png">
 <link rel="apple-touch-icon" href="${A}/img/favicon-180.png">
 <link rel="alternate" type="application/rss+xml" title="Startup Ventura News" href="${SITE}/feed.xml">
-<link rel="stylesheet" href="${A}/css/main.css?v=118">
+<link rel="stylesheet" href="${A}/css/main.css?v=119">
 ${body.includes('data-gift-calc') ? `<link rel="stylesheet" href="${A}/css/gift-calc.css?v=4">\n` : ''}${SEASON || HOLIDAY_DECOR ? `<link rel="stylesheet" href="${A}/css/seasonal.css?v=${SEASONAL_VERSION}">\n` : ''}${analyticsHead()}</head>
 <body class="${overHero ? 'home' : ''}"${SEASON ? ` data-season="${SEASON}"` : ''}${HOLIDAY_DECOR ? ' data-holiday' : ''}>${HOLIDAY_DECOR ? `<script>if(Date.now()>=${HOLIDAY_UNTIL_MS}){document.body.removeAttribute('data-holiday')}</script>` : ''}
 ${analyticsBody()}
@@ -1280,15 +1298,17 @@ const newsPosts = [
     excerpt: 'Startup Ventura is taking applications from mentors for its first accelerator cohort, which starts in Spring 2027. Mentors volunteer in person in Ventura County or remotely.',
     noHero: true, figure: entryPhoto('handTalk'), bandPhoto: 'phoneUp',
     paras: [
-      `Startup Ventura is taking applications from mentors for its first accelerator cohort, which starts in Spring 2027. Applications opened at the Annual Benefit on December 9, 2026, and you can <a href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="news-mentor-open-intro">apply to mentor</a> in the member portal today.`,
+      `Startup Ventura is taking applications from mentors for its first accelerator cohort, which starts in Spring 2027. Applications opened at the Annual Benefit on December 9, 2026, and you can <a href="${MENTOR_SIGNUP}" data-cta="mentor-apply" data-cta-location="news-mentor-open-intro">apply to mentor</a> today.`,
       'Startup Ventura is a 501(c)(3) nonprofit startup accelerator in Ventura County, California. The 12-week program is free for founders, takes no equity and will accept 5 to 10 early-stage companies. When one of those founders gets stuck on a problem you solved years ago, we put you in the same room.',
       '<h2>What Startup Ventura mentors do</h2>',
       'Mentors help founders in four ways:',
       '<ul><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get ready for Demo Day.</li><li>Take one founder under your wing.</li></ul>',
       'You set the time, and an hour counts. Mentors are unpaid volunteers. You can mentor in person in Ventura County or remotely. The <a href="mentor.html">mentor page</a> has a 63-second video on what mentoring looks like.',
       '<h2>How to apply to mentor</h2>',
-      `<ol><li>Open the <a href="${PORTAL_MENTOR}" data-cta="mentor-apply" data-cta-location="news-mentor-open-steps">mentor application</a> and create a member portal account.</li><li>Fill in the mentor application in the portal.</li></ol>`,
-      'Not ready to apply? <a href="mentor.html">Raise your hand on the mentor page</a>. Tell us your area of expertise and we will be in touch.',
+      `<ol><li>Open the <a href="${MENTOR_SIGNUP}" data-cta="mentor-apply" data-cta-location="news-mentor-open-steps">mentor sign-up</a>, watch the short video and answer four questions.</li><li>Create a member portal account.</li><li>Fill in the mentor application in the portal.</li></ol>`,
+      '<h2>What happens after you apply</h2>',
+      `${mentorOrder('')}`,
+      MENTOR_NO_PROMISE,
       '<h2>Dates for founders</h2>',
       `${AP.founderFaq} The <a href="accelerator.html">accelerator page</a> has the program details.`,
     ],
@@ -1341,7 +1361,7 @@ const newsPosts = [
       `Startup Ventura held its Annual Benefit on Wednesday, December 9, 2026, on the rooftop at Transmission Brewing in ${BENEFIT.city}. Founders, mentors, sponsors and board members spent the evening together, and speakers took the microphone through the night.`,
       '<iframe class="embed-video" src="https://www.youtube-nocookie.com/embed/RGrrrQZvBgk" title="Startup Ventura Annual Benefit 2026 video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>',
       '<a href="https://www.nu-linepartnersinc.com/" target="_blank" rel="noopener">Nu-Line Partners Inc.</a> sponsored the night at the Gold level. <a href="https://www.vccuonline.net/" target="_blank" rel="noopener">Ventura County Credit Union</a>, <a href="https://www.paylocity.com/" target="_blank" rel="noopener">Paylocity</a>, <a href="https://www.marshmma.com/" target="_blank" rel="noopener">Marsh Agency</a> and <a href="https://www.vensure.com/" target="_blank" rel="noopener">VensureHR</a> sponsored it as well. Tickets and sponsorships fund the inaugural Spring 2027 cohort.',
-      `Mentor applications are open: <a href="${PORTAL_MENTOR}">apply to mentor</a> in the member portal. ${AP.founderFaq}`,
+      `Mentor applications are open: <a href="${MENTOR_SIGNUP}">apply to mentor</a>. ${AP.founderFaq}`,
       'If you could not be there, you can still back the first cohort. <a href="give.html">Give to Startup Ventura</a>.',
     ],
     extra: `<div class="entry-gallery entry-gallery--wide">${RECAP_GALLERY.map((k) => eventImg(k, { sizes: '(max-width:700px) 46vw, 240px' })).join('')}</div>`, bandPhoto: 'phoneUp',
@@ -2462,7 +2482,7 @@ const GS_PHOTOS = {
   gift: { key: 'fullRoom', kind: 'side', focus: '55% 50%', phone: '45% 40%', width: '43%' },
   measure: { key: 'barWide', kind: 'short', focus: '50% 40%', phone: '50% 40%', top: '44px' },
 };
-const gsPhoto = (id) => { const { key, kind, focus, phone, width, top } = GS_PHOTOS[id]; const first = id === 'welcome'; return `<figure class="gs-photo gs-photo--${kind}${first ? ' is-on' : ''}" data-for="${id}" style="--focus:${focus};--focus-phone:${phone}${width ? `;--w:${width}` : ''}${top ? `;--top:${top}` : ''}"${first ? '' : ' hidden'}>${eventImg(key, { sizes: `(max-width:820px) 84vw, ${kind === 'side' ? 75 : 64}vw`, eager: first })}<figcaption>${EVENT_CAPTION}</figcaption></figure>`; };
+const gsPhoto = (id, photos = GS_PHOTOS) => { const { key, kind, focus, phone, width, top } = photos[id]; const first = id === 'welcome'; return `<figure class="gs-photo gs-photo--${kind}${first ? ' is-on' : ''}" data-for="${id}" style="--focus:${focus};--focus-phone:${phone}${width ? `;--w:${width}` : ''}${top ? `;--top:${top}` : ''}"${first ? '' : ' hidden'}>${eventImg(key, { sizes: `(max-width:820px) 84vw, ${kind === 'side' ? 75 : 64}vw`, eager: first })}<figcaption>${EVENT_CAPTION}</figcaption></figure>`; };
 // id: its address. up: the screen Back falls back to when there is no earlier screen in this visit.
 const gsScreen = (id, up, title, inner, { lead = '', long = false, h = 2 } = {}) => `<section class="gs-screen${long ? ' gs-screen--long' : ''}" id="${id}" data-screen="${id}" data-up="${up}" data-photo="${GS_PHOTOS[id].kind}" aria-labelledby="gs-${id}">
   <div class="gs-head"><h${h} class="gs-h${h === 2 ? ' gs-h--q' : ''}" id="gs-${id}" tabindex="-1">${title}</h${h}>${lead ? `<p class="gs-lead">${lead}</p>` : ''}</div>
@@ -2472,7 +2492,7 @@ const gsLevels = (who) => `<div class="gs-levels">${tiers.map(([n, a, legacy, bs
   <div class="gs-notes"><p><strong>Paying by card?</strong> &ldquo;Give at this level&rdquo; opens Zeffy, which takes gifts of $1,000 and more by bank transfer, check or donor-advised fund. It suggests an optional contribution to itself, which you can change. The card link opens our Stripe donation page, where you type the amount.</p><p><strong>Fees.</strong> Zeffy charges us nothing. Stripe keeps 2.2% plus 30 cents of most card gifts, its nonprofit rate: $22.30 of a $1,000 gift. You receive a tax receipt either way.</p>${who === 'business' ? `<p><strong>For organizations.</strong> Read <a href="partner.html">how partners work with us</a> or <a href="partner-foundations.html">the case for foundations and corporate giving</a>, or write to Luke Erickson, Executive Director, at ${gsLuke}.</p>` : `<p><strong>Questions?</strong> Write to Luke Erickson, Executive Director, at ${gsLuke}.</p>`}<p><strong>Gifts of any size are welcome.</strong> <a href="#ways" data-cta="give-step" data-cta-location="${who}-any-size">Choose how to give</a>, or <a href="#measure" data-cta="give-step" data-cta-location="${who}-measure">see what your amount covers</a>.</p>${who === 'me' ? `<p><strong>Planning a gift in your will or estate?</strong> Read about <a href="legacy-giving.html" data-cta="give-step" data-cta-location="me-legacy">legacy gift planning</a> and request a meeting.</p>` : ''}</div>`;
 const giveStage = () => `<a class="gs-skip" href="#main">Skip to content</a>
 <div class="gs" data-at="welcome">
-${Object.keys(GS_PHOTOS).map(gsPhoto).join('\n')}
+${Object.keys(GS_PHOTOS).map((id) => gsPhoto(id)).join('\n')}
 <header class="gs-top"><a class="gs-logo" href="index.html"><img src="${A}/img/logo-white-notag.png" alt="Startup Ventura, home"></a><div class="gs-top__end"><a class="gs-ctl" href="#welcome" data-back hidden>Back</a><a class="gs-ctl gs-ctl--x" href="index.html" data-close aria-label="Close and leave the Give page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div></header>
 <main class="gs-main" id="main">
 ${gsScreen('welcome', '', 'Thank you for considering <span class="gs-grad">a gift.</span>', `<ul class="gs-tiles gs-tiles--4">${gsTile('Give now', 'Card, check or donor-advised fund', '#ways', 'welcome-give-now', ' gs-tile--give')}${gsTile('See what your gift does', 'Try any amount, from $100 to $100,000+', '#measure', 'welcome-measure')}${gsTile('See giving levels', `From ${tiers[0][1]} to ${tiers[tiers.length - 1][1]}`, '#levels', 'welcome-levels')}${gsTile('Learn what we do', 'Our program and our impact', '#learn', 'welcome-learn')}</ul>
@@ -3092,9 +3112,70 @@ page('apply.html', {
     ctaBand('Not looking to apply? Fund the founders who are.', 'none', { photo: 'smilingCrowd' }),
 });
 
+// MENTOR SIGN-UP → /mentor-signup (2026-12-29). The Give page's stage with a video first and one
+// question a screen. Luke: "id like the mentors to watch a short video before filling it out", and
+// he chose that the video is encouraged, not required: Continue works at any time, and the order of
+// events is also written beside the video for anyone who skips it.
+// MENTOR_SIGNUP_FILM is the video on the first screen. A new cut that says what to expect is being
+// made; when it is ready, point this at it (a new cut needs a new file name).
+// The answers go to the Netlify form 'mentor', as the old "Raise your hand" form did, with two new
+// fields (help, time). On success the form script sends the person to /thanks-mentor, which asks
+// them to create a portal account and finish the application there.
+// Without JavaScript every screen shows in order as one long form. No coral here.
+const MENTOR_SIGNUP_FILM = FILM_MENTOR;
+const MS_PHOTOS = {
+  help: { key: 'circleTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+  expertise: { key: 'handTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+  time: { key: 'highTable', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+  details: { key: 'eveningCrowd', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+};
+const MS_HELP = ['Lead a Lunch &amp; Learn', 'Hold office hours with cohort founders', 'Help a team get Demo Day ready', 'Take one founder under your wing', 'Not sure yet'];
+const MS_TIME = ['An hour here and there', 'A few hours a month', 'A few hours a week', 'Not sure yet'];
+const msScreen = (id, up, step, title, inner, { lead = '', h = 2 } = {}) => `<section class="gs-screen" id="${id}" data-screen="${id}" data-up="${up}" data-photo="${MS_PHOTOS[id] ? MS_PHOTOS[id].kind : 'none'}" aria-labelledby="gs-${id}">
+  <div class="gs-head">${step ? `<p class="ms-step">Question ${step} of 4</p>` : ''}<h${h} class="gs-h${h === 2 ? ' gs-h--q' : ''}" id="gs-${id}" tabindex="-1">${title}</h${h}>${lead ? `<p class="gs-lead">${lead}</p>` : ''}</div>
+  ${inner}
+</section>`;
+const msNext = (to, loc, label = 'Next') => `<a class="gs-btn ms-btn" href="#${to}" data-next data-cta="mentor-step" data-cta-location="${loc}">${label}</a>`;
+const mentorStage = () => `<a class="gs-skip" href="#main">Skip to content</a>
+<div class="gs ms" data-at="welcome">
+${Object.keys(MS_PHOTOS).map((id) => gsPhoto(id, MS_PHOTOS)).join('\n')}
+<header class="gs-top"><a class="gs-logo" href="index.html"><img src="${A}/img/logo-white-notag.png" alt="Startup Ventura, home"></a><div class="gs-top__end"><a class="gs-ctl" href="#welcome" data-back hidden>Back</a><a class="gs-ctl gs-ctl--x" href="mentor.html" data-close aria-label="Close and leave the mentor sign-up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a></div></header>
+<main class="gs-main" id="main">
+<form class="ms-form" name="mentor" method="POST" data-netlify="true" data-netlify-honeypot="website" action="/thanks-mentor" data-redirect="/thanks-mentor" data-success="${FORM_SUCCESS.mentor || 'Thanks, we got it.'}" data-ga-event="mentor_inquiry" novalidate>
+<input type="hidden" name="form-name" value="mentor">
+<input type="hidden" name="subject" value="Mentor inquiry">
+<input type="hidden" name="source" value="mentor sign-up">
+<input type="hidden" name="help" value="">
+${FORM_GUARD_FIELDS}
+${msScreen('welcome', '', 0, 'Start with a <span class="gs-grad">short video.</span>', `<div class="ms-first">
+    <div><video class="ms-video" controls playsinline preload="none" poster="${MENTOR_SIGNUP_FILM.poster}-1280.webp" width="1280" height="720" aria-label="${MENTOR_SIGNUP_FILM.title}, ${MENTOR_SIGNUP_FILM.spoken}"><source src="${MENTOR_SIGNUP_FILM.file}" type="video/mp4"></video><p class="ms-video-note">${MENTOR_SIGNUP_FILM.spoken}. It shows what mentoring a founder looks like.</p></div>
+    <div class="ms-expect"><h2>What to expect</h2>${mentorOrder('ms-steps')}<p>${MENTOR_NO_PROMISE}</p></div>
+  </div>
+  <div class="ms-act">${msNext('help', 'mentor-signup-start', 'Continue to the questions')}<p class="ms-hint">Four short questions. Then you create a member portal account and fill in the mentor application there.</p></div>`, { h: 1, lead: 'Mentor applications are open for the Spring 2027 cohort. Watch the video, then tell us how you would like to help.' })}
+${msScreen('help', 'welcome', 1, 'How would you like to help?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How would you like to help? Pick any that fit.</legend>${MS_HELP.map((o) => `<label class="ms-opt"><input type="checkbox" data-help value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
+    <div class="ms-act">${msNext('expertise', 'mentor-signup-help')}</div></div>`, { lead: 'Pick any that fit. Nothing here commits you.' })}
+${msScreen('expertise', 'help', 2, 'What do you know best?', `<div class="ms-q"><div class="ms-field"><label for="ms-expertise">Area of expertise <span>*</span></label><input id="ms-expertise" name="expertise" type="text" maxlength="120" required placeholder="For example: B2B sales, hardware, fundraising"></div>
+    <div class="ms-act">${msNext('time', 'mentor-signup-expertise')}</div></div>`, { lead: 'We match mentors to what each founder needs, so the more exact, the better.' })}
+${msScreen('time', 'expertise', 3, 'How much time can you give?', `<div class="ms-q"><fieldset class="ms-opts"><legend>How much time can you give?</legend>${MS_TIME.map((o) => `<label class="ms-opt"><input type="radio" name="time" value="${o}"><span>${o}</span></label>`).join('')}</fieldset>
+    <div class="ms-act">${msNext('details', 'mentor-signup-time')}</div></div>`, { lead: 'You set the time, and an hour counts. Mentors are unpaid volunteers, in person in Ventura County or remotely.' })}
+${msScreen('details', 'time', 4, 'Where can we reach you?', `<div class="ms-q"><div class="ms-fields"><div class="ms-field"><label for="ms-name">Name <span>*</span></label><input id="ms-name" name="name" type="text" autocomplete="name" required></div><div class="ms-field"><label for="ms-email">Email <span>*</span></label><input id="ms-email" name="email" type="email" autocomplete="email" required></div><div class="ms-field"><label for="ms-link">LinkedIn URL <em>(optional)</em></label><input id="ms-link" name="link" type="url" placeholder="https://" autocomplete="url"></div><div class="ms-field"><label for="ms-org">Company and role <em>(optional)</em></label><input id="ms-org" name="organization" type="text" autocomplete="organization"></div></div>
+    ${TURNSTILE_SITE_KEY ? turnstileWidget('dark') : ''}
+    <div class="ms-act"><button class="gs-btn ms-btn" type="submit">${submitLabel('Send my answers')}</button><p class="ms-hint">Next you create a member portal account and fill in the mentor application there. We only use your details to reply to you.</p></div>
+    <p class="form__status" role="status" aria-live="polite"></p></div>`, { lead: 'This is the last question.' })}
+</form>
+</main></div>`;
+page('mentor-signup.html', {
+  title: 'Apply to Mentor', titleExact: 'Apply to Mentor | Startup Ventura',
+  desc: 'Apply to mentor founders in Startup Ventura\'s first accelerator cohort: a short video, four questions, then your member portal account.',
+  canonical: `${SITE}/mentor-signup`, robots: 'noindex', stage: 'mentor', body: mentorStage(),
+});
+
 // MENTOR → /mentor. Rebuilt 2026-11-26 as a light landing page on the /giving
-// layout: indexed, in the sitemap and the footer, not in the main nav. One job:
-// a mentor raises a hand (form 'mentor', the same Netlify form name as before, so
+// layout: indexed, in the sitemap and the footer, not in the main nav. Until
+// 2026-12-29 it carried both an Apply to mentor button (to the portal) and a
+// "Raise your hand" form, which Luke found confusing. Now it has one way in, the
+// guided sign-up at /mentor-signup (mentorStage, below), and says what to expect.
+// The form moved there with its name ('mentor', the same Netlify form name as before, so
 // the CRM sync keeps filing it as a mentor signup). On a successful submit only,
 // NF_SCRIPT fires the GA4 event mentor_inquiry once per page view, with no
 // parameters: every field here is typed by the visitor, so none of it is sent to
@@ -3112,11 +3193,11 @@ page('mentor.html', {
   body: `<section class="section giving mentor"><div class="wrap"><div class="giving-layout mentor-layout">
     <div class="giving-intro mentor-intro"><p class="eyebrow eyebrow--flag">Mentor</p><h1 class="display giving__title">Mentor founders building in Ventura County.</h1>
       <p class="lede">Startup Ventura is a 501(c)(3) nonprofit accelerator. The first cohort starts in Spring 2027, and mentor applications are open.</p>
-      <div class="mentor-apply"><p class="eyebrow mentor-apply__label">Mentor applications are open</p>${mentorApply('mentor-page', 'btn--blue btn--lg')}<p class="mentor-apply__note">You create a member portal account, then fill in the mentor application there.</p></div>
+      <div class="mentor-apply"><p class="eyebrow mentor-apply__label">Mentor applications are open</p>${mentorApply('mentor-page', 'btn--blue btn--lg')}<p class="mentor-apply__note">A short video and four questions. Then you create a member portal account and fill in the mentor application there.</p></div>
       <div class="mentor-film"><p class="eyebrow mentor-film__label">Mentoring, in 63 seconds &middot; video</p>${filmCard('mentor-film-card', FILM_MENTOR)}<p class="mentor-film__note">A founder is stuck on a problem you solved years ago. We put you in the same room.</p></div>
     </div>
     <div class="giving-side mentor-side">
-      <div class="contact-card giving-card"><h2 class="giving-card__title">Raise your hand</h2><p class="giving-card__lede">Not ready to apply? Tell us what you know and we will be in touch.</p>${form('mentor', 'Raise your hand', true, true, { orgOptional: true, orgLabel: 'Company and role', text: { name: 'expertise', label: 'Area of expertise', required: true }, linkLabel: 'LinkedIn URL', msgOptional: true, note: 'We only use this to reply to you.', hidden: { subject: 'Mentor inquiry', source: 'mentor page' }, ga: { event: 'mentor_inquiry' }, redirect: '/thanks-mentor' })}</div>
+      <div class="contact-card giving-card"><h2 class="giving-card__title">What to expect</h2>${mentorOrder('mentor-order')}<p class="giving-card__lede mentor-order__note">${MENTOR_NO_PROMISE}</p><div class="mentor-order__go">${mentorApply('mentor-page-expect', 'btn--blue')}</div></div>
     </div>
     <div class="mentor-what"><h2 class="mentor-what__title">What mentors do</h2>
       <ul class="giving-points"><li>Lead a Lunch &amp; Learn.</li><li>Hold office hours with cohort founders.</li><li>Help a team get Demo Day ready.</li><li>Take one founder under your wing.</li></ul>
@@ -3319,7 +3400,7 @@ page('benefit.html', {
 </section>
 <section class="benefit-presenters" aria-labelledby="benefit-presenters-label"><div class="wrap"><p class="eyebrow benefit-presenters__label" id="benefit-presenters-label">Thank you to our sponsors</p>${benefitGold.map(([n, f, w, h, u]) => { const img = `<img class="benefit-gold__logo" src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async">`; return `<div class="benefit-gold"><p class="benefit-gold__label">Gold sponsor</p>${u ? `<a class="benefit-gold__link" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters">${img}</a>` : img}</div>`; }).join('')}<ul class="benefit-presenters__row${benefitPresenters.length === 4 ? ' benefit-presenters__row--4' : ''}">${benefitPresenters.map(([n, f, w, h, u, shape]) => `<li><a class="benefit-presenter${shape ? ` benefit-presenter--${shape}` : ''}" href="${u}" target="_blank" rel="noopener" data-cta="benefit-presenter" data-cta-location="benefit-presenters"><img src="${A}/img/sponsors/${f}" alt="${n}" width="${w}" height="${h}" loading="lazy" decoding="async"></a></li>`).join('')}</ul></div></section>
 ${benefitReel('benefit', { sponsors: false })}
-<section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(PORTAL_MENTOR, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. You set the time, and an hour counts.', 'Apply to mentor')}${card('apply.html', 'Founders', AP.card, AP.listLine, AP.btn)}</div></div></section>` +
+<section class="section benefit-night"><div class="wrap">${head('After the benefit', 'Two ways to join the first cohort.')}<div class="card-grid card-grid--2">${card(MENTOR_SIGNUP, 'Mentors', 'Mentor applications are open', 'Coach the founders in our first cohort. You set the time, and an hour counts.', 'Apply to mentor')}${card('apply.html', 'Founders', AP.card, AP.listLine, AP.btn)}</div></div></section>` +
     ctaBand('Back the Spring 2027 cohort.', 'partner', { note: 'Funds the inaugural Spring 2027 cohort.', photo: 'phoneUp' }),
 });
 
@@ -3468,9 +3549,10 @@ funnelThanks('thanks-apply.html', {
 funnelThanks('thanks-mentor.html', {
   title: 'Thank You for Offering to Mentor', eyebrow: 'Mentor',
   desc: 'Thank you for offering your experience to Ventura County founders through Startup Ventura.',
-  h1: 'Thank you for raising your hand.',
-  lede: 'We got your note and will be in touch. The first cohort starts in Spring 2027, and mentor applications are open: create a member portal account, then fill in the application there.',
-  actions: `${mentorApply('thanks-mentor')}<a class="btn btn--outline" href="program.html">See the program</a>`,
+  h1: 'Thank you. One step is left.',
+  lede: 'We have your answers. To finish, create a member portal account and fill in the mentor application there.',
+  extra: `<div class="thanks-next"><h2 class="thanks-next__title">What happens next</h2>${mentorOrder('mentor-order')}<p class="thanks-next__note">${MENTOR_NO_PROMISE}</p></div>`,
+  actions: `${mentorPortal('thanks-mentor')}<a class="btn btn--outline" href="program.html">See the program</a>`,
 });
 funnelThanks('thanks-contact.html', {
   title: 'Message Received', eyebrow: 'Message received', quiet: true,
