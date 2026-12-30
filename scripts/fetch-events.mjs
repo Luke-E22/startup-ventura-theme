@@ -243,8 +243,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const snapshot = JSON.parse(fs.readFileSync(OUT, 'utf8'));
     const now = process.env.EVENTS_NOW ? Date.parse(process.env.EVENTS_NOW) : Date.now();
     const list = await loadEvents({ token: process.env.NOTION_TOKEN, snapshot, now });
-    // TEMPORARY, remove before merging: made-up events so the pull request preview has dates to try.
-    if (process.env.CONTEXT === 'deploy-preview') list.push(...sortByKind(readCalendar((await import('ical.js')).default, fs.readFileSync(path.join(path.dirname(OUT), 'events-sample.ics'), 'utf8'), now), []));
     fs.writeFileSync(OUT, JSON.stringify(list, null, 2) + '\n');
     console.log(`events: ${list.filter((e) => e.start).length} dated, ${list.filter((e) => !e.start).length} waiting for a date.`);
   } catch (err) {
