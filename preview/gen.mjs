@@ -9,6 +9,7 @@ import { FAQ_CATEGORIES, faqPlain } from './faq-data.mjs';
 import { APPS_PHASE, APPS_OPEN, APPS_OPEN_AT, APPS_CLOSE_AT, APPS_GRACE_HOURS, AP } from './apps-phase.mjs';
 import { founderStage, founderTimeline } from './founder-application.mjs';
 import { visionTimeline } from './vision-timeline.mjs';
+import { FORMS } from '../netlify/functions/lib/map-submission.mjs';
 import { FEEDS, SITE_ORIGIN, anchorFor, feedEvents, calendarText, googleCopyUrl, nextOccurrence, repeatLabel, singleText, subscribeLinks, timeLabel } from './calendar.mjs';
 import { createRequire } from 'node:module';
 // The donor calculator's words come from the same code the browser runs (see giftCalc).
@@ -764,6 +765,7 @@ const newsletterBlock = () => `<section class="newsletter" id="newsletter" aria-
   <div class="newsletter__copy"><h2 class="newsletter__title" id="nl-heading">${seasonMark()}Start Local Stay Local</h2><p class="newsletter__line">One email a month from Ventura County&rsquo;s founders.</p></div>
   <form class="newsletter__form" name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="website" action="/thanks-newsletter" data-redirect="/thanks-newsletter" data-success="You are on the list. We send one email a month.">
 <input type="hidden" name="form-name" value="newsletter">
+<input type="hidden" name="subject" value="${esc(FORMS.newsletter.subject)}">
 ${FORM_GUARD_FIELDS}
 <div class="newsletter__fields"><div class="field field--email"><label class="sr-only" for="nl-email">Email (required)</label><input id="nl-email" name="email" type="email" autocomplete="email" placeholder="Email address" required></div><div class="field field--role"><label class="sr-only" for="nl-interest">I am a</label><select id="nl-interest" name="interest"><option value="">I am a...</option><option>Founder</option><option>Investor</option><option>Donor or supporter</option><option>Partner or sponsor</option><option>Government or public agency</option><option>Just curious</option></select></div><div class="newsletter__submit"><button class="btn btn--ghost" type="submit">${submitLabel('Subscribe')}</button></div></div>
 ${TURNSTILE_SITE_KEY ? `<div class="newsletter__turnstile">${turnstileWidget('dark')}</div>` : ''}
@@ -1101,6 +1103,9 @@ const FORM_SUCCESS = {
   'legacy-gift': 'Thank you. Luke Erickson will write back to set a time.',
 };
 const form = (type, submit, org = false, msg = true, opts = {}) => {
+  // The subject line of the notification email comes from the CRM table, so a new form
+  // has to be added there (which also files it in the CRM) before it can be built.
+  if (!FORMS[type]) throw new Error(`form "${type}" is missing from netlify/functions/lib/map-submission.mjs`);
   const phone = !!opts.phone, interest = opts.interest || null, two = !!opts.twoCol;
   const interestLabel = opts.interestLabel || 'Area of interest';
   const linkLabel = opts.linkLabel || null; // optional URL field (e.g. LinkedIn/resume)
@@ -1120,7 +1125,7 @@ const form = (type, submit, org = false, msg = true, opts = {}) => {
   const id = (f) => `${type}${opts.idSuffix != null ? `-${opts.idSuffix}` : ''}-${f}`;
   return `<form class="form${two ? ' form--grid' : ''}" name="${type}" method="POST" data-netlify="true" data-netlify-honeypot="website"${opts.redirect ? ` action="${opts.redirect}" data-redirect="${opts.redirect}"` : ''} data-success="${FORM_SUCCESS[type] || 'Thanks, we got it.'}"${ga}>
 <input type="hidden" name="form-name" value="${type}">
-${opts.hidden ? Object.entries(opts.hidden).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('\n') : ''}
+${Object.entries({ subject: FORMS[type].subject, ...opts.hidden }).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('\n')}
 ${FORM_GUARD_FIELDS}
 ${(type !== 'notify' && type !== 'newsletter') ? `<div class="field"><label for="${id('name')}">Name <span class="req">*</span></label><input id="${id('name')}" name="name" type="text" autocomplete="name" required></div>` : ''}
 ${org && !opts.orgOptional ? `<div class="field${full}"><label for="${id('org')}">${orgLabel} <span class="req">*</span></label><input id="${id('org')}" name="organization" type="text" autocomplete="organization" required></div>` : ''}

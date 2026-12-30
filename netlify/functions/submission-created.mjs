@@ -3,6 +3,7 @@
 // Startup Ventura CRM in Notion as:
 //   1. a Person (deduped by email; existing people get enriched, not duplicated)
 //   2. an Interaction logged against that person ("Logged By: AI Intake")
+// and into Klaviyo as a profile (see klaviyoAdd below).
 //
 // Requires NOTION_TOKEN in the Netlify environment (same internal integration
 // fetch-events.mjs uses). The integration must have access to the CRM parent
@@ -63,53 +64,79 @@ function personProperties(m, existing) {
   return props;
 }
 
-function interactionProperties(m, personId) {
+function interactionProperties(m, personId, klaviyo) {
   const props = {
     'Summary': { title: text(m.summary) },
     'Type': { select: { name: 'Other' } },
     'Date': { date: { start: m.date } },
     'Channel': { rich_text: text(`startupventura.com form: ${m.form}`) },
     'Logged By': { select: { name: 'AI Intake' } },
-    'Notes': { rich_text: text(m.notes) },
+    // Notion takes 2,000 characters; the Klaviyo line has to survive a long message.
+    'Notes': { rich_text: text(`${m.notes.slice(0, 1900)}\nKlaviyo: ${klaviyo}`) },
     'Person': { relation: [{ id: personId }] },
   };
   if (m.topics.length) props['Topics'] = { multi_select: m.topics.map((name) => ({ name })) };
   return props;
 }
 
-// Optional direct Klaviyo route for the newsletter (no Zapier, no on-page Klaviyo
-// script): set KLAVIYO_PRIVATE_KEY and KLAVIYO_LIST_ID in the Netlify environment
-// and every "newsletter" submission is subscribed to that list with the "I am a"
-// answer stored as the profile property "interest". Without the two variables
-// this step is skipped and a Zapier zap (Netlify form submission -> Klaviyo
-// "Add subscriber to list") can carry the same data instead.
-// The subscribe endpoint accepts only email and consent, so the interest property
-// is written first with a profile upsert (Klaviyo's create-then-subscribe flow);
-// if that upsert fails the subscription still goes through. Klaviyo retires an API
-// revision two years after release: move KLAVIYO_REVISION forward before 2028-10.
-// Functions read environment variables at deploy time, so redeploy after setting them.
+// Klaviyo (no Zapier, no on-page Klaviyo script): with KLAVIYO_PRIVATE_KEY and
+// KLAVIYO_LIST_ID in the Netlify environment, everyone who sends a form gets a Klaviyo
+// profile and joins that list (the Email List the newsletter goes to), with one property
+// per form they sent ("Website form: Job application" = the date), so each form can be
+// a segment. Until December 2026 only the newsletter form did this and everyone else
+// was imported by hand. Without the two variables this step is skipped.
+// ONLY the newsletter form records marketing consent. The others are added to the list
+// with their consent left as it was, because subscribing through the API also lifts an
+// earlier unsubscribe, which a job application or a contact message does not ask for.
+// The outcome is written as the "Klaviyo:" line of the CRM interaction's notes.
+// If the newsletter's profile step fails, the subscription still goes through. Klaviyo
+// retires an API revision two years after release: move KLAVIYO_REVISION forward before
+// 2028-10. Functions read environment variables at deploy time, so redeploy after
+// setting them.
 const KLAVIYO_REVISION = '2026-10-15';
-async function klaviyoSubscribe(m) {
+const KLAVIYO_WAIT_MS = 4000; // per call; the CRM entry waits for the outcome
+async function klaviyoAdd(m) {
   const key = process.env.KLAVIYO_PRIVATE_KEY;
   const list = process.env.KLAVIYO_LIST_ID;
-  if (!key || !list || m.form !== 'newsletter' || !m.email) return 'skipped';
+  if (!key || !list) return 'not set up';
+  if (!m.email) return 'not added (no email address)';
   const headers = { Authorization: `Klaviyo-API-Key ${key}`, revision: KLAVIYO_REVISION, 'Content-Type': 'application/vnd.api+json', Accept: 'application/vnd.api+json' };
-  if (m.detail) {
-    const up = await fetch('https://a.klaviyo.com/api/profile-import', {
-      method: 'POST', headers,
-      body: JSON.stringify({ data: { type: 'profile', attributes: { email: m.email, properties: { interest: m.detail } } } }),
-    });
-    if (up.status !== 200 && up.status !== 201) console.error(`submission-created: Klaviyo profile upsert ${up.status} for ${m.email}; subscribing without the interest property: ${(await up.text()).slice(0, 200)}`);
+  const send = (path, data) => fetch(`https://a.klaviyo.com/api/${path}`, { method: 'POST', headers, body: JSON.stringify({ data }), signal: AbortSignal.timeout(KLAVIYO_WAIT_MS) });
+  const newsletter = m.form === 'newsletter';
+
+  const attributes = { email: m.email, properties: { [`Website form: ${m.formLabel}`]: m.date } };
+  if (newsletter && m.detail) attributes.properties.interest = m.detail;
+  if (m.typedName) {
+    const [first, ...rest] = m.typedName.split(/\s+/);
+    attributes.first_name = first;
+    if (rest.length) attributes.last_name = rest.join(' ');
   }
-  const res = await fetch('https://a.klaviyo.com/api/profile-subscription-bulk-create-jobs', {
-    method: 'POST', headers,
-    body: JSON.stringify({ data: { type: 'profile-subscription-bulk-create-job', attributes: {
+  if (m.company) attributes.organization = m.company;
+  let profileId;
+  try {
+    const up = await send('profile-import', { type: 'profile', attributes });
+    if (!up.ok) throw new Error(`${up.status}: ${(await up.text()).slice(0, 200)}`);
+    profileId = (await up.json()).data?.id;
+  } catch (err) {
+    if (!newsletter) throw err;
+    console.error(`submission-created: Klaviyo profile step failed for ${m.email}, subscribing anyway: ${err.message}`);
+  }
+  if (!newsletter) {
+    const join = await send(`lists/${encodeURIComponent(list)}/relationships/profiles`, [{ type: 'profile', id: profileId }]);
+    if (!join.ok) throw new Error(`list ${join.status}: ${(await join.text()).slice(0, 200)}`);
+    return 'added to the Email List';
+  }
+
+  const res = await send('profile-subscription-bulk-create-jobs', {
+    type: 'profile-subscription-bulk-create-job',
+    attributes: {
       custom_source: 'Website: newsletter',
       profiles: { data: [{ type: 'profile', attributes: { email: m.email, subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } }] },
-    }, relationships: { list: { data: { type: 'list', id: list } } } } }),
+    },
+    relationships: { list: { data: { type: 'list', id: list } } },
   });
-  if (res.status !== 202) throw new Error(`Klaviyo ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return 'subscribed';
+  if (res.status !== 202) throw new Error(`${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return 'subscribed to the newsletter';
 }
 
 export const handler = async (event) => {
@@ -128,9 +155,9 @@ export const handler = async (event) => {
     return { statusCode: 200, body: 'ignored' };
   }
   // Klaviyo runs on its own so a problem on one side never blocks the other.
-  const klaviyo = klaviyoSubscribe(m)
-    .then((r) => { if (r === 'subscribed') console.log(`submission-created: Klaviyo subscribed ${m.email} (${m.detail || 'no interest'})`); return r; })
-    .catch((err) => { console.error(`submission-created: Klaviyo FAILED for ${m.email}: ${err.message}`); return 'klaviyo failed'; });
+  const klaviyo = klaviyoAdd(m)
+    .then((r) => { console.log(`submission-created: Klaviyo ${r}: ${m.email} (${m.form})`); return r; })
+    .catch((err) => { console.error(`submission-created: Klaviyo FAILED for ${m.email}: ${err.message}`); return 'FAILED, not added'; });
   if (!token) { console.error('submission-created: NOTION_TOKEN missing; submission NOT synced:', m.summary); await klaviyo; return { statusCode: 200, body: 'no token' }; }
   try {
     const existing = await findPersonByEmail(token, m.email);
@@ -142,9 +169,8 @@ export const handler = async (event) => {
       const created = await notion(token, '/pages', 'POST', { parent: { database_id: PEOPLE_DB }, properties: personProperties(m, null) });
       personId = created.id;
     }
-    await notion(token, '/pages', 'POST', { parent: { database_id: INTERACTIONS_DB }, properties: interactionProperties(m, personId) });
+    await notion(token, '/pages', 'POST', { parent: { database_id: INTERACTIONS_DB }, properties: interactionProperties(m, personId, await klaviyo) });
     console.log(`submission-created: synced "${m.summary}" -> person ${personId} (${existing ? 'existing' : 'new'})`);
-    await klaviyo;
     return { statusCode: 200, body: 'synced' };
   } catch (err) {
     // Netlify keeps the submission regardless; this log is the recovery trail.

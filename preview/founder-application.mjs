@@ -25,7 +25,7 @@ export const SCREENS = [
   { id: 'commitment', name: 'Commitment', title: 'Can you build it here?', lead: 'The program is 12 weeks, 8 to 12 hours a week, with one in-person day a week in Ventura County.', photo: side('laughing'),
     keys: ['based_in_county', 'based_in_county_note', 'can_attend_weekly', 'can_commit_hours', 'time_plan', 'incorporation_ack'] },
   { id: 'you', name: 'You', title: 'Who are you?', lead: 'Start with the lead founder. That is the person we write to.', photo: side('stringLightLaugh', '62% 30%', '60% 20%'),
-    founder: ['full_name', 'email', 'role', 'linkedin_url', 'lives_in', 'full_time', 'full_time_since'] },
+    founder: ['full_name', 'email', 'role', 'lives_in', 'linkedin_url', 'full_time', 'full_time_since'] },
   { id: 'background', name: 'Your background', title: 'What have you done so far?', lead: 'We weight the founder over the idea.', photo: side('barFriends'),
     founder: ['impressive', 'education', 'work'] },
   { id: 'team', name: 'Your team', title: 'Who is building it with you?', lead: 'We prefer two or more founders with complementary skills. Strong solo founders should still apply.', photo: side('circleTalk'),
@@ -71,7 +71,7 @@ const wrap = (name, { kind, req, when, max, half }, inner, tag = 'div') => `<${t
 const AUTO = { full_name: 'name', email: 'email', linkedin_url: 'url', website_url: 'url', company_name: 'organization' };
 const box = (name, key, { kind, label, hint, max, req, when, half }) => {
   const long = kind === 'text' && max > 200;
-  const count = kind === 'text' && max >= 200 ? `<p class="fa-count" data-count aria-hidden="true"></p>` : '';
+  const count = kind === 'text' && max >= 200 ? `<p class="fa-count" data-len aria-hidden="true"></p>` : '';
   const attrs = `id="fa-${name}" name="${name}" ${described(name, hint)}${req ? ' aria-required="true"' : ''}`;
   const type = kind === 'email' ? 'type="email" inputmode="email" autocapitalize="off"' : kind === 'url' || kind === 'video' ? 'type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://"' : kind === 'int' ? 'type="text" inputmode="numeric" maxlength="3"' : 'type="text"';
   const auto = AUTO[key] && /^(founder_1_|website|company)/.test(name) ? ` autocomplete="${AUTO[key]}"` : ' autocomplete="off"';
@@ -95,7 +95,7 @@ const question = (key) => {
 
 /* ---------- one founder ---------- */
 const FQ = new Map(FORM.founder.questions.map((q) => [q.key, q]));
-const HALF = new Set(['full_name', 'email', 'role', 'linkedin_url', 'lives_in', 'full_time_since']);
+const HALF = new Set(['role', 'lives_in', 'full_time', 'full_time_since']);
 const rows = (n, key) => {
   const q = FQ.get(key), spec = FORM.founder[key], noun = key === 'education' ? 'a school' : 'a job';
   return `<fieldset class="fa-field fa-rows" data-rows="founder_${n}_${key}"><legend>${esc(q.label)} ${optionalMark}</legend>${Array.from({ length: spec.max }, (_, i) => `<div class="fa-row" data-row="${i}"${i ? ' hidden' : ''}>${spec.columns.map((c) => {
@@ -109,10 +109,10 @@ const founderQuestion = (n, key) => {
   const label = n === 1 ? ({ impressive: 'The most impressive thing you have built or achieved', full_time: 'Are you full time on the company?', lives_in: 'Where you live now' }[key] || q.label) : q.label;
   const hint = key === 'email' && n === 1 ? FORM.leadEmailHint : q.hint;
   const req = FORM.founder.required.includes(key);
-  if (key === 'full_time') return pick(name, { kind: 'yesno', label, hint, req, choices: FORM.yesno, half: n > 1 });
+  if (key === 'full_time') return pick(name, { kind: 'yesno', label, hint, req, choices: FORM.yesno, half: true });
   return box(name, key, { kind: key === 'email' ? 'email' : key === 'linkedin_url' ? 'url' : 'text', label, hint, max: q.max, req, half: HALF.has(key) });
 };
-const otherFounder = (n) => `<fieldset class="fa-founder" data-founder="${n}" hidden><legend>Founder ${n}</legend><div class="fa-grid">${['full_name', 'email', 'role', 'linkedin_url', 'lives_in', 'full_time_since', 'full_time', 'impressive'].map((k) => founderQuestion(n, k)).join('')}</div>${rows(n, 'education')}${rows(n, 'work')}<button class="fa-add fa-add--quiet" type="button" data-remove-founder="${n}" data-sure="Remove founder ${n} and everything typed for them?">Remove founder ${n}</button></fieldset>`;
+const otherFounder = (n) => `<fieldset class="fa-founder" data-founder="${n}" hidden><legend>Founder ${n}</legend><div class="fa-grid">${['full_name', 'email', 'role', 'lives_in', 'linkedin_url', 'full_time', 'full_time_since', 'impressive'].map((k) => founderQuestion(n, k)).join('')}</div>${rows(n, 'education')}${rows(n, 'work')}<button class="fa-add fa-add--quiet" type="button" data-remove-founder="${n}" data-sure="Remove founder ${n} and everything typed for them?">Remove founder ${n}</button></fieldset>`;
 
 const deckBox = () => `<div class="fa-field fa-deck" data-field="deck_path" data-deck>
   <p class="fa-label" id="fa-deck-label">Pitch deck ${optionalMark}</p><p class="fa-hint" id="fa-deck_path-hint">A PDF, up to ${FORM.deck.maxBytes / 1048576} MB. The upload starts when you choose the file.</p>

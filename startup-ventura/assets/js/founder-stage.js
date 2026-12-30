@@ -114,7 +114,7 @@
 
 	/* ---------- what shows ---------- */
 	function counters() {
-		all('[data-count]', form).forEach(function (p) {
+		all('[data-len]', form).forEach(function (p) {
 			var f = p.closest('[data-field]'), max = +f.dataset.max, n = len(get(f.dataset.field));
 			p.textContent = n > max * 0.6 ? n.toLocaleString('en-US') + ' of ' + max.toLocaleString('en-US') : '';
 			p.classList.toggle('is-over', n > max);

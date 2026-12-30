@@ -8,25 +8,31 @@
 //   Connector | Volunteer | Event Attendee | Board Member | Government | Vendor
 // Interactions.Topics options: Mission | Donation | Mentoring | Intro | Event |
 //   Partnership | Personal | Operations
+//
+// `subject` starts the subject line of the notification email, so the inbox says which
+// form was sent. gen.mjs puts it in every form as a hidden field and submit.mjs adds
+// who sent it: "Job application: Pat Lee". A form missing from this table is emailed
+// but never reaches the CRM.
 
 export const FORMS = {
-  contact:             { label: 'Contact',                 interest: [],                          relationship: [],                 topics: ['Mission'] },
-  connect:             { label: 'Connect (ad landing)',    interest: ['Donating'],                relationship: ['Prospect'],       topics: ['Donation'] },
-  apply:               { label: 'Founder first access',    interest: ['Applying as a founder'],   relationship: ['Prospect'],       topics: ['Mission'] },
-  // Sent by founder-application.mjs once the member portal has the application. Name, email and company only.
-  'founder-application': { label: 'Founder application',   interest: ['Applying as a founder'],   relationship: ['Prospect'],       topics: ['Mission'] },
-  notify:              { label: 'Founder notify list',     interest: ['Applying as a founder'],   relationship: [],                 topics: ['Mission'] },
-  mentor:              { label: 'Mentor signup',           interest: ['Mentoring'],               relationship: ['Mentor'],         topics: ['Mentoring'] },
-  workshop:            { label: 'Workshop seat request',   interest: ['Attending events'],        relationship: ['Event Attendee'], topics: ['Event'] },
-  events:              { label: 'Events calendar signup',  interest: ['Attending events'],        relationship: [],                 topics: ['Event'] },
-  board:               { label: 'Board of Directors interest', interest: ['Volunteering'],        relationship: ['Board Candidate'], topics: ['Mission'] },
-  invest:              { label: 'Investor inquiry',        interest: [],                          relationship: ['Connector'],      topics: ['Intro'] },
-  careers:             { label: 'Job application',         interest: [],                          relationship: [],                 topics: ['Operations'] },
-  'legacy-gift':       { label: 'Legacy gift meeting request', interest: ['Donating'],            relationship: ['Prospect'],       topics: ['Donation'] },
-  newsletter:          { label: 'Newsletter signup',       interest: [],                          relationship: [],                 topics: ['Mission'] },
-  'partner-foundations': { label: 'Foundation partnership', interest: ['Partnership / sponsorship'], relationship: ['Prospect'],    topics: ['Partnership'] },
-  'soft-landing':        { label: 'Soft landing inquiry',    interest: ['Partnership / sponsorship'], relationship: ['Prospect'],       topics: ['Partnership'] },
-  'partner-government':  { label: 'Government partnership', interest: ['Partnership / sponsorship'], relationship: ['Prospect', 'Government'], topics: ['Partnership'] },
+  contact:             { label: 'Contact', subject: 'Contact message',                 interest: [],                          relationship: [],                 topics: ['Mission'] },
+  connect:             { label: 'Connect (ad landing)', subject: 'Donor conversation request',    interest: ['Donating'],                relationship: ['Prospect'],       topics: ['Donation'] },
+  apply:               { label: 'Founder first access', subject: 'Founder list sign-up',    interest: ['Applying as a founder'],   relationship: ['Prospect'],       topics: ['Mission'] },
+  // Sent by founder-application.mjs once the member portal has the application: name, email and company only.
+  'founder-application': { label: 'Founder application', subject: 'Founder application', interest: ['Applying as a founder'], relationship: ['Prospect'], topics: ['Mission'] },
+  notify:              { label: 'Founder notify list', subject: 'Founder list sign-up',     interest: ['Applying as a founder'],   relationship: [],                 topics: ['Mission'] },
+  mentor:              { label: 'Mentor signup', subject: 'Mentor inquiry',           interest: ['Mentoring'],               relationship: ['Mentor'],         topics: ['Mentoring'] },
+  workshop:            { label: 'Workshop seat request', subject: 'Workshop invitations sign-up',   interest: ['Attending events'],        relationship: ['Event Attendee'], topics: ['Event'] },
+  events:              { label: 'Events calendar signup', subject: 'Event invitations sign-up',  interest: ['Attending events'],        relationship: [],                 topics: ['Event'] },
+  board:               { label: 'Board of Directors interest', subject: 'Board interest', interest: ['Volunteering'],        relationship: ['Board Candidate'], topics: ['Mission'] },
+  invest:              { label: 'Investor inquiry', subject: 'Investor list sign-up',        interest: [],                          relationship: ['Connector'],      topics: ['Intro'] },
+  careers:             { label: 'Job application', subject: 'Job application',         interest: [],                          relationship: [],                 topics: ['Operations'] },
+  giving:              { label: 'Giving inquiry', subject: 'Giving inquiry', interest: ['Donating'], relationship: ['Prospect'], topics: ['Donation'] },
+  'legacy-gift':       { label: 'Legacy gift meeting request', subject: 'Legacy gift meeting request', interest: ['Donating'],            relationship: ['Prospect'],       topics: ['Donation'] },
+  newsletter:          { label: 'Newsletter signup', subject: 'Newsletter sign-up',       interest: [],                          relationship: [],                 topics: ['Mission'] },
+  'partner-foundations': { label: 'Foundation partnership', subject: 'Sponsor inquiry', interest: ['Partnership / sponsorship'], relationship: ['Prospect'],    topics: ['Partnership'] },
+  'soft-landing':        { label: 'Soft landing inquiry', subject: 'Soft landing inquiry',    interest: ['Partnership / sponsorship'], relationship: ['Prospect'],       topics: ['Partnership'] },
+  'partner-government':  { label: 'Government partnership', subject: 'City or county session request', interest: ['Partnership / sponsorship'], relationship: ['Prospect', 'Government'], topics: ['Partnership'] },
 };
 
 // Per-form refinements driven by the "interest" dropdown value.
@@ -45,6 +51,7 @@ function refine(form, interest, out) {
     if (v.includes('founder')) { out.interest = ['Applying as a founder']; out.topics = ['Mission']; }
     else if (v.includes('economic development')) { out.relationship.push('Government'); }
   }
+  if (form === 'giving' && v.includes('sponsorship')) { out.interest = ['Partnership / sponsorship']; out.topics = ['Partnership']; }
   if (form === 'invest' && (v.includes('mentor') || v.includes('judge'))) { out.interest = ['Mentoring']; out.relationship = ['Mentor']; out.topics = ['Mentoring']; }
   // Newsletter "I am a" select (optional; blank leaves the email-only mapping as is).
   if (form === 'newsletter') {
@@ -55,7 +62,7 @@ function refine(form, interest, out) {
   }
 }
 
-const SKIP = new Set(['form-name', 'bot-field', 'website', 'sv-verified', 'cf-turnstile-response', 'ip', 'user_agent', 'referrer', 'g-recaptcha-response']);
+const SKIP = new Set(['form-name', 'bot-field', 'website', 'sv-verified', 'subject', 'cf-turnstile-response', 'ip', 'user_agent', 'referrer', 'g-recaptcha-response']);
 
 export function mapSubmission(payload) {
   if (!payload || !payload.form_name) return null;
@@ -70,6 +77,7 @@ export function mapSubmission(payload) {
   const name = (d.name || '').trim() || (email ? email.split('@')[0] : 'Website visitor');
   out.email = email;
   out.name = name;
+  out.typedName = (d.name || '').trim() || null;
   out.phone = (d.phone || '').trim() || null;
   out.company = (d.org || d.organization || d.company || '').trim() || null;
   out.date = (payload.created_at || new Date().toISOString()).slice(0, 10);
