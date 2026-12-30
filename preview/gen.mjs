@@ -3139,7 +3139,7 @@ const MENTOR_SIGNUP_FILM = { file: `${A}/video/startup-ventura-mentor-expectatio
 const MS_PHOTOS = {
   expertise: { key: 'handTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
   help: { key: 'circleTalk', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
-  time: { key: 'highTable', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
+  time: { key: 'stringLightLaugh', kind: 'side', focus: '62% 30%', phone: '60% 20%' },
   details: { key: 'eveningCrowd', kind: 'side', focus: '50% 40%', phone: '50% 30%' },
 };
 const MS_HELP = ['Lead a Lunch &amp; Learn', 'Hold office hours with cohort founders', 'Help a team get Demo Day ready', 'Take one founder under your wing', 'Not sure yet'];
