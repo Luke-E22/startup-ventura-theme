@@ -48,10 +48,11 @@
 			short = teams.charAt(0).toUpperCase() + teams.slice(1) + full + rest;
 			lead = '<b>' + money(amount) + '</b> pays for <b>' + teams + full + '</b>' + rest + '.';
 		} else {
-			// a whole cohort or more
+			// a whole cohort or more. "Up to": Luke, 2026-12-29, "can we have it as up to 10 companies
+			// instead of promising 10". The site says a cohort takes 5 to 10.
 			var cohorts = Math.floor(places / size + 0.002);
 			var more = Math.floor(places - cohorts * size + 0.02);
-			var body = (cohorts === 1 ? 'a full cohort' : cohorts.toLocaleString('en-US') + ' full cohorts') + ' of ' + size + ' founder teams';
+			var body = (cohorts === 1 ? 'a full cohort' : cohorts.toLocaleString('en-US') + ' full cohorts') + ' of up to ' + size + ' founder teams';
 			var plus = more >= 1 ? ', and ' + (more === 1 ? 'one more team&rsquo;s' : more + ' more teams&rsquo;') + full : '';
 			short = body.charAt(0).toUpperCase() + body.slice(1) + plus;
 			lead = '<b>' + money(amount) + '</b> pays for <b>' + body + '</b>' + plus + '.';

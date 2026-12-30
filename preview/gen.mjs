@@ -785,7 +785,7 @@ ${seo}<meta name="theme-color" content="#0E181E">
 <body>
 ${analyticsBody()}${body}
 <script src="${A}/js/give-stage.js?v=2"></script>
-<script src="${A}/js/gift-calc.js?v=3"></script>
+<script src="${A}/js/gift-calc.js?v=4"></script>
 <script src="${A}/js/main.js?v=61"></script>
 </body></html>`);
     return;
@@ -811,7 +811,7 @@ ${coralPeriods(newsletter)}
 ${footer()}
 ${(robots || '').includes('noindex') || /^(404|thank-you|connected|thanks-)/.test(file) ? '' : HOLIDAY && !GI_AUTO_SKIP.test(file) ? giModal(file, true) : body.includes('data-gi-open') ? giModal(file) : ''}
 ${benefitPop(file)}
-${body.includes('data-gift-calc') ? `<script src="${A}/js/gift-calc.js?v=3"></script>\n` : ''}<script src="${A}/js/main.js?v=61"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
+${body.includes('data-gift-calc') ? `<script src="${A}/js/gift-calc.js?v=4"></script>\n` : ''}<script src="${A}/js/main.js?v=61"></script>${SEASON || HOLIDAY_DECOR ? `\n<script src="${A}/js/seasonal.js?v=${SEASONAL_VERSION}" defer></script>` : ''}
 ${(body + newsletter).includes('data-netlify') ? NF_SCRIPT + (TURNSTILE_SITE_KEY ? '\n' + TURNSTILE_LAZY : '') : ''}
 </body></html>`;
   fs.writeFileSync(path.join(OUT, file), html);
@@ -842,7 +842,8 @@ const tierGrid = () => `<div class="tier-grid${tiers.length > 4 ? ' tier-grid--3
 // companies". So a cohort of 10 costs $75,000 and one company's place $7,500. (Before that it was
 // $40,000, from the planning model at /assets/impact-calculator.html: $400,000 a year and 10
 // companies. That model still starts from those values.) It is an estimate and the page says so.
-// cohort: the estimate's cohort size. The site says the Spring 2027 cohort takes 5 to 10.
+// cohort: the estimate's cohort size. The site says the Spring 2027 cohort takes 5 to 10, so the
+// page says "up to 10" (Luke, 2026-12-29: "up to 10 companies instead of promising 10").
 // Everything else it says is already on the site: 12 weeks, one in-person day a week, a weekly
 // Lunch & Learn, free for founders, the levels in `tiers`, and how each size of gift is paid
 // (Zeffy under $1,000, Stripe by card up to STRIPE_MAX, Luke from $25,000).
@@ -867,7 +868,7 @@ const giftCalc = (loc, { start = 1000, give = true, ways = 'give.html#ways', mod
     <div data-route="ways"${off(d.route === 'ways')}><a class="gcalc__btn" href="${ways}" data-cta="give-step" data-cta-location="${loc}-calc-ways">See how to give ${amt}</a><p class="gcalc__note">A gift above ${giftMoney(STRIPE_MAX)} comes by bank transfer, check or donor-advised fund.</p></div>
     <div data-route="talk"${off(d.route === 'talk')}><a class="gcalc__btn" ${talkAttrs('Gift to Startup Ventura')} data-cta="give-step" data-cta-location="${loc}-calc-talk">Talk with Luke about ${amt}${talkNewTab('gcalc__sr')}</a><p class="gcalc__note">A gift this size is above what Zeffy and Stripe take online. Luke Erickson, Executive Director, will set it up with you.${LUKE_BOOKING ? ` The button opens his calendar, where you pick a time for an hour in person. You can also <a href="${lukeMail('Gift to Startup Ventura')}" data-cta="give-step" data-cta-location="${loc}-calc-email">email Luke</a>.` : ''}</p></div>
   </div>` : ''}
-  <p class="gcalc__fine">An estimate. It uses ${giftMoney(GIFT_CALC.cost)} for one company&rsquo;s ${GIFT_CALC.weeks} weeks: ${giftMoney(GIFT_CALC.cost * GIFT_CALC.cohort)} for a cohort of ${GIFT_CALC.cohort} companies. The Spring 2027 cohort will have 5 to 10. Gifts fund the whole cohort and are not set aside for one company.</p>
+  <p class="gcalc__fine">An estimate. It uses ${giftMoney(GIFT_CALC.cost)} for one company&rsquo;s ${GIFT_CALC.weeks} weeks: ${giftMoney(GIFT_CALC.cost * GIFT_CALC.cohort)} for a cohort of up to ${GIFT_CALC.cohort} companies. The Spring 2027 cohort will have 5 to 10. Gifts fund the whole cohort and are not set aside for one company.</p>
 </div>`;
 };
 
